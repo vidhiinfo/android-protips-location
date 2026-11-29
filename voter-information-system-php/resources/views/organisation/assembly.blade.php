@@ -9,6 +9,7 @@
     <div class="d-flex flex-wrap gap-2 align-items-end mb-3">
         <div class="me-auto"><a href="{{ url('/organisation') }}" class="small"><i class="bi bi-arrow-left"></i> {{ t('org.title') }}</a>
             <h4 class="mb-0"><i class="bi bi-diagram-3"></i> {{ $a }} - {{ $name }}</h4></div>
+        @if(can('DASHBOARD_VIEW'))<a class="btn btn-sm btn-outline-primary" href="{{ url('/assembly-overview') }}?assemblyNo={{ $a }}"><i class="bi bi-grid-3x3-gap"></i> {{ t('aov.title') }}</a>@endif
         <a class="btn btn-sm btn-primary" href="{{ url('/workers/new') }}?assemblyNo={{ $a }}"><i class="bi bi-plus-lg"></i> {{ t('worker.add') }}</a>
     </div>
 

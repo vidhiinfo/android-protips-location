@@ -38,6 +38,19 @@ class OrganisationController extends Controller
         return view('organisation.loksabha', ['data' => $this->ls->overview($as), 'heads' => $this->org->lokSabhaHeads()]);
     }
 
+    // ------------------------------------------------------------------ assembly overview
+    /** Every booth of one assembly side by side, with on track / needs work / behind flags; ?by=mandal groups them. */
+    public function assemblyOverview(Request $r, \App\Services\Org\AssemblyOverviewService $ov)
+    {
+        $as = $this->myAssemblies();
+        $a = $this->user()->restrict($r->query('assemblyNo')) ?? array_key_first($as);
+        abort_unless($a && array_key_exists((int) $a, $as), 404, t('error.notFound'));
+        $limit = array_map('intval', Area::current()['booths'] ?? []);
+        $byMandal = $r->query('by') === 'mandal';
+        return view('organisation.overview', ['a' => (int) $a, 'name' => $as[$a], 'assemblies' => $as, 'data' => $ov->overview((int) $a, $limit),
+            'byMandal' => $byMandal, 'limited' => (bool) $limit, 'heads' => OrganisationService::available() ? $this->org->assembly((int) $a)['incharge'] : collect()]);
+    }
+
     // ------------------------------------------------------------------ organisation
     public function index()
     {

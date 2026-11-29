@@ -1992,5 +1992,16 @@
 "notif.sentList": "Sent by you",
 "notif.when": "When",
 "notif.reached": "Sent to",
-"notif.seen": "Opened"
+"notif.seen": "Opened",
+"aov.title": "Assembly overview",
+"aov.intro": "Every booth side by side: roll, survey, grade, organisation and grievances. Click a booth for its voters.",
+"aov.limited": "Only the booths of your area are shown.",
+"aov.byBooth": "By booth",
+"aov.byMandal": "By mandal",
+"aov.noMandal": "Booths in no mandal",
+"aov.mandalTotal": "Mandal total",
+"aov.turnout": "Turnout %",
+"aov.supVoted": "Supporters voted %",
+"aov.note": "Status: on track = surveyed at least {0}% and a booth president; behind = surveyed below {1}% or no booth president; needs work = in between.",
+"aov.gradeNote": "Grade (from the survey, as in the booth scorecard): A strong, B swing, C weak, - not enough surveyed. The total row shows A/B/C counts."
 }

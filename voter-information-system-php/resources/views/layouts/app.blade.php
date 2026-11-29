@@ -20,6 +20,7 @@
                         <li><a class="dropdown-item" href="{{ url('/voters') }}">{{ t('nav.voterList') }}</a></li>
                         @if(can('VOTER_EDIT'))<li><a class="dropdown-item" href="{{ url('/voters/new') }}">{{ t('nav.addVoter') }}</a></li>
                         <li><a class="dropdown-item" href="{{ url('/survey') }}"><i class="bi bi-clipboard2-check"></i> {{ t('fs.title') }}</a></li>@endif
+                        @if(can('DASHBOARD_VIEW'))<li><a class="dropdown-item" href="{{ url('/assembly-overview') }}"><i class="bi bi-grid-3x3-gap"></i> {{ t('aov.title') }}</a></li>@endif
                         @if(can('WORKER_MANAGE'))@if(\App\Services\Org\OrganisationService::available())<li><a class="dropdown-item" href="{{ url('/organisation') }}"><i class="bi bi-diagram-3"></i> {{ t('org.title') }}</a></li>@endif
                         <li><a class="dropdown-item" href="{{ url('/workers') }}"><i class="bi bi-person-badge"></i> {{ t('worker.title') }}</a></li>
                         <li><a class="dropdown-item" href="{{ url('/workers/tasks') }}"><i class="bi bi-list-check"></i> {{ t('task.title') }}</a></li>

@@ -33,7 +33,8 @@
         </tr></thead>
         <tbody>@foreach($data['rows'] as $r)
             <tr>
-                <td><a href="{{ url('/analytics') }}?assemblyNo={{ $r['no'] }}" class="fw-semibold">{{ $r['no'] }} - {{ $r['name'] }}</a></td>
+                <td><a href="{{ url('/analytics') }}?assemblyNo={{ $r['no'] }}" class="fw-semibold">{{ $r['no'] }} - {{ $r['name'] }}</a>
+                    @if($r['voters'])<a href="{{ url('/assembly-overview') }}?assemblyNo={{ $r['no'] }}" class="ms-1 small" title="{{ t('aov.title') }}"><i class="bi bi-grid-3x3-gap"></i></a>@endif</td>
                 <td><span class="badge text-bg-{{ $flagCls[$r['flag']] }}">{{ t('ls.flag.' . $r['flag']) }}</span></td>
                 <td class="text-end">@if($r['voters'])<a href="{{ url('/voters') }}?assemblyNo={{ $r['no'] }}">{{ number_format($r['voters']) }}</a>@else<span class="text-muted">{{ t('ls.noRoll') }}</span>@endif</td>
                 <td class="text-end">{{ $r['booths'] ?: '-' }}</td>

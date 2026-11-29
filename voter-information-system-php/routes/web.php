@@ -69,6 +69,7 @@ Route::middleware('login.required')->group(function () {
     Route::middleware('perm:DASHBOARD_VIEW')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'page']);
         Route::get('/loksabha', [\App\Http\Controllers\OrganisationController::class, 'lokSabha']);
+        Route::get('/assembly-overview', [\App\Http\Controllers\OrganisationController::class, 'assemblyOverview']);
         Route::get('/dashboard/data', [DashboardController::class, 'data']);
     });
 
