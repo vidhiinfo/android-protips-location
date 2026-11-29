@@ -69,7 +69,8 @@ class AssemblyOverviewService
         $pollStarted = array_sum($voted) > 0;
 
         $mandalOf = [];
-        $mandals = OrganisationService::available() ? Mandal::where('assembly_no', $a)->where('active', true)->orderBy('name')->get() : collect();
+        if (OrganisationService::available()) WardMandals::sync($a);
+        $mandals = OrganisationService::available() ? Mandal::inUse()->where('assembly_no', $a)->where('active', true)->orderBy(WardMandals::on() ? 'ward_no' : 'name')->get() : collect();
         foreach ($mandals as $m) foreach ($m->boothList() as $b) $mandalOf[$b] ??= $m;
 
         $rows = [];

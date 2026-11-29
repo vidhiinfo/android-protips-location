@@ -26,6 +26,7 @@ class Settings
         'office_session_minutes'  => ['login', 'voters.security.office_session_minutes', 'int', [15, 1440]],
         'otp_required'            => ['login', 'voters.security.otp_required', 'enum', ['none', 'admins', 'all']],
         'show_ward_no'            => ['display', 'voters.show_ward_no', 'bool', null],
+        'mandals_follow_wards'    => ['display', 'voters.org.mandals_from_wards', 'bool', null],
         'app_name'                => ['display', 'voters.branding.app_name', 'text', 100],
         'app_name_local'          => ['display', 'voters.branding.app_name_local', 'text', 100],
         'short_name'              => ['display', 'voters.branding.short_name', 'text', 20],

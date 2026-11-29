@@ -38,6 +38,7 @@
                     <ul class="dropdown-menu">
                         <li><a class="dropdown-item" href="{{ url('/masters/assemblies') }}">{{ t('master.assemblies') }}</a></li>
                         <li><a class="dropdown-item" href="{{ url('/masters/booths') }}">{{ t('master.booths') }}</a></li>
+                        @if(\App\Models\Voter::showWard() && \Illuminate\Support\Facades\Schema::hasTable('wards'))<li><a class="dropdown-item" href="{{ url('/masters/wards') }}">{{ t('master.wards') }}</a></li>@endif
                         <li><hr class="dropdown-divider"></li>
                         <li><a class="dropdown-item" href="{{ url('/masters/parties') }}">{{ t('master.parties') }}</a></li>
                         <li><a class="dropdown-item" href="{{ url('/masters/elections') }}">{{ t('master.elections') }}</a></li>

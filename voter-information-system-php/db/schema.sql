@@ -161,6 +161,17 @@ CREATE TABLE IF NOT EXISTS booth_results (
 
 -- ---------------------------------------------------------------- users & audit
 -- ---------------------------------------------------------------- party workers and their voters
+-- Ward names (Masters > Wards)
+CREATE TABLE IF NOT EXISTS wards (
+    id          BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    ward_no     INT          NOT NULL,
+    name        VARCHAR(100) NOT NULL,
+    name_local  VARCHAR(100),
+    active      TINYINT(1)   NOT NULL DEFAULT 1,
+    created_at  DATETIME,
+    UNIQUE KEY uk_ward_no (ward_no)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- In-app notifications (bell)
 CREATE TABLE IF NOT EXISTS notifications (
     id          BIGINT        NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -866,5 +877,6 @@ CREATE TABLE IF NOT EXISTS mandals (
     booths      VARCHAR(1000)         COMMENT 'booth numbers, e.g. 1, 2, 3, 10',
     active      TINYINT(1)   NOT NULL DEFAULT 1,
     created_at  DATETIME,
+    ward_no     INT          COMMENT 'set when the mandal follows a ward',
     INDEX idx_mandal_assembly (assembly_no)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

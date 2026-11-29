@@ -108,7 +108,6 @@ Route::middleware('login.required')->group(function () {
         Route::post('/organisation/person/{id}/access', [$og, 'access'])->whereNumber('id');
         Route::get('/organisation/{a}', [$og, 'assembly'])->whereNumber('a');
         Route::post('/organisation/{a}/mandals', [$og, 'saveMandal'])->whereNumber('a');
-        Route::post('/organisation/{a}/mandals-from-wards', [$og, 'mandalsFromWards'])->whereNumber('a');
         Route::post('/organisation/{a}/mandals/{id}/delete', [$og, 'deleteMandal'])->whereNumber('a')->whereNumber('id');
         $w = \App\Http\Controllers\WorkerController::class;
         Route::get('/workers', [$w, 'index']);

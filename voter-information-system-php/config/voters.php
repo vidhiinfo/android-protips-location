@@ -104,6 +104,9 @@ return [
         'field_max_booths' => (int) env('FIELD_MAX_BOOTHS', 5),
     ],
 
+    'org' => [
+        'mandals_from_wards' => false,   // Admin > Settings: each ward is a mandal (Delhi sites, where the roll gives the ward)
+    ],
     'tools' => [
         // Smart tools (Admin > Settings > Smart tools); these only set the server default
         'scan' => filter_var(env('SCAN_ENABLED', true), FILTER_VALIDATE_BOOL),    // camera: voter slip barcode, voter card QR, printed EPIC number

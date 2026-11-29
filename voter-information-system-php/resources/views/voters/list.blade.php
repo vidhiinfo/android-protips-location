@@ -117,7 +117,7 @@
         @forelse($page as $v)
             <tr>
                 @if(can('VOTER_EDIT'))<td class="no-print"><input type="checkbox" class="form-check-input" name="ids[]" value="{{ $v->id }}" form="bulkForm" data-check></td>@endif
-                <td>{{ $v->assembly_no }}</td>@if(\App\Models\Voter::showWard())<td>{{ $v->ward_no }}</td>@endif<td>{{ $v->booth_no }}</td><td>{{ $v->serial_no }}</td><td><code>{{ $v->epic_no }}</code></td>
+                <td>{{ $v->assembly_no }}</td>@if(\App\Models\Voter::showWard())<td title="{{ \App\Models\Ward::label($v->ward_no) }}">{{ $v->ward_no }}</td>@endif<td>{{ $v->booth_no }}</td><td>{{ $v->serial_no }}</td><td><code>{{ $v->epic_no }}</code></td>
                 <td><a href="{{ url('/voters/'.$v->id) }}">{{ $v->name }}</a>@if($v->name_local)<span class="local-text" dir="auto">{{ $v->name_local }}</span>@endif</td>
                 <td>{{ $v->relationDisplay() }}@if($v->relative_name_local)<span class="local-text" dir="auto">{{ $v->relative_name_local }}</span>@endif</td>
                 <td>{{ $v->genderLabel() }}</td><td>{{ $v->age }}</td><td>{{ $v->village_ward }}</td>

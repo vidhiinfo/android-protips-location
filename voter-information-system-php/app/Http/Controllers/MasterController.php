@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\{Assembly, Beneficiary, Booth, BoothResult, Candidate, Caste, Election, OrgStatus, Party, PoliticalStatus, SocialStatus, SubCaste, Voter};
+use App\Models\{Assembly, Beneficiary, Booth, BoothResult, Candidate, Caste, Election, OrgStatus, Party, PoliticalStatus, SocialStatus, SubCaste, Voter, Ward};
 use App\Support\StatusMasters;
 use App\Support\Validation;
 use Illuminate\Http\Request;
@@ -14,7 +14,7 @@ use Illuminate\Http\Request;
 class MasterController extends Controller
 {
     private const ENTITY = ['assemblies' => 'ASSEMBLY', 'booths' => 'BOOTH', 'parties' => 'PARTY', 'elections' => 'ELECTION', 'candidates' => 'CANDIDATE',
-        'castes' => 'CASTE', 'subcastes' => 'SUB_CASTE', 'socialstatuses' => 'SOCIAL_STATUS', 'politicalstatuses' => 'POLITICAL_STATUS', 'orgstatuses' => 'ORG_STATUS', 'beneficiaries' => 'BENEFICIARY'];
+        'castes' => 'CASTE', 'subcastes' => 'SUB_CASTE', 'socialstatuses' => 'SOCIAL_STATUS', 'politicalstatuses' => 'POLITICAL_STATUS', 'orgstatuses' => 'ORG_STATUS', 'beneficiaries' => 'BENEFICIARY', 'wards' => 'WARD'];
     /** Status masters: master type => voter column whose values follow a rename. */
     public const STATUS = ['socialstatuses' => ['social_status'], 'politicalstatuses' => ['political_status'], 'orgstatuses' => ['organisational_status'],
         'beneficiaries' => ['beneficiary1', 'beneficiary2', 'beneficiary3']];
@@ -43,6 +43,13 @@ class MasterController extends Controller
                     'village_ward' => ['col.villageWard', 'local', ['nullable', 'max:100']],
                     'location' => ['master.location', 'local', ['nullable', 'max:300']]],
                 'unique' => [['assembly_no', 'booth_no']], 'filter' => 'assembly_no'],
+            'wards' => ['model' => Ward::class, 'title' => 'master.wards', 'one' => 'master.ward', 'order' => ['ward_no'],
+                'fields' => [
+                    'ward_no' => ['col.wardNo', 'number', ['required', 'integer', 'min:1']],
+                    'name' => ['master.wardName', 'text', ['required', 'max:100']],
+                    'name_local' => ['master.nameLocal', 'local', ['nullable', 'max:100']],
+                    'active' => ['master.active', 'checkbox', ['nullable']]],
+                'unique' => [['ward_no']], 'filter' => null, 'hint' => 'master.wardHint'],
             'parties' => ['model' => Party::class, 'title' => 'master.parties', 'one' => 'master.party', 'order' => ['name'],
                 'fields' => [
                     'short_name' => ['master.shortName', 'text', ['required', 'max:20']],

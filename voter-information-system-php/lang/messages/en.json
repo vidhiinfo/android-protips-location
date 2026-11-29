@@ -2004,9 +2004,13 @@
 "aov.supVoted": "Supporters voted %",
 "aov.note": "Status: on track = surveyed at least {0}% and a booth president; behind = surveyed below {1}% or no booth president; needs work = in between.",
 "aov.gradeNote": "Grade (from the survey, as in the booth scorecard): A strong, B swing, C weak, - not enough surveyed. The total row shows A/B/C counts.",
-"org.fromWards": "Create mandals from wards",
-"org.fromWardsHint": "One mandal per ward, with its booths taken from the voter list (a booth spread over wards goes to the ward with most of its voters). Type each ward's name; a mandal with the same name is updated. Booths can still be edited afterwards.",
 "org.wardMandal": "Ward {0}",
-"org.fromWardsBtn": "Create mandals",
-"org.wardMandalsDone": "Mandals from wards: {0} created, {1} updated."
+"master.wards": "Wards",
+"master.ward": "Ward",
+"master.wardName": "Ward name",
+"master.wardHint": "The electoral roll gives only the ward number; the name entered here is shown with it everywhere and names the ward mandals.",
+"org.wardMandalNamed": "Ward {0} - {1}",
+"org.followWardsNote": "Mandals follow wards (Admin > Settings): each ward is a mandal, its booths taken from the voter list. Ward names are set in",
+"settings.s.mandals_follow_wards": "Mandals follow wards",
+"settings.h.mandals_follow_wards": "Each ward is a mandal, with its booths taken from the voter list and its name from Masters > Wards; mandals are not created by hand. For sites whose roll gives the ward (Delhi). Switching it off brings back the mandals made by hand."
 }

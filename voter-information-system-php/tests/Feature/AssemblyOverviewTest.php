@@ -48,24 +48,45 @@ class AssemblyOverviewTest extends TestCase
         $this->assertSame([1], array_column($limited['rows'], 'booth'));
     }
 
-    public function test_mandals_created_from_wards(): void
+    public function test_mandals_follow_wards_and_ward_names(): void
     {
         config(['voters.admin.username' => 'admin', 'voters.admin.password' => 'admin@123', 'voters.show_ward_no' => true]);
         (new DemoSeeder())->run(25);
         $this->post('/login', ['username' => 'admin', 'password' => 'admin@123']);
         Voter::where('assembly_no', 45)->update(['ward_no' => 90]);
         Voter::where('assembly_no', 45)->whereIn('booth_no', [1, 2, 3])->update(['ward_no' => 89]);
-        // booth 4 mostly in ward 89 too: one voter of it stays in 90
-        $b4 = Voter::where('assembly_no', 45)->where('booth_no', 4)->orderBy('id')->pluck('id');
+        $b4 = Voter::where('assembly_no', 45)->where('booth_no', 4)->orderBy('id')->pluck('id');   // booth 4 mostly in ward 89
         Voter::whereIn('id', $b4->slice(1))->update(['ward_no' => 89]);
-        $this->get('/organisation/45')->assertOk()->assertSee(t('org.fromWards'))->assertSee('name="name[89]"', false);
-        $this->post('/organisation/45/mandals-from-wards', ['ward' => [89, 90], 'name' => [89 => 'Karam Pura', 90 => '']])->assertRedirect()->assertSessionHas('success');
-        $this->assertSame([1, 2, 3, 4], Mandal::where('name', 'Karam Pura')->firstOrFail()->boothList());
-        $w90 = Mandal::where('name', t('org.wardMandal', 90))->firstOrFail()->boothList();
-        $this->assertNotContains(4, $w90);
-        $this->assertContains(5, $w90);
-        // again: same names are updated, not duplicated
-        $this->post('/organisation/45/mandals-from-wards', ['ward' => [89], 'name' => [89 => 'Karam Pura']]);
-        $this->assertSame(1, Mandal::where('name', 'Karam Pura')->count());
+        $manual = Mandal::create(['assembly_no' => 45, 'name' => 'Hand made', 'booths' => '1, 2', 'active' => true]);
+
+        // ward names from Masters > Wards
+        $this->post('/masters/wards', ['ward_no' => 89, 'name' => 'Karam Pura', 'name_local' => 'करम पुरा', 'active' => 1])->assertRedirect();
+        \App\Models\Ward::flush();
+        $this->assertSame('89 - Karam Pura', \App\Models\Ward::label(89));
+        $this->assertSame('90', \App\Models\Ward::label(90));
+        $v = Voter::where('assembly_no', 45)->where('ward_no', 89)->first();
+        $this->get('/voters/' . $v->id)->assertSee('89 - Karam Pura');
+
+        // setting off: hand-made mandals as before
+        $this->get('/organisation/45')->assertSee('Hand made')->assertSee(t('org.addMandal'));
+        // setting on: every ward is a mandal, booths from the voter list, no hand-made mandals or forms
+        config(['voters.org.mandals_from_wards' => true]);
+        \App\Services\Org\WardMandals::forget();
+        $this->get('/organisation/45')->assertOk()->assertSee(t('org.wardMandalNamed', 89, 'Karam Pura'))->assertSee(t('org.wardMandal', 90))
+            ->assertDontSee('Hand made')->assertDontSee(t('org.addMandal'));
+        $m89 = Mandal::where('assembly_no', 45)->where('ward_no', 89)->firstOrFail();
+        $this->assertSame([1, 2, 3, 4], $m89->boothList());
+        $this->assertNotContains(4, Mandal::where('assembly_no', 45)->where('ward_no', 90)->firstOrFail()->boothList());
+        $this->post('/organisation/45/mandals', ['name' => 'X', 'booths' => '5'])->assertSessionHas('error');
+        // a booth moves to another ward in a roll update: its mandal follows; nothing is duplicated
+        Voter::where('assembly_no', 45)->where('booth_no', 5)->update(['ward_no' => 89]);
+        \App\Services\Org\WardMandals::forget();
+        $this->get('/assembly-overview?assemblyNo=45&by=mandal')->assertOk()->assertSee(t('org.wardMandalNamed', 89, 'Karam Pura'));
+        $this->assertSame([1, 2, 3, 4, 5], $m89->fresh()->boothList());
+        $this->assertSame(1, Mandal::where('assembly_no', 45)->where('ward_no', 89)->count());
+        // switched off again: the hand-made mandal is back, untouched
+        config(['voters.org.mandals_from_wards' => false]);
+        $this->get('/organisation/45')->assertSee('Hand made');
+        $this->assertSame('1, 2', $manual->fresh()->booths);
     }
 }

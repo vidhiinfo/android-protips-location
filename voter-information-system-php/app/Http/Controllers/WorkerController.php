@@ -118,8 +118,9 @@ class WorkerController extends Controller
             $w->fill(['name' => $v->name, 'mobile' => self::cleanMobile($v->mobile), 'assembly_no' => $v->assembly_no, 'booth_no' => $v->booth_no]);
             $linked = $v;
         }
+        if (\App\Services\Org\OrganisationService::available()) foreach (array_keys($this->voters->assemblies()) as $x) if ($this->user()->allows($x)) \App\Services\Org\WardMandals::sync((int) $x);
         $mandals = \App\Services\Org\OrganisationService::available()
-            ? \App\Models\Mandal::where('active', true)->when($this->user()->scoped(), fn ($q) => $q->where('assembly_no', $this->user()->workAssembly()))->orderBy('assembly_no')->orderBy('name')->get()
+            ? \App\Models\Mandal::inUse()->where('active', true)->when($this->user()->scoped(), fn ($q) => $q->where('assembly_no', $this->user()->workAssembly()))->orderBy('assembly_no')->orderBy('name')->get()
             : collect();
         return view('workers.form', ['w' => $w, 'assemblies' => $this->voters->assemblies(), 'booths' => $this->voters->booths($w->assembly_no ?: null),
             'usernames' => AppUser::orderBy('username')->pluck('username')->all(), 'mandals' => $mandals, 'linked' => $linked]);

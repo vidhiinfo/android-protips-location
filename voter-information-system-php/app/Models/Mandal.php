@@ -11,6 +11,16 @@ class Mandal extends Model
     protected $guarded = ['id'];
     protected $casts = ['active' => 'boolean', 'created_at' => 'datetime'];
 
+    /**
+     * Mandals in use: with "Mandals follow wards" on, the ward mandals; otherwise the ones made by hand.
+     * Switching the setting back and forth loses nothing.
+     */
+    public function scopeInUse($q)
+    {
+        if (!\Illuminate\Support\Facades\Schema::hasColumn('mandals', 'ward_no')) return $q;
+        return \App\Services\Org\WardMandals::on() ? $q->whereNotNull('ward_no') : $q->whereNull('ward_no');
+    }
+
     /** Booth numbers of this mandal. */
     public function boothList(): array { return \App\Support\Area::ints($this->booths); }
 

@@ -33,8 +33,10 @@
                     <td class="text-end">@if($m['noPresident'])<span class="text-danger">{{ $m['noPresident'] }}</span>@else 0 @endif</td>
                     <td class="text-end">{{ $m['tasks']['total'] ? $m['tasks']['done'] . '/' . $m['tasks']['total'] : '-' }}</td>
                     <td class="text-end text-nowrap">
+                        @unless($followWards)
                         <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#m-{{ $m['mandal']->id }}"><i class="bi bi-pencil"></i></button>
                         <form method="post" action="{{ url('/organisation/' . $a . '/mandals/' . $m['mandal']->id . '/delete') }}" class="d-inline" data-confirm="{{ t('common.confirmDelete') }}">@csrf<button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></form>
+                        @endunless
                     </td>
                 </tr>
                 <tr class="collapse" id="m-{{ $m['mandal']->id }}"><td colspan="7">
@@ -45,33 +47,18 @@
                     </form></td></tr>
             @empty<tr><td colspan="7" class="text-muted small">{{ t('org.noMandals') }}</td></tr>@endforelse</tbody>
         </table></div>
+        @if($followWards)
+        <div class="card-body border-top small text-muted"><i class="bi bi-signpost-split"></i> {{ t('org.followWardsNote') }}@if(can('MASTER_EDIT')) <a href="{{ url('/masters/wards') }}">{{ t('master.wards') }}</a>@endif</div>
+        @else
         <div class="card-body border-top">
             <form method="post" action="{{ url('/organisation/' . $a . '/mandals') }}" class="row g-2 align-items-end">@csrf
                 <div class="col-md-3"><label class="form-label small mb-0">{{ t('org.mandalName') }}</label><input name="name" class="form-control form-control-sm" required maxlength="100"></div>
                 <div class="col-md-7"><label class="form-label small mb-0">{{ t('org.mandalBooths') }}</label><input name="booths" class="form-control form-control-sm" placeholder="1-20, 25, 31"><div class="form-text">{{ t('org.unplaced', count($data['unplaced'])) }}@if($data['unplaced']): {{ implode(', ', array_slice($data['unplaced'], 0, 40)) }}{{ count($data['unplaced']) > 40 ? ' ...' : '' }}@endif</div></div>
                 <div class="col-md-2"><button class="btn btn-sm btn-primary w-100"><i class="bi bi-plus-lg"></i> {{ t('org.addMandal') }}</button></div>
             </form>
+        @endif
         </div>
     </div>
-
-    {{-- mandals from wards --}}
-    @if(!empty($wards))
-    @php($existing = collect($data['mandals'])->map(fn ($m) => $m['mandal']->name)->all())
-    <div class="card mb-3"><div class="card-header fw-semibold"><i class="bi bi-signpost-split"></i> {{ t('org.fromWards') }}</div><div class="card-body">
-        <p class="small text-muted mb-2">{{ t('org.fromWardsHint') }}</p>
-        <form method="post" action="{{ url('/organisation/' . $a . '/mandals-from-wards') }}">@csrf
-            <div class="table-responsive"><table class="table table-sm align-middle mb-2">
-                <thead class="table-light"><tr><th></th><th>{{ t('col.wardNo') }}</th><th>{{ t('org.mandalName') }}</th><th class="text-end">{{ t('ls.booths') }}</th><th>{{ t('org.mandalBooths') }}</th></tr></thead>
-                <tbody>@foreach($wards as $w => $list)
-                    <tr><td><input type="checkbox" class="form-check-input" name="ward[]" value="{{ $w }}" checked></td><td class="fw-semibold">{{ $w }}</td>
-                        <td><input name="name[{{ $w }}]" class="form-control form-control-sm" maxlength="100" value="{{ t('org.wardMandal', $w) }}" style="min-width:14rem"></td>
-                        <td class="text-end">{{ count($list) }}</td><td class="small text-muted">{{ \Illuminate\Support\Str::limit(implode(', ', $list), 120) }}</td></tr>
-                @endforeach</tbody>
-            </table></div>
-            <button class="btn btn-sm btn-primary"><i class="bi bi-magic"></i> {{ t('org.fromWardsBtn') }}</button>
-        </form>
-    </div></div>
-    @endif
 
     {{-- task for a whole team --}}
     @if($leaders->isNotEmpty())

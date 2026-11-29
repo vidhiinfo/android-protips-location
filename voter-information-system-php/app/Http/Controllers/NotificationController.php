@@ -65,7 +65,7 @@ class NotificationController extends Controller
         $sent = DB::table('notifications')->where('kind', 'ANNOUNCE')->where('created_by', $this->user()->username())
             ->selectRaw('title, body, created_at, count(*) as n, sum(case when read_at is null then 0 else 1 end) as seen')
             ->groupBy('title', 'body', 'created_at')->orderByDesc('created_at')->limit(20)->get();
-        return view('notifications.send', ['assemblies' => $voters->assemblies(), 'mandals' => Mandal::where('active', true)->when($a, fn ($q) => $q->where('assembly_no', $a))->orderBy('assembly_no')->orderBy('name')->get(),
+        return view('notifications.send', ['assemblies' => $voters->assemblies(), 'mandals' => Mandal::inUse()->where('active', true)->when($a, fn ($q) => $q->where('assembly_no', $a))->orderBy('assembly_no')->orderBy('name')->get(),
             'loginRoles' => $loginRoles, 'workerRoles' => WorkerRoles::codes(true), 'sent' => $sent, 'limitAssembly' => $a]);
     }
 

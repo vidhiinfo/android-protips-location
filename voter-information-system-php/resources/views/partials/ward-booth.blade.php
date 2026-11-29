@@ -10,7 +10,7 @@
     <select name="wardNo" class="form-select form-select{{ $sm }}" data-autosubmit data-ward-select data-booth-select="{{ ($showBooth ?? true) ? $bid : '' }}"
             data-map='@json((object) $map)' data-all='@json(array_values($booths))'>
         <option value="">{{ t('common.all') }}</option>
-        @foreach($wards as $w)<option value="{{ $w }}" @selected($w == ($wardNo ?? null))>{{ $w }}</option>@endforeach
+        @foreach($wards as $w)<option value="{{ $w }}" @selected($w == ($wardNo ?? null))>{{ \App\Models\Ward::label($w) }}</option>@endforeach
     </select></div>
 @endif
 @if($showBooth ?? true)

@@ -56,7 +56,8 @@ class OrganisationService
     public function summary(array $assemblies): array
     {
         $people = $this->people($assemblies);
-        $mandals = Mandal::whereIn('assembly_no', $assemblies)->where('active', true)->get()->groupBy('assembly_no');
+        foreach ($assemblies as $x) WardMandals::sync((int) $x);
+        $mandals = Mandal::inUse()->whereIn('assembly_no', $assemblies)->where('active', true)->get()->groupBy('assembly_no');
         $bv = $this->boothVoters($assemblies);
         $tasks = $this->taskCounts($people->pluck('id')->all());
         $out = [];
@@ -92,7 +93,8 @@ class OrganisationService
     public function assembly(int $a): array
     {
         $people = Worker::where('active', true)->where('assembly_no', $a)->orderBy('name')->get();
-        $mandals = Mandal::where('assembly_no', $a)->orderBy('name')->get();
+        WardMandals::sync($a);
+        $mandals = Mandal::inUse()->where('assembly_no', $a)->when(WardMandals::on(), fn ($q) => $q->where('active', true))->orderBy(WardMandals::on() ? 'ward_no' : 'name')->get();
         $bv = $this->boothVoters([$a])[$a] ?? [];
         $tasks = $this->taskCounts($people->pluck('id')->all());
         $mandalOf = [];
