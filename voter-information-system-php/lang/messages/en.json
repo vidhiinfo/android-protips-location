@@ -2003,5 +2003,10 @@
 "aov.turnout": "Turnout %",
 "aov.supVoted": "Supporters voted %",
 "aov.note": "Status: on track = surveyed at least {0}% and a booth president; behind = surveyed below {1}% or no booth president; needs work = in between.",
-"aov.gradeNote": "Grade (from the survey, as in the booth scorecard): A strong, B swing, C weak, - not enough surveyed. The total row shows A/B/C counts."
+"aov.gradeNote": "Grade (from the survey, as in the booth scorecard): A strong, B swing, C weak, - not enough surveyed. The total row shows A/B/C counts.",
+"org.fromWards": "Create mandals from wards",
+"org.fromWardsHint": "One mandal per ward, with its booths taken from the voter list (a booth spread over wards goes to the ward with most of its voters). Type each ward's name; a mandal with the same name is updated. Booths can still be edited afterwards.",
+"org.wardMandal": "Ward {0}",
+"org.fromWardsBtn": "Create mandals",
+"org.wardMandalsDone": "Mandals from wards: {0} created, {1} updated."
 }

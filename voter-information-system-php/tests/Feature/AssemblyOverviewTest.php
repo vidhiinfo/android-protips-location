@@ -47,4 +47,25 @@ class AssemblyOverviewTest extends TestCase
         $limited = app(AssemblyOverviewService::class)->overview(45, [1]);
         $this->assertSame([1], array_column($limited['rows'], 'booth'));
     }
+
+    public function test_mandals_created_from_wards(): void
+    {
+        config(['voters.admin.username' => 'admin', 'voters.admin.password' => 'admin@123', 'voters.show_ward_no' => true]);
+        (new DemoSeeder())->run(25);
+        $this->post('/login', ['username' => 'admin', 'password' => 'admin@123']);
+        Voter::where('assembly_no', 45)->update(['ward_no' => 90]);
+        Voter::where('assembly_no', 45)->whereIn('booth_no', [1, 2, 3])->update(['ward_no' => 89]);
+        // booth 4 mostly in ward 89 too: one voter of it stays in 90
+        $b4 = Voter::where('assembly_no', 45)->where('booth_no', 4)->orderBy('id')->pluck('id');
+        Voter::whereIn('id', $b4->slice(1))->update(['ward_no' => 89]);
+        $this->get('/organisation/45')->assertOk()->assertSee(t('org.fromWards'))->assertSee('name="name[89]"', false);
+        $this->post('/organisation/45/mandals-from-wards', ['ward' => [89, 90], 'name' => [89 => 'Karam Pura', 90 => '']])->assertRedirect()->assertSessionHas('success');
+        $this->assertSame([1, 2, 3, 4], Mandal::where('name', 'Karam Pura')->firstOrFail()->boothList());
+        $w90 = Mandal::where('name', t('org.wardMandal', 90))->firstOrFail()->boothList();
+        $this->assertNotContains(4, $w90);
+        $this->assertContains(5, $w90);
+        // again: same names are updated, not duplicated
+        $this->post('/organisation/45/mandals-from-wards', ['ward' => [89], 'name' => [89 => 'Karam Pura']]);
+        $this->assertSame(1, Mandal::where('name', 'Karam Pura')->count());
+    }
 }

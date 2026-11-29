@@ -54,6 +54,25 @@
         </div>
     </div>
 
+    {{-- mandals from wards --}}
+    @if(!empty($wards))
+    @php($existing = collect($data['mandals'])->map(fn ($m) => $m['mandal']->name)->all())
+    <div class="card mb-3"><div class="card-header fw-semibold"><i class="bi bi-signpost-split"></i> {{ t('org.fromWards') }}</div><div class="card-body">
+        <p class="small text-muted mb-2">{{ t('org.fromWardsHint') }}</p>
+        <form method="post" action="{{ url('/organisation/' . $a . '/mandals-from-wards') }}">@csrf
+            <div class="table-responsive"><table class="table table-sm align-middle mb-2">
+                <thead class="table-light"><tr><th></th><th>{{ t('col.wardNo') }}</th><th>{{ t('org.mandalName') }}</th><th class="text-end">{{ t('ls.booths') }}</th><th>{{ t('org.mandalBooths') }}</th></tr></thead>
+                <tbody>@foreach($wards as $w => $list)
+                    <tr><td><input type="checkbox" class="form-check-input" name="ward[]" value="{{ $w }}" checked></td><td class="fw-semibold">{{ $w }}</td>
+                        <td><input name="name[{{ $w }}]" class="form-control form-control-sm" maxlength="100" value="{{ t('org.wardMandal', $w) }}" style="min-width:14rem"></td>
+                        <td class="text-end">{{ count($list) }}</td><td class="small text-muted">{{ \Illuminate\Support\Str::limit(implode(', ', $list), 120) }}</td></tr>
+                @endforeach</tbody>
+            </table></div>
+            <button class="btn btn-sm btn-primary"><i class="bi bi-magic"></i> {{ t('org.fromWardsBtn') }}</button>
+        </form>
+    </div></div>
+    @endif
+
     {{-- task for a whole team --}}
     @if($leaders->isNotEmpty())
     <div class="card mb-3"><div class="card-header fw-semibold"><i class="bi bi-list-check"></i> {{ t('org.teamTask') }}</div><div class="card-body">

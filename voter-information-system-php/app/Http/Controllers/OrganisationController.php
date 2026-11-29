@@ -62,7 +62,48 @@ class OrganisationController extends Controller
     {
         $a = $this->assemblyOr404($a);
         return view('organisation.assembly', ['a' => $a, 'name' => $this->myAssemblies()[$a], 'data' => $this->org->assembly($a),
-            'kinds' => TaskService::KINDS]);
+            'kinds' => TaskService::KINDS, 'wards' => $this->wards($a)]);
+    }
+
+    /**
+     * Wards of the assembly from the voter list: [ward_no => [booths]]. A booth whose voters fall in several wards goes
+     * to the ward holding most of them. Empty when the site does not use ward numbers.
+     */
+    private function wards(int $a): array
+    {
+        if (!config('voters.show_ward_no', true) || !\Illuminate\Support\Facades\Schema::hasColumn('voters', 'ward_no')) return [];
+        $best = [];
+        foreach (DB::table('voters')->where('assembly_no', $a)->whereNotNull('ward_no')->whereNotNull('booth_no')
+                     ->where(fn ($q) => $q->where('deleted', false)->orWhereNull('deleted'))
+                     ->selectRaw('booth_no, ward_no, count(*) as n')->groupBy('booth_no', 'ward_no')->get() as $r) {
+            $b = (int) $r->booth_no;
+            if (!isset($best[$b]) || $r->n > $best[$b][1]) $best[$b] = [(int) $r->ward_no, (int) $r->n];
+        }
+        $wards = [];
+        foreach ($best as $b => [$w]) $wards[$w][] = $b;
+        ksort($wards);
+        foreach ($wards as &$list) sort($list);
+        return $wards;
+    }
+
+    /** One mandal per ward (ticked wards only): booths taken from the voter list; a mandal of the same name is updated. */
+    public function mandalsFromWards(Request $r, int $a)
+    {
+        $a = $this->assemblyOr404($a);
+        $d = $r->validate(['ward' => 'array', 'ward.*' => 'integer', 'name' => 'array', 'name.*' => 'nullable|string|max:100']);
+        $wards = $this->wards($a);
+        $made = 0; $updated = 0;
+        foreach ($d['ward'] ?? [] as $w) {
+            $w = (int) $w;
+            if (!isset($wards[$w])) continue;
+            $name = trim((string) ($d['name'][$w] ?? '')) ?: t('org.wardMandal', $w);
+            $m = Mandal::where('assembly_no', $a)->where('name', $name)->first();
+            $booths = implode(', ', $wards[$w]);
+            if ($m) { $m->update(['booths' => $booths, 'active' => true]); $updated++; }
+            else { Mandal::create(['assembly_no' => $a, 'name' => $name, 'booths' => $booths, 'active' => true, 'created_at' => now()]); $made++; }
+        }
+        $this->audit()->log('CREATE', 'MANDAL', null, "mandals from wards in assembly $a: $made new, $updated updated");
+        return redirect('/organisation/' . $a)->with('success', t('org.wardMandalsDone', $made, $updated));
     }
 
     public function saveMandal(Request $r, int $a)
