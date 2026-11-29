@@ -219,6 +219,7 @@ CREATE TABLE IF NOT EXISTS workers (
     notes       VARCHAR(300),
     created_at  DATETIME,
     mandal_id   BIGINT                COMMENT 'mandal of a mandal in-charge (mandals.id)',
+    pages       VARCHAR(200)          COMMENT 'roll pages of a panna pramukh (30 serials each), e.g. 3-5, 8',
     voter_id    BIGINT                COMMENT 'voter record of this worker, when picked from the voter list',
     INDEX idx_worker_voter (voter_id),
     INDEX idx_worker_booth (assembly_no, booth_no),

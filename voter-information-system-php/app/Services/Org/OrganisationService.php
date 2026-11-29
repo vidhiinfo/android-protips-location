@@ -100,11 +100,13 @@ class OrganisationService
         $mandalOf = [];
         foreach ($mandals->where('active', true) as $m) foreach ($m->boothList() as $b) $mandalOf[$b] ??= $m;
         $booths = [];
+        $cov = \App\Support\Panna::coverage($a);
         foreach ($this->voters->booths($a) as $b) {
             $here = $people->where('booth_no', $b);
             $booths[$b] = ['booth' => $b, 'mandal' => $mandalOf[$b] ?? null, 'voters' => $bv[$b]['n'] ?? 0, 'pannaVoters' => $bv[$b]['panna'] ?? 0,
                 'president' => $here->whereIn('role', R::like('BOOTH_PRESIDENT'))->values(), 'agents' => $here->whereIn('role', R::like('BOOTH_AGENT'))->values(),
-                'panna' => $here->whereIn('role', R::like('PANNA_PRAMUKH'))->values()];
+                'panna' => $here->whereIn('role', R::like('PANNA_PRAMUKH'))->values(), 'pages' => $cov[$b]['pages'] ?? 0,
+                'pagesCovered' => $cov[$b]['covered'] ?? 0, 'pagesOpen' => $cov[$b]['open'] ?? ''];
         }
         $mrows = [];
         foreach ($mandals as $m) {

@@ -26,6 +26,7 @@
                         <input id="voter-q" class="form-control" autocomplete="off" placeholder="{{ t('worker.searchPh') }}" maxlength="60" data-scan="input" data-voice="names"></div>
                     <div class="list-group mt-1" data-results></div>
                     <div class="form-text">{{ t('worker.fromVoterListHint') }}@if($w->booth_no) {{ t('worker.thisBoothFirst', $w->booth_no) }}@endif</div>
+                    <div class="form-text text-primary d-none" data-panna-hint><i class="bi bi-info-circle"></i> {{ t('panna.voterHint') }}</div>
                 </div>
             </div></div>
             <div class="col-md-6" data-name-row>
@@ -44,6 +45,16 @@
             <div class="col-md-4"><label class="form-label">{{ t('worker.role') }} *</label><select name="role" class="form-select" data-role-select>
                 @foreach(\App\Support\WorkerRoles::codes(true, $w->role) as $ro)@continue(\App\Support\WorkerRoles::base($ro) === 'LS_INCHARGE' && $me->scoped())<option value="{{ $ro }}" data-base="{{ \App\Support\WorkerRoles::base($ro) }}" @selected($ro === old('role', $w->role))>{{ role_label($ro) }}</option>@endforeach</select>
                 <div class="form-text">{{ t('org.roleHint') }}</div></div>
+            @if(\App\Support\Panna::available())
+            <div class="col-md-6" data-pages-field><label class="form-label">{{ t('panna.pages') }}</label>
+                <input name="pages" class="form-control @error('pages') is-invalid @enderror" maxlength="200" value="{{ old('pages', $w->pages) }}" placeholder="3-5, 8">
+                <div class="input-group input-group-sm mt-2"><span class="input-group-text">{{ t('panna.orSerials') }}</span>
+                    <input type="number" name="serial_from" class="form-control" min="1" value="{{ old('serial_from', $pannaInfo['from'] ?? '') }}" placeholder="{{ t('panna.from') }}">
+                    <span class="input-group-text">-</span>
+                    <input type="number" name="serial_to" class="form-control" min="1" value="{{ old('serial_to', $pannaInfo['to'] ?? '') }}" placeholder="{{ t('panna.to') }}"></div>
+                <div class="form-text">{{ t('panna.pagesHint', \App\Support\Panna::SIZE) }} {{ t('panna.rangeHint') }}
+                    @if($pannaInfo && $pannaInfo['count'])<br>{{ t('panna.boothInfo', $pannaInfo['booth'], $pannaInfo['count']) }} ({{ t('worker.serials', 1, $pannaInfo['max']) }}) <b>{{ t('panna.free') }}: {{ $pannaInfo['free'] ?: '-' }}</b>@endif</div></div>
+            @endif
             @if(count($mandals))
             <div class="col-md-6" data-mandal-field><label class="form-label">{{ t('org.mandal') }}</label><select name="mandal_id" class="form-select"><option value="">-</option>
                 @foreach($mandals as $m)<option value="{{ $m->id }}" @selected($m->id == old('mandal_id', $w->mandal_id))>{{ $m->assembly_no }} - {{ $m->name }}</option>@endforeach</select>

@@ -82,14 +82,15 @@
         <div class="card-header fw-semibold"><i class="bi bi-geo-alt"></i> {{ t('ls.booths') }} <span class="badge text-bg-primary">{{ count($data['booths']) }}</span></div>
         <div class="table-responsive"><table class="table table-sm table-hover align-middle mb-0">
             <thead class="table-light"><tr><th>{{ t('col.boothNo') }}</th><th>{{ t('org.mandal') }}</th><th>{{ role_label('BOOTH_PRESIDENT') }}</th><th class="text-end">{{ t('org.agents') }}</th>
-                <th class="text-end">{{ t('org.pannaCount') }}</th><th class="text-end">{{ t('dash.voters') }}</th><th class="text-end">{{ t('ls.panna') }}</th></tr></thead>
+                <th class="text-end">{{ t('org.pannaCount') }}</th><th class="text-end" title="{{ t('panna.pagesHint', \App\Support\Panna::SIZE) }}">{{ t('panna.coveredCol') }}</th><th class="text-end">{{ t('dash.voters') }}</th><th class="text-end">{{ t('ls.panna') }}</th></tr></thead>
             <tbody>@foreach($data['booths'] as $b)
                 <tr>
                     <td><a href="{{ url('/workers') }}?assemblyNo={{ $a }}&boothNo={{ $b['booth'] }}">{{ $b['booth'] }}</a></td>
                     <td class="small">{{ $b['mandal']?->name ?? '-' }}</td>
                     <td>@forelse($b['president'] as $p)<a href="{{ url('/workers/' . $p->id) }}">{{ $p->name }}</a>{!! $accessBtn($p) !!}{{ !$loop->last ? ', ' : '' }}@empty<span class="text-danger small"><i class="bi bi-exclamation-circle"></i> {{ t('org.missing') }}</span><a class="small ms-1 text-nowrap" href="{{ url('/workers/new') }}?assemblyNo={{ $a }}&role=BOOTH_PRESIDENT&boothNo={{ $b['booth'] }}"><i class="bi bi-plus-circle"></i> {{ t('org.addHere') }}</a>@endforelse</td>
                     <td class="text-end">{{ $b['agents']->count() }}<a class="small ms-1" title="{{ role_label('BOOTH_AGENT') }} text-nowrap" href="{{ url('/workers/new') }}?assemblyNo={{ $a }}&role=BOOTH_AGENT&boothNo={{ $b['booth'] }}"><i class="bi bi-plus-circle"></i></a></td>
-                    <td class="text-end">@if($b['panna']->isEmpty())<span class="text-danger">0</span><a class="small ms-1 text-nowrap" href="{{ url('/workers/new') }}?assemblyNo={{ $a }}&role=PANNA_PRAMUKH&boothNo={{ $b['booth'] }}"><i class="bi bi-plus-circle"></i> {{ t('org.addHere') }}</a>@else{{ $b['panna']->count() }}@endif</td>
+                    <td class="text-end">@if($b['panna']->isEmpty())<span class="text-danger">0</span>@else{{ $b['panna']->count() }}@endif<a class="small ms-1 text-nowrap" href="{{ url('/workers/new') }}?assemblyNo={{ $a }}&role=PANNA_PRAMUKH&boothNo={{ $b['booth'] }}"><i class="bi bi-plus-circle"></i> {{ t('org.addHere') }}</a></td>
+                    <td class="text-end">@if($b['pages'])<span class="{{ $b['pagesCovered'] < $b['pages'] ? 'text-danger' : 'text-success' }}" @if($b['pagesOpen']) title="{{ t('panna.open') }}: {{ $b['pagesOpen'] }}" @endif>{{ $b['pagesCovered'] }}/{{ $b['pages'] }}</span>@else - @endif</td>
                     <td class="text-end">{{ number_format($b['voters']) }}</td>
                     <td class="text-end">{{ $b['voters'] ? round(100 * $b['pannaVoters'] / $b['voters']) . '%' : '-' }}</td>
                 </tr>

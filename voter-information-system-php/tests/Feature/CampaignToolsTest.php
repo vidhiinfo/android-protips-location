@@ -40,18 +40,19 @@ class CampaignToolsTest extends TestCase
         $this->assertSame(0, Voter::where('worker_id', $w->id)->count());
     }
 
-    public function test_panna_split_divides_booth_and_keeps_houses_together(): void
+    public function test_panna_split_shares_out_whole_pages(): void
     {
-        $a = $this->worker(['name' => 'P1']); $b = $this->worker(['name' => 'P2']); $c = $this->worker(['name' => 'P3']);
+        $a = $this->worker(['name' => 'P1']); $b = $this->worker(['name' => 'P2']);
+        $ids = Voter::where('assembly_no', 45)->where('booth_no', 1)->orderBy('serial_no')->pluck('id');
+        foreach ($ids as $i => $id) Voter::where('id', $id)->update(['serial_no' => ($i + 1) * 5]);   // spread over several pages
         $this->login();
         $this->post('/workers/panna', ['assemblyNo' => 45, 'boothNo' => 1])->assertRedirect()->assertSessionHas('success');
-        $total = Voter::where('assembly_no', 45)->where('booth_no', 1)->where(fn ($q) => $q->where('deleted', false)->orWhereNull('deleted'))->count();
-        $counts = [$a, $b, $c];
-        $this->assertSame($total, Voter::whereIn('worker_id', [$a->id, $b->id, $c->id])->count());
-        foreach ($counts as $w) $this->assertGreaterThan(0, Voter::where('worker_id', $w->id)->count());
-        $houses = Voter::where('assembly_no', 45)->where('booth_no', 1)->whereNotNull('worker_id')->get()
-            ->groupBy(fn ($v) => \App\Support\Text::houseKey($v->house_no) . '|' . mb_strtolower(trim((string) $v->address)));
-        foreach ($houses as $k => $members) if (!str_starts_with($k, '|')) $this->assertCount(1, $members->pluck('worker_id')->unique(), "house $k split");
+        $pages = \App\Support\Panna::count(45, 1);
+        $pa = \App\Support\Panna::parse($a->fresh()->pages); $pb = \App\Support\Panna::parse($b->fresh()->pages);
+        $this->assertSame(range(1, $pages), array_merge($pa, $pb), 'every page once, consecutive blocks in order');
+        $total = Voter::where('assembly_no', 45)->where('booth_no', 1)->count();
+        $this->assertSame($total, Voter::whereIn('worker_id', [$a->id, $b->id])->count());
+        foreach (Voter::where('worker_id', $a->id)->pluck('serial_no') as $s) $this->assertContains(\App\Support\Panna::of($s), $pa);
     }
 
     public function test_worker_login_sees_only_own_voters(): void

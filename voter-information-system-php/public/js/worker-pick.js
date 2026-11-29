@@ -12,6 +12,15 @@
     var manual = document.getElementById('manual-name'), mobile = document.querySelector('input[name=mobile]');
     var timer = null, seq = 0;
     // a role that works like the Lok Sabha in-charge covers every assembly (roles are set in Masters > Worker roles)
+    // a panna pramukh is a voter of the booth: search only that booth, no typed-in name
+    function isPanna() { var o = role && role.selectedOptions && role.selectedOptions[0]; return !!o && (o.dataset.base || o.value) === 'PANNA_PRAMUKH'; }
+    function pannaMode() {
+        var on = isPanna(), hint = box.querySelector('[data-panna-hint]');
+        if (hint) hint.classList.toggle('d-none', !on);
+        if (toggle) toggle.classList.toggle('d-none', on || !epic || epic.value !== '' ? true : false);
+        if (on && manual) manual.classList.remove('show');
+    }
+    if (role) role.addEventListener('change', pannaMode);
     function wholeLS() { var o = role && role.selectedOptions && role.selectedOptions[0]; return !!o && (o.dataset.base || o.value) === 'LS_INCHARGE'; }
 
     function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -45,7 +54,7 @@
         epic.value = '';
         if (nameInput) { nameInput.readOnly = false; nameInput.value = ''; }
         picked.classList.add('d-none'); search.classList.remove('d-none');
-        if (toggle) toggle.classList.remove('d-none');
+        if (toggle && !isPanna()) toggle.classList.remove('d-none');
         q.value = ''; q.focus();
     }
     function show(list) {
@@ -68,6 +77,7 @@
         if (box.dataset.for) p.set('for', box.dataset.for);
         if (asm && !wholeLS()) p.set('assemblyNo', asm.value);
         if (booth && booth.value) p.set('boothNo', booth.value);
+        if (isPanna() && booth && booth.value) p.set('onlyBooth', '1');
         var mine = ++seq;
         results.innerHTML = ''; results.appendChild(el('div', 'list-group-item small text-muted', box.dataset.searching));
         fetch(box.dataset.url + '?' + p.toString(), { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
@@ -78,4 +88,5 @@
     q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 300); });
     q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(timer); run(); } });
     box.querySelector('[data-unpick]').addEventListener('click', unpick);
+    pannaMode();
 })();

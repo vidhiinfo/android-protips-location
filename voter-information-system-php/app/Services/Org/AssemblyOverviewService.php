@@ -73,6 +73,7 @@ class AssemblyOverviewService
         $mandals = OrganisationService::available() ? Mandal::inUse()->where('assembly_no', $a)->where('active', true)->orderBy(WardMandals::on() ? 'ward_no' : 'name')->get() : collect();
         foreach ($mandals as $m) foreach ($m->boothList() as $b) $mandalOf[$b] ??= $m;
 
+        $cov = \App\Support\Panna::coverage($a);
         $rows = [];
         foreach ($booths as $b) {
             $v = $voters[$b]; $n = (int) $v['n']; $sv = (int) $v['surveyed'];
@@ -84,6 +85,7 @@ class AssemblyOverviewService
             $rows[] = ['booth' => $b, 'mandal' => $mandalOf[$b] ?? null, 'voters' => $n, 'womenPct' => self::pct($v['f'], $n), 'first' => (int) $v['first'],
                 'mobilePct' => self::pct($v['mobile'], $n), 'surveyPct' => $survey, 'supportPct' => self::pct($v['s'], $sv), 'grade' => $grade,
                 'president' => $pres->values(), 'panna' => (int) ($pannaCount[$b] ?? 0), 'pannaPct' => self::pct($pannaVoters[$b] ?? 0, $n),
+                'pages' => $cov[$b]['pages'] ?? 0, 'pagesCovered' => $cov[$b]['covered'] ?? 0, 'pagesOpen' => $cov[$b]['open'] ?? '',
                 'griev' => $griev[$b] ?? 0, 'turnoutPct' => self::pct($voted[$b] ?? 0, $n), 'supVotedPct' => self::pct($supVoted[$b] ?? 0, (int) $v['s']),
                 'flag' => $flag, '_raw' => $v + ['panV' => $pannaVoters[$b] ?? 0, 'voted' => $voted[$b] ?? 0, 'supVoted' => $supVoted[$b] ?? 0]];
         }
@@ -94,15 +96,16 @@ class AssemblyOverviewService
     public function sum(array $rows): array
     {
         $t = array_fill_keys(['n', 'f', 'first', 'mobile', 'surveyed', 's', 'panV', 'voted', 'supVoted'], 0);
-        $withPres = 0; $panna = 0; $griev = 0;
+        $withPres = 0; $panna = 0; $griev = 0; $pages = 0; $pagesCovered = 0;
         foreach ($rows as $r) {
             foreach ($t as $k => $_) $t[$k] += (int) ($r['_raw'][$k] ?? 0);
             $withPres += $r['president']->isNotEmpty() ? 1 : 0; $panna += $r['panna']; $griev += $r['griev'];
+            $pages += $r['pages']; $pagesCovered += $r['pagesCovered'];
         }
         return ['booths' => count($rows), 'voters' => $t['n'], 'womenPct' => self::pct($t['f'], $t['n']), 'first' => $t['first'],
             'mobilePct' => self::pct($t['mobile'], $t['n']), 'surveyPct' => self::pct($t['surveyed'], $t['n']), 'supportPct' => self::pct($t['s'], $t['surveyed']),
             'withPresident' => $withPres, 'presidentPct' => self::pct($withPres, count($rows)), 'panna' => $panna, 'pannaPct' => self::pct($t['panV'], $t['n']),
-            'griev' => $griev, 'turnoutPct' => self::pct($t['voted'], $t['n']), 'supVotedPct' => self::pct($t['supVoted'], $t['s']),
+            'pages' => $pages, 'pagesCovered' => $pagesCovered, 'griev' => $griev, 'turnoutPct' => self::pct($t['voted'], $t['n']), 'supVotedPct' => self::pct($t['supVoted'], $t['s']),
             'flags' => array_count_values(array_column($rows, 'flag')), 'grades' => array_count_values(array_column($rows, 'grade'))];
     }
 

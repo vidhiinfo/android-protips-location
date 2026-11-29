@@ -38,19 +38,19 @@
             <th>{{ t('col.boothNo') }}</th>@unless($byMandal)<th>{{ t('org.mandal') }}</th>@endunless<th>{{ t('ls.flag') }}</th>
             <th class="text-end">{{ t('dash.voters') }}</th><th class="text-end">{{ t('an.womenPct') }}</th><th class="text-end">{{ t('an.age18') }}</th><th class="text-end">{{ t('report.mobilePct') }}</th>
             <th class="text-end">{{ t('ls.survey') }}</th><th class="text-end">{{ t('ls.support') }}</th><th class="text-center">{{ t('an.grade') }}</th>
-            <th>{{ role_label('BOOTH_PRESIDENT') }}</th><th class="text-end">{{ t('org.pannaCount') }}</th><th class="text-end">{{ t('ls.panna') }}</th><th class="text-end">{{ t('ls.griev') }}</th>
+            <th>{{ role_label('BOOTH_PRESIDENT') }}</th><th class="text-end">{{ t('org.pannaCount') }}</th><th class="text-end">{{ t('panna.coveredCol') }}</th><th class="text-end">{{ t('ls.panna') }}</th><th class="text-end">{{ t('ls.griev') }}</th>
             @if($pollStarted)<th class="text-end">{{ t('aov.turnout') }}</th><th class="text-end">{{ t('aov.supVoted') }}</th>@endif
         </tr></thead>
         <tbody>
         @if($byMandal)
             @foreach($data['groups'] as $g)
-                <tr class="table-primary"><td colspan="{{ $pollStarted ? 15 : 13 }}" class="fw-semibold"><i class="bi bi-collection"></i> {{ $g['mandal']?->name ?? t('aov.noMandal') }}
+                <tr class="table-primary"><td colspan="{{ $pollStarted ? 16 : 14 }}" class="fw-semibold"><i class="bi bi-collection"></i> {{ $g['mandal']?->name ?? t('aov.noMandal') }}
                     @if($g['mandal'])<span class="small fw-normal ms-2">{{ role_label('MANDAL_INCHARGE') }}: {{ \App\Models\Worker::where('active', true)->where('mandal_id', $g['mandal']->id)->whereIn('role', \App\Support\WorkerRoles::like('MANDAL_INCHARGE'))->pluck('name')->implode(', ') ?: t('org.missing') }}</span>@endif</td></tr>
                 @foreach($g['rows'] as $r)@include('organisation._overview-row', ['r' => $r])@endforeach
                 @include('organisation._overview-total', ['t' => $g['total'], 'label' => t('aov.mandalTotal'), 'cls' => 'table-light'])
             @endforeach
         @else
-            @forelse($data['rows'] as $r)@include('organisation._overview-row', ['r' => $r])@empty<tr><td colspan="14" class="text-muted">{{ t('ls.noRoll') }}</td></tr>@endforelse
+            @forelse($data['rows'] as $r)@include('organisation._overview-row', ['r' => $r])@empty<tr><td colspan="15" class="text-muted">{{ t('ls.noRoll') }}</td></tr>@endforelse
         @endif
         </tbody>
         @if($data['rows'])<tfoot>@include('organisation._overview-total', ['t' => $T, 'label' => t('report.total')])</tfoot>@endif

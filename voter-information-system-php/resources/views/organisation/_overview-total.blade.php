@@ -7,6 +7,6 @@
     <td class="text-end">{{ $t['mobilePct'] }}</td><td class="text-end">{{ $t['surveyPct'] }}</td><td class="text-end">{{ $t['surveyPct'] ? $t['supportPct'] : '-' }}</td>
     <td class="text-center small">{{ ($t['grades']['A'] ?? 0) }}/{{ ($t['grades']['B'] ?? 0) }}/{{ ($t['grades']['C'] ?? 0) }}</td>
     <td>{{ $t['withPresident'] }}/{{ $t['booths'] }} ({{ $t['presidentPct'] }}%)</td>
-    <td class="text-end">{{ $t['panna'] }}</td><td class="text-end">{{ $t['pannaPct'] }}</td><td class="text-end">{{ $t['griev'] }}</td>
+    <td class="text-end">{{ $t['panna'] }}</td><td class="text-end">{{ $t['pagesCovered'] }}/{{ $t['pages'] }}</td><td class="text-end">{{ $t['pannaPct'] }}</td><td class="text-end">{{ $t['griev'] }}</td>
     @if($pollStarted)<td class="text-end">{{ $t['turnoutPct'] }}</td><td class="text-end">{{ $t['supVotedPct'] }}</td>@endif
 </tr>

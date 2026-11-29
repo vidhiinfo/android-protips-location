@@ -24,6 +24,7 @@
     </div>
     <div class="row g-3">
         <div class="col-md-6"><div class="card h-100"><div class="card-header fw-semibold">{{ t('worker.assignedRanges') }}</div>
+            @if(\App\Support\Panna::available() && $w->pages)<div class="px-3 pt-2"><i class="bi bi-file-earmark-text"></i> {{ t('panna.pages') }}: <b>{{ $w->pages }}</b> <span class="small text-muted">({{ t('col.boothNo') }} {{ $w->booth_no }})</span></div>@endif
             <ul class="list-group list-group-flush">@forelse($ranges as $rg)
                 <li class="list-group-item d-flex"><span class="me-auto">{{ t('col.boothNo') }} {{ $rg->booth_no }}: {{ t('worker.serials', $rg->lo, $rg->hi) }}</span><span class="badge text-bg-primary">{{ $rg->n }}</span></li>
             @empty <li class="list-group-item text-muted">{{ t('worker.noVoters') }}</li> @endforelse</ul>
