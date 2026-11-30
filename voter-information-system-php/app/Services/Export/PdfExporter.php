@@ -187,7 +187,7 @@ class PdfExporter
                 . '<div class="dear">प्रिय ' . $name . ' जी,</div>' . $paras
                 . '<div class="sign">शुभकामनाओं सहित,<br><b>' . nl2br(self::e($from)) . '</b></div>'
                 . '<div class="addr"><span class="lbl">सेवा में</span><br><b>' . $name . '</b>' . ($rel ? '<br>' . $relLabel . ' ' . self::e($rel) : '')
-                . '<br>' . self::e($addr) . '<br><span class="lbl">बूथ ' . self::e($v->booth_no) . ', क्रमांक ' . self::e($v->serial_no) . ($v->mobile ? ' · मो. ' . self::e($v->mobile) : '') . '</span></div>'
+                . '<br>' . self::e($addr) . ($v->mobile ? '<br><span class="lbl">मो. ' . self::e($v->mobile) . '</span>' : '') . '</div>'
                 . '</div>';
             if (!$first) $m->AddPage();
             $m->WriteHTML($html, \Mpdf\HTMLParserMode::HTML_BODY);
