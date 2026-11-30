@@ -82,11 +82,36 @@ class BirthdayService
         $n = self::waNumber($v->mobile);
         if (!$n || $v->consent_contact === 'N' || isset($blocked[substr($n, 2)])) return null;
         $days = max(1, (int) config('voters.outreach.birthday_link_days', 10));
-        $link = \Illuminate\Support\Facades\URL::temporarySignedRoute('bday.letter', now()->addDays($days), ['voter' => $v->id]);
+        $link = url('/b/' . self::token($v->id, $days));
         $text = strtr((string) config('voters.outreach.birthday_whatsapp'), ['{name}' => $v->name_local ?: $v->name, '{age}' => (string) $row['age'],
             '{date}' => $row['day'] . '-' . date('Y'), '{from}' => self::sender(), '{link}' => $link]);
         if (!str_contains($text, $link)) $text .= "\n" . $link;
         return 'https://wa.me/' . $n . '?text=' . rawurlencode($text);
+    }
+
+    /**
+     * Short link token for a voter's letter: voter id . expiry day . check code, e.g. "2kq.m3x.Ab3dE9gHk2".
+     * The check code is a keyed hash (app key), so the link cannot be changed to open another voter or a later date.
+     */
+    public static function token(int $voterId, int $days): string
+    {
+        $id = base_convert((string) $voterId, 10, 36);
+        $exp = base_convert((string) (intdiv(now()->getTimestamp(), 86400) + $days), 10, 36);
+        return $id . '.' . $exp . '.' . self::check($id . '.' . $exp);
+    }
+
+    /** The voter id of a valid, unexpired token, or null. */
+    public static function fromToken(string $t): ?int
+    {
+        if (!preg_match('/^([0-9a-z]{1,10})\.([0-9a-z]{1,6})\.([A-Za-z0-9_-]{12})$/', $t, $m)) return null;
+        if (!hash_equals(self::check($m[1] . '.' . $m[2]), $m[3])) return null;
+        if ((int) base_convert($m[2], 36, 10) < intdiv(now()->getTimestamp(), 86400)) return null;
+        return (int) base_convert($m[1], 36, 10);
+    }
+
+    private static function check(string $s): string
+    {
+        return substr(rtrim(strtr(base64_encode(hash_hmac('sha256', 'bday|' . $s, (string) config('app.key'), true)), '+/', '-_'), '='), 0, 12);
     }
 
     /** Sender line: Admin > Settings, else the organisation, else the app name. */

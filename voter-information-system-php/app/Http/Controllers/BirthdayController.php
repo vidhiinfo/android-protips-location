@@ -46,9 +46,11 @@ class BirthdayController extends Controller
             $photo !== '' && is_file(public_path($photo)) ? public_path($photo) : null);
     }
 
-    /** One voter's letter from the WhatsApp link: no login, only with a valid signed link (checked by the route), opens in the phone. */
-    public function shared(int $voter, PdfExporter $pdf)
+    /** One voter's letter from the WhatsApp short link: no login, only with a valid, unexpired token; opens in the phone. */
+    public function shared(string $token, PdfExporter $pdf)
     {
+        $voter = BirthdayService::fromToken($token);
+        abort_unless($voter, 403);
         $v = \App\Models\Voter::where('id', $voter)->where(fn ($q) => $q->where('deleted', false)->orWhereNull('deleted'))->whereNotNull('dob')->first();
         abort_unless($v, 404);
         return response($this->pdf($pdf, [BirthdayService::row($v)]), 200, ['Content-Type' => 'application/pdf',
