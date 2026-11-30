@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 /** Voters whose birthday falls in a period (today, tomorrow, the next 7 days, a date or a month), for the list and the letters. */
 class BirthdayService
 {
-    public const PERIODS = ['ahead', 'today', 'tomorrow', 'week', 'month', 'date'];
+    public const PERIODS = ['week', 'today', 'tomorrow', 'ahead', 'month', 'date'];
     public const MAX = 1000;
 
     /** The day/month pairs a period covers, and a label for it. */
@@ -24,10 +24,11 @@ class BirthdayService
                 $d = []; for ($i = 0; $i < 7; $i++) $d[] = $today->modify('+' . ($n + $i) . ' day');
                 return [$d, $d[0]->format('d-m') . ' – ' . $d[6]->format('d-m-Y')];
             case 'tomorrow': return [[$today->modify('+1 day')], $today->modify('+1 day')->format('d-m-Y')];
-            case 'week':   // the 7 days from a date (default today)
+            case 'week':   // default: today and the next 7 days, so each birthday shows a full week before; from a given date: 7 days
                 $x = $date ? \DateTimeImmutable::createFromFormat('!Y-m-d', $date) : null;
+                $n = $x ? 7 : 8;
                 $x = $x ?: $today;
-                $d = []; for ($i = 0; $i < 7; $i++) $d[] = $x->modify("+$i day"); return [$d, $x->format('d-m') . ' – ' . $x->modify('+6 day')->format('d-m-Y')];
+                $d = []; for ($i = 0; $i < $n; $i++) $d[] = $x->modify("+$i day"); return [$d, $x->format('d-m') . ' – ' . $x->modify('+' . ($n - 1) . ' day')->format('d-m-Y')];
             case 'month': $m = $month ?: (int) $today->format('n'); return [['month' => $m], t('bday.monthName.' . $m)];
             case 'date':
                 $x = $date ? \DateTimeImmutable::createFromFormat('!Y-m-d', $date) : null;
@@ -157,8 +158,8 @@ class BirthdayService
 
     /**
      * Birthday reminder in the bell (website and phone app), for logins that can see reports, counted in their own area.
-     * weekly: once a week (first visit from Monday), the birthdays of the 7 days starting "days ahead" after that Monday;
-     * daily: once a day, the birthdays on the day "days ahead" from today. Checked once a day per session, no cron needed.
+     * weekly: once a week (first visit from Monday), the birthdays of that week, Monday to Sunday;
+     * daily: once a day, today's birthdays. Checked once a day per session, no cron needed.
      */
     public function remind(CurrentUser $me): void
     {
@@ -171,8 +172,7 @@ class BirthdayService
         try {
             $from = $mode === 'weekly' ? $today->modify('monday this week') : $today;
             if (DB::table('notifications')->where('username', $u)->where('kind', 'BIRTHDAY')->where('created_at', '>=', $from->format('Y-m-d 00:00:00'))->exists()) return;
-            $n = max(0, (int) config('voters.outreach.birthday_days_ahead', 7));
-            $start = $from->modify("+$n day")->format('Y-m-d');
+            $start = $from->format('Y-m-d');
             $period = $mode === 'weekly' ? 'week' : 'date';
             $count = $this->query($me->restrict(null), null, null, $period, $start)->count();
             if (!$count) return;

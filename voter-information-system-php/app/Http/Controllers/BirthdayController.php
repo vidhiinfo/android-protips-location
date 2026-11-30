@@ -14,7 +14,7 @@ class BirthdayController extends Controller
 
     private function params(Request $r): array
     {
-        $period = in_array($r->query('period'), BirthdayService::PERIODS, true) ? $r->query('period') : 'ahead';
+        $period = in_array($r->query('period'), BirthdayService::PERIODS, true) ? $r->query('period') : 'week';   // default: today and the next 6 days
         $date = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $r->query('date')) ? $r->query('date') : null;
         $month = (int) $r->query('month') ?: null;
         if ($month !== null && ($month < 1 || $month > 12)) $month = null;

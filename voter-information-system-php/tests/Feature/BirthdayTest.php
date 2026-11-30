@@ -22,12 +22,16 @@ class BirthdayTest extends TestCase
         $today->update(['dob' => now()->subYears(30)->format('Y-m-d')]);
         $later->update(['dob' => now()->addDays(20)->subYears(50)->format('Y-m-d')]);
 
-        // default: the 7 days starting a week from today
-        $this->get('/birthdays?assemblyNo=45')->assertOk()->assertSee($in->name)->assertDontSee($today->name)->assertDontSee($later->name)->assertSee('40');
+        // default: today and the next 7 days (a birthday a week away is listed); "ahead": the 7 days starting a week from today
+        $week = Voter::where('assembly_no', 45)->orderBy('id')->skip(3)->first();
+        $week->update(['dob' => now()->addDays(7)->subYears(25)->format('Y-m-d')]);
+        $u = fn ($v) => '/voters/' . $v->id . '"';
+        $this->get('/birthdays?assemblyNo=45')->assertOk()->assertSee($u($today), false)->assertSee($u($week), false)->assertDontSee($u($in), false)->assertDontSee($u($later), false);
+        $this->get('/birthdays?assemblyNo=45&period=ahead')->assertOk()->assertSee($u($in), false)->assertDontSee($u($today), false)->assertSee('40');
         $this->get('/birthdays?assemblyNo=45&period=today')->assertSee($today->name)->assertDontSee($in->name);
         $this->get('/birthdays?assemblyNo=45&period=month&month=' . now()->addDays(20)->format('n'))->assertSee($later->name);
 
-        $pdf = $this->get('/birthdays/letters?assemblyNo=45')->assertOk()->assertHeader('content-type', 'application/pdf');
+        $pdf = $this->get('/birthdays/letters?assemblyNo=45&period=ahead')->assertOk()->assertHeader('content-type', 'application/pdf');
         $this->assertStringStartsWith('%PDF', $pdf->getContent());
         $this->get('/birthdays/letters?assemblyNo=45&period=tomorrow')->assertSessionHas('error', t('bday.none'));
     }
@@ -38,10 +42,10 @@ class BirthdayTest extends TestCase
         (new DemoSeeder())->run(25);
         Voter::query()->update(['dob' => null]);
         $v = Voter::orderBy('id')->first();
-        $daily = now()->addDays(7);
+        $daily = now();
         $v->update(['dob' => $daily->copy()->subYears(35)->format('Y-m-d')]);
 
-        // daily: the day a week from today; once only, even across sessions
+        // daily: today's birthdays; once only, even across sessions
         config(['voters.outreach.birthday_bell' => 'daily']);
         $this->post('/login', ['username' => 'admin', 'password' => 'admin@123']);
         $this->get('/birthdays')->assertOk()->assertSee('bi-gift', false)->assertSee(t('bday.bell', 1, $daily->format('d-m-Y')));
@@ -53,10 +57,10 @@ class BirthdayTest extends TestCase
         $url = \DB::table('notifications')->where('kind', 'BIRTHDAY')->value('url');
         $this->get($url)->assertOk()->assertSee($v->name);
 
-        // weekly: the 7 days from Monday + 7; off: nothing
+        // weekly: this week, Monday to Sunday; off: nothing
         \DB::table('notifications')->delete();
         config(['voters.outreach.birthday_bell' => 'weekly']);
-        $mon = now()->startOfWeek()->addDays(7);
+        $mon = now()->startOfWeek();
         $v->update(['dob' => $mon->copy()->addDays(3)->subYears(35)->format('Y-m-d')]);
         $this->flushSession();
         $this->post('/login', ['username' => 'admin', 'password' => 'admin@123']);
