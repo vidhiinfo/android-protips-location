@@ -31,6 +31,8 @@ class Settings
         'birthday_bell'           => ['display', 'voters.outreach.birthday_bell', 'enum', ['weekly', 'daily', 'none']],
         'birthday_whatsapp'       => ['display', 'voters.outreach.birthday_whatsapp', 'longtext', 700],
         'birthday_link_days'      => ['display', 'voters.outreach.birthday_link_days', 'int', [1, 60]],
+        'festival_whatsapp'       => ['display', 'voters.outreach.festival_whatsapp', 'longtext', 700],
+        'festival_bell_days'      => ['display', 'voters.outreach.festival_bell_days', 'int', [0, 30]],
         'birthday_from'           => ['display', 'voters.outreach.birthday_from', 'text', 200],
         'birthday_letter'         => ['display', 'voters.outreach.birthday_letter', 'longtext', 2000],
         'app_name'                => ['display', 'voters.branding.app_name', 'text', 100],

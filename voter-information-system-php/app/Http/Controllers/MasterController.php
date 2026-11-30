@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\{Assembly, Beneficiary, Booth, BoothResult, Candidate, Caste, Election, OrgStatus, Party, PoliticalStatus, SocialStatus, SubCaste, Voter, Ward};
+use App\Models\{Assembly, Beneficiary, Festival, Booth, BoothResult, Candidate, Caste, Election, OrgStatus, Party, PoliticalStatus, SocialStatus, SubCaste, Voter, Ward};
 use App\Support\StatusMasters;
 use App\Support\Validation;
 use Illuminate\Http\Request;
@@ -14,7 +14,7 @@ use Illuminate\Http\Request;
 class MasterController extends Controller
 {
     private const ENTITY = ['assemblies' => 'ASSEMBLY', 'booths' => 'BOOTH', 'parties' => 'PARTY', 'elections' => 'ELECTION', 'candidates' => 'CANDIDATE',
-        'castes' => 'CASTE', 'subcastes' => 'SUB_CASTE', 'socialstatuses' => 'SOCIAL_STATUS', 'politicalstatuses' => 'POLITICAL_STATUS', 'orgstatuses' => 'ORG_STATUS', 'beneficiaries' => 'BENEFICIARY', 'wards' => 'WARD'];
+        'castes' => 'CASTE', 'subcastes' => 'SUB_CASTE', 'socialstatuses' => 'SOCIAL_STATUS', 'politicalstatuses' => 'POLITICAL_STATUS', 'orgstatuses' => 'ORG_STATUS', 'beneficiaries' => 'BENEFICIARY', 'wards' => 'WARD', 'festivals' => 'FESTIVAL'];
     /** Status masters: master type => voter column whose values follow a rename. */
     public const STATUS = ['socialstatuses' => ['social_status'], 'politicalstatuses' => ['political_status'], 'orgstatuses' => ['organisational_status'],
         'beneficiaries' => ['beneficiary1', 'beneficiary2', 'beneficiary3']];
@@ -50,6 +50,15 @@ class MasterController extends Controller
                     'name_local' => ['master.nameLocal', 'local', ['nullable', 'max:100']],
                     'active' => ['master.active', 'checkbox', ['nullable']]],
                 'unique' => [['ward_no']], 'filter' => null, 'hint' => 'master.wardHint'],
+            'festivals' => ['model' => Festival::class, 'title' => 'master.festivals', 'one' => 'master.festival', 'order' => ['fest_date'],
+                'fields' => [
+                    'name' => ['master.festivalName', 'text', ['required', 'max:100']],
+                    'name_local' => ['master.nameLocal', 'local', ['nullable', 'max:100']],
+                    'fest_date' => ['master.festivalDate', 'date', ['required', 'date']],
+                    'color' => ['master.color', 'color', ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/']],
+                    'greeting' => ['master.greeting', 'textarea', ['nullable', 'max:2000']],
+                    'active' => ['master.active', 'checkbox', ['nullable']]],
+                'unique' => [['name']], 'filter' => null, 'hint' => 'master.festivalHint'],
             'parties' => ['model' => Party::class, 'title' => 'master.parties', 'one' => 'master.party', 'order' => ['name'],
                 'fields' => [
                     'short_name' => ['master.shortName', 'text', ['required', 'max:20']],
@@ -127,7 +136,8 @@ class MasterController extends Controller
             $field === 'election_id' => $item->election?->name,
             $field === 'type' => $v ? t('election.type.' . $v) : '',
             $field === 'current' => $v ? '✓' : '',
-            $field === 'poll_date' => $v?->format('d-m-Y'),
+            $field === 'poll_date', $field === 'fest_date' => $v?->format('d-m-Y'),
+            $field === 'greeting' => \Illuminate\Support\Str::limit((string) $v, 70),
             $field === 'caste_id' => $item->caste?->name,
             $field === 'active' => $v ? '✓' : '',
             $field === 'category' && ($def['type'] ?? '') !== 'beneficiaries' => $v ? t('report.cat.' . $v) : '',

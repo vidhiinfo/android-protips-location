@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Schema;
  */
 class Notifier
 {
-    public const KINDS = ['ANNOUNCE', 'TASK', 'GRIEVANCE', 'ESCALATION', 'BIRTHDAY'];
+    public const KINDS = ['ANNOUNCE', 'TASK', 'GRIEVANCE', 'ESCALATION', 'BIRTHDAY', 'FESTIVAL'];
     private const KEEP_DAYS = 90;
 
     public static function enabled(): bool

@@ -172,6 +172,20 @@ CREATE TABLE IF NOT EXISTS wards (
     UNIQUE KEY uk_ward_no (ward_no)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- ---------------------------------------------------------------- festivals (house-wise greeting cards)
+CREATE TABLE IF NOT EXISTS festivals (
+    id          BIGINT        NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    name        VARCHAR(100)  NOT NULL,
+    name_local  VARCHAR(100),
+    fest_date   DATE,
+    greeting    VARCHAR(2000),
+    color       VARCHAR(7),
+    active      TINYINT(1)    NOT NULL DEFAULT 1,
+    created_at  DATETIME,
+    INDEX idx_festival_date (fest_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
 -- In-app notifications (bell)
 CREATE TABLE IF NOT EXISTS notifications (
     id          BIGINT        NOT NULL AUTO_INCREMENT PRIMARY KEY,

@@ -39,6 +39,7 @@
                         <li><a class="dropdown-item" href="{{ url('/masters/assemblies') }}">{{ t('master.assemblies') }}</a></li>
                         <li><a class="dropdown-item" href="{{ url('/masters/booths') }}">{{ t('master.booths') }}</a></li>
                         @if(\App\Models\Voter::showWard() && \Illuminate\Support\Facades\Schema::hasTable('wards'))<li><a class="dropdown-item" href="{{ url('/masters/wards') }}">{{ t('master.wards') }}</a></li>@endif
+                        @if(\App\Models\Festival::available())<li><a class="dropdown-item" href="{{ url('/masters/festivals') }}">{{ t('master.festivals') }}</a></li>@endif
                         <li><hr class="dropdown-divider"></li>
                         <li><a class="dropdown-item" href="{{ url('/masters/parties') }}">{{ t('master.parties') }}</a></li>
                         <li><a class="dropdown-item" href="{{ url('/masters/elections') }}">{{ t('master.elections') }}</a></li>
@@ -67,6 +68,7 @@
                     <ul class="dropdown-menu">
                         <li><a class="dropdown-item" href="{{ url('/reports') }}">{{ t('report.all') }}</a></li>
                         <li><a class="dropdown-item" href="{{ url('/birthdays') }}"><i class="bi bi-cake2"></i> {{ t('bday.title') }}</a></li>
+                        @if(\App\Models\Festival::available())<li><a class="dropdown-item" href="{{ url('/festivals') }}"><i class="bi bi-stars"></i> {{ t('fest.title') }}</a></li>@endif
                         <li><hr class="dropdown-divider"></li>
                         @foreach($reportIds as $r)<li><a class="dropdown-item" href="{{ url('/reports/'.$r) }}">{{ t('report.'.$r) }}</a></li>@endforeach
                     </ul></li>
@@ -123,6 +125,7 @@
             @include('partials.lang', ['cls' => 'w-auto me-2 mb-2 mb-xl-0'])
             @if(\App\Services\Notify\Notifier::enabled())
             @php(app(\App\Services\Outreach\BirthdayService::class)->remind($me))
+            @php(app(\App\Services\Outreach\FestivalService::class)->remind($me))
             @php($notifier = app(\App\Services\Notify\Notifier::class))
             @php($unread = $notifier->unread((string) $me->username()))
             <div class="dropdown me-2 mb-2 mb-xl-0" data-notif data-count-url="{{ url('/notifications/count') }}">
@@ -133,7 +136,7 @@
                         @if($unread)<form method="post" action="{{ url('/notifications/read-all') }}">@csrf<button class="btn btn-link btn-sm p-0">{{ t('notif.markAll') }}</button></form>@endif</div>
                     @forelse($notifier->latest((string) $me->username()) as $nt)
                         <a class="dropdown-item notif-item @if(!$nt->read_at) unread @endif" href="{{ url('/notifications/' . $nt->id) }}">
-                            <div class="small fw-semibold text-wrap"><i class="bi bi-{{ ['ANNOUNCE' => 'megaphone', 'TASK' => 'list-check', 'GRIEVANCE' => 'chat-left-text', 'ESCALATION' => 'exclamation-triangle', 'BIRTHDAY' => 'gift'][$nt->kind] ?? 'bell' }}"></i> {{ $nt->title }}</div>
+                            <div class="small fw-semibold text-wrap"><i class="bi bi-{{ ['ANNOUNCE' => 'megaphone', 'TASK' => 'list-check', 'GRIEVANCE' => 'chat-left-text', 'ESCALATION' => 'exclamation-triangle', 'BIRTHDAY' => 'gift', 'FESTIVAL' => 'stars'][$nt->kind] ?? 'bell' }}"></i> {{ $nt->title }}</div>
                             @if($nt->body)<div class="small text-muted text-wrap">{{ \Illuminate\Support\Str::limit($nt->body, 110) }}</div>@endif
                             <div class="text-muted" style="font-size:.75rem">{{ \Carbon\Carbon::parse($nt->created_at)->format('d-m-Y H:i') }}@if($nt->created_by && $nt->created_by !== 'system') · {{ $nt->created_by }}@endif</div>
                         </a>

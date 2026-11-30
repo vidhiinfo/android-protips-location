@@ -112,6 +112,9 @@ return [
         // WhatsApp button in Reports > Birthdays: message typed in for the worker; {link} = the voter's letter (works this many days)
         'birthday_whatsapp' => "आदरणीय {name} जी,\nआपको जन्मदिन की हार्दिक शुभकामनाएँ! 🎂\nआपके लिए शुभकामना पत्र: {link}\n– {from}",
         'birthday_link_days' => 10,
+        // Reports > Festival greetings: WhatsApp message per house ({link} = the house's card); bell reminder this many days before (0 = off)
+        'festival_whatsapp' => "आदरणीय {name},\n{festival} की हार्दिक शुभकामनाएँ! 🙏\nआपके लिए शुभकामना पत्र: {link}\n– {from}",
+        'festival_bell_days' => 7,
         'birthday_letter' => "आपको जन्मदिन की हार्दिक शुभकामनाएँ!\n\nईश्वर से प्रार्थना है कि आपका जीवन सदा सुख, उत्तम स्वास्थ्य, समृद्धि और खुशियों से भरा रहे। आपके {age}वें जन्मदिन ({date}) के इस शुभ अवसर पर आपको और आपके पूरे परिवार को मेरी ओर से ढेर सारी बधाई।\n\nआपका स्नेह और सहयोग हमारी सबसे बड़ी शक्ति है। किसी भी कार्य या समस्या के लिए हमारे द्वार आपके लिए सदैव खुले हैं।",
     ],
     'org' => [

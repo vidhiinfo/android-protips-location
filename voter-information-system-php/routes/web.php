@@ -48,6 +48,8 @@ Route::middleware('throttle:300,1')->prefix('hooks/{token}')->group(function () 
 });
 // a voter's birthday letter, opened from the WhatsApp message: no login, short tamper-proof link that expires (BirthdayService::token)
 Route::get('/b/{token}', [\App\Http\Controllers\BirthdayController::class, 'shared'])->where('token', '[0-9A-Za-z_-]{11,18}')->middleware('throttle:30,1');
+// a house's festival greeting card, opened from the WhatsApp message (FestivalService::token)
+Route::get('/g/{token}', [\App\Http\Controllers\FestivalController::class, 'shared'])->where('token', '[0-9A-Za-z_-]{12,30}')->middleware('throttle:30,1');
 Route::get('/state-feed', [\App\Http\Controllers\StateController::class, 'feed'])->middleware('throttle:30,1');
 // Mobile app: how to install on Android / iPhone (no login needed, so it can be shared as a link or QR code)
 Route::get('/mobile-app', fn () => view('app-install', [
@@ -258,6 +260,8 @@ Route::middleware('login.required')->group(function () {
     Route::middleware('perm:REPORT_VIEW')->group(function () {
         Route::get('/birthdays', [\App\Http\Controllers\BirthdayController::class, 'index']);
         Route::get('/birthdays/letters', [\App\Http\Controllers\BirthdayController::class, 'letters'])->middleware('throttle:20,1');
+        Route::get('/festivals', [\App\Http\Controllers\FestivalController::class, 'index']);
+        Route::get('/festivals/cards', [\App\Http\Controllers\FestivalController::class, 'cards'])->middleware('throttle:20,1');
         Route::get('/reports', [ReportController::class, 'index']);
         Route::get('/analytics', [\App\Http\Controllers\AnalyticsController::class, 'index']);
         Route::get('/reports/{id}', [ReportController::class, 'view']);

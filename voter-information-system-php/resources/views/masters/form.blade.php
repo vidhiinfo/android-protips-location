@@ -15,13 +15,17 @@
                         @unless(array_key_exists('', $f[3]()))<option value="">--</option>@endunless
                         @foreach($f[3]() as $k => $label)<option value="{{ $k }}" @selected((string) $k === (string) $val)>{{ $label }}</option>@endforeach
                     </select>@if($err)<div class="invalid-feedback">{{ $err }}</div>@endif</div>
+            @elseif($f[1] === 'textarea')
+                <div class="col-12"><label class="form-label">{{ t($f[0]) }}</label>
+                    <textarea name="{{ $name }}" rows="5" dir="auto" class="form-control {{ $err ? 'is-invalid' : '' }}">{{ $val }}</textarea>
+                    @if($err)<div class="invalid-feedback">{{ $err }}</div>@endif</div>
             @elseif($f[1] === 'checkbox')
                 <div class="col-md-6 d-flex align-items-end"><div class="form-check">
                     <input type="checkbox" class="form-check-input" id="{{ $name }}" name="{{ $name }}" value="1" @checked($val)>
                     <label class="form-check-label" for="{{ $name }}">{{ t($f[0]) }}</label></div></div>
             @else
                 @include('partials.input', ['name' => $name, 'label' => $f[0], 'cls' => 'col-md-6', 'value' => $val,
-                    'type' => ['number' => 'number', 'date' => 'date'][$f[1]] ?? 'text', 'local' => $f[1] === 'local'])
+                    'type' => ['number' => 'number', 'date' => 'date', 'color' => 'color'][$f[1]] ?? 'text', 'local' => $f[1] === 'local'])
             @endif
         @endforeach
         </div>

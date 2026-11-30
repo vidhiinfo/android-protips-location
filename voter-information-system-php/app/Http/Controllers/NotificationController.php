@@ -47,6 +47,7 @@ class NotificationController extends Controller
     public function count(\App\Services\Outreach\BirthdayService $b)
     {
         $b->remind($this->user());
+        app(\App\Services\Outreach\FestivalService::class)->remind($this->user());
         return response()->json(['unread' => Notifier::enabled() ? $this->n->unread((string) $this->user()->username()) : 0])->header('Cache-Control', 'no-store');
     }
 

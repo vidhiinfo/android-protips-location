@@ -195,4 +195,44 @@ class PdfExporter
         }
         return $m->Output('', 'S');
     }
+
+    /**
+     * Festival greeting cards, one A4 page per house: festival heading in the festival colour, "आदरणीय श्री ... एवं परिवार",
+     * the greeting, the sender line and photo, and the head of the house's postal address at the foot for delivery.
+     */
+    public function festivalCards(\App\Models\Festival $f, array $houses, string $from, ?string $photo): string
+    {
+        $c = preg_match('/^#[0-9A-Fa-f]{6}$/', (string) $f->color) ? $f->color : '#c2410c';
+        $m = $this->mpdf(false);
+        $m->SetMargins(16, 16, 16); $m->setFooter('');
+        $m->WriteHTML('body { font-family: freesans; font-size: 12.5pt; color: #222; }
+            .frame { border: 1.6mm double ' . $c . '; padding: 9mm 11mm; height: 255mm; }
+            .photo { width: 26mm; height: 26mm; border-radius: 13mm; }
+            .band { background: ' . $c . '; color: #fff; text-align: center; padding: 5mm 4mm; margin: 4mm 0 9mm; }
+            .band h1 { font-size: 26pt; margin: 0; color: #fff; } .band div { font-size: 12pt; margin-top: 1mm; }
+            .dear { font-size: 14pt; font-weight: bold; margin: 2mm 0 5mm; } p { line-height: 1.7; margin: 0 0 4mm; text-align: justify; }
+            .sign { text-align: right; margin-top: 14mm; } .sign b { font-size: 13pt; }
+            .addr { border-top: 0.3mm dashed #999; margin-top: 18mm; padding-top: 4mm; font-size: 11pt; }
+            .addr .lbl { color: #777; font-size: 10pt; }', \Mpdf\HTMLParserMode::HEADER_CSS);
+        $title = self::e(($f->name_local ?: $f->name) . ' की हार्दिक शुभकामनाएँ');
+        $paras = implode('', array_map(fn ($p) => '<p>' . nl2br(self::e(trim($p))) . '</p>', array_filter(preg_split("/\n\s*\n/", (string) $f->greeting), fn ($p) => trim($p) !== '')));
+        $first = true;
+        foreach ($houses as $h) {
+            $v = $h['head'];
+            $to = self::e(\App\Services\Outreach\FestivalService::addressee($v));
+            $addr = trim(implode(', ', array_filter([$v->house_no ? 'मकान नं. ' . $v->house_no : null, $v->address_local ?: $v->address, $v->village_ward,
+                $v->district, $v->pincode ? 'पिन ' . $v->pincode : null], fn ($x) => $x !== null && trim((string) $x) !== '')));
+            $head = $photo ? '<table width="100%"><tr><td></td><td style="text-align:right;width:30mm"><img class="photo" src="' . self::e($photo) . '"></td></tr></table>' : '';
+            $html = '<div class="frame">' . $head
+                . '<div class="band"><h1>' . $title . '</h1>' . ($f->fest_date ? '<div>' . self::e($f->fest_date->format('d-m-Y')) . '</div>' : '') . '</div>'
+                . '<div class="dear">आदरणीय ' . $to . ',</div>' . $paras
+                . '<div class="sign">शुभकामनाओं सहित,<br><b>' . nl2br(self::e($from)) . '</b></div>'
+                . '<div class="addr"><span class="lbl">सेवा में</span><br><b>' . $to . '</b><br>' . self::e($addr) . '</div>'
+                . '</div>';
+            if (!$first) $m->AddPage();
+            $m->WriteHTML($html, \Mpdf\HTMLParserMode::HTML_BODY);
+            $first = false;
+        }
+        return $m->Output('', 'S');
+    }
 }
