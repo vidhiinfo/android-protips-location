@@ -175,10 +175,10 @@ class PdfExporter
             $relLabel = ['FATHER' => 'पिता', 'HUSBAND' => 'पति', 'MOTHER' => 'माता'][$v->relation_type] ?? 'संबंधी';
             $addr = trim(implode(', ', array_filter([$v->house_no ? 'मकान नं. ' . $v->house_no : null, $v->address_local ?: $v->address, $v->village_ward,
                 $v->district, $v->pincode ? 'पिन ' . $v->pincode : null], fn ($x) => $x !== null && trim((string) $x) !== '')));
-            $head = '<table width="100%"><tr><td class="from" style="vertical-align:top">' . self::e($from) . '</td>'
+            $head = '<table width="100%"><tr><td></td>'
                 . ($photo ? '<td style="text-align:right;width:30mm"><img class="photo" src="' . self::e($photo) . '"></td>' : '') . '</tr></table>';
             $html = '<div class="frame">' . $head
-                . '<h1>जन्मदिन की हार्दिक शुभकामनाएँ</h1><div class="sub">— ' . self::e($row['day'] . '-' . date('Y')) . ' —</div>'
+                . '<h1>जन्मदिन की हार्दिक शुभकामनाएँ</h1>'
                 . '<div class="dear">प्रिय ' . $name . ' जी,</div>' . $paras
                 . '<div class="sign">शुभकामनाओं सहित,<br><b>' . nl2br(self::e($from)) . '</b></div>'
                 . '<div class="addr"><span class="lbl">सेवा में</span><br><b>' . $name . '</b>' . ($rel ? ' (' . $relLabel . ': ' . self::e($rel) . ')' : '')
