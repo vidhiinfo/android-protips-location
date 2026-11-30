@@ -146,4 +146,48 @@ class PdfExporter
         }
         return $m->Output('', 'S');
     }
+
+    /**
+     * Birthday wish letters, one A4 page per voter: greeting in Hindi, the letter text from Admin > Settings with the
+     * voter's details filled in, the sender line and photo, and the voter's name and postal address (from the voter list)
+     * at the foot of the page for delivery.
+     */
+    public function birthdayLetters(array $rows, string $text, string $from, ?string $photo): string
+    {
+        $m = $this->mpdf(false);
+        $m->SetMargins(16, 16, 16); $m->setFooter('');
+        $m->WriteHTML('body { font-family: freesans; font-size: 12.5pt; color: #222; }
+            .frame { border: 1.2mm double #b8860b; padding: 9mm 11mm; height: 255mm; }
+            .from { font-size: 11pt; color: #555; } .photo { width: 26mm; height: 26mm; border-radius: 13mm; }
+            h1 { text-align: center; color: #b22222; font-size: 25pt; margin: 6mm 0 1mm; }
+            .sub { text-align: center; color: #b8860b; font-size: 13pt; margin-bottom: 9mm; letter-spacing: 1mm; }
+            .dear { font-size: 14pt; font-weight: bold; margin: 2mm 0 4mm; } p { line-height: 1.6; margin: 0 0 4mm; text-align: justify; }
+            .sign { text-align: right; margin-top: 12mm; } .sign b { font-size: 13pt; }
+            .addr { border-top: 0.3mm dashed #999; margin-top: 16mm; padding-top: 4mm; font-size: 11pt; }
+            .addr .lbl { color: #777; font-size: 10pt; }', \Mpdf\HTMLParserMode::HEADER_CSS);
+        $first = true;
+        foreach ($rows as $row) {
+            $v = $row['voter'];
+            $body = \App\Services\Outreach\BirthdayService::fill($text, $v, (int) $row['age'], $row['day'] . '-' . date('Y'));
+            $paras = implode('', array_map(fn ($p) => '<p>' . nl2br(self::e(trim($p))) . '</p>', array_filter(preg_split("/\n\s*\n/", $body), fn ($p) => trim($p) !== '')));
+            $name = self::e($v->name_local ?: $v->name);
+            $rel = $v->relative_name_local ?: $v->relative_name;
+            $relLabel = ['FATHER' => 'पिता', 'HUSBAND' => 'पति', 'MOTHER' => 'माता'][$v->relation_type] ?? 'संबंधी';
+            $addr = trim(implode(', ', array_filter([$v->house_no ? 'मकान नं. ' . $v->house_no : null, $v->address_local ?: $v->address, $v->village_ward,
+                $v->district, $v->pincode ? 'पिन ' . $v->pincode : null], fn ($x) => $x !== null && trim((string) $x) !== '')));
+            $head = '<table width="100%"><tr><td class="from" style="vertical-align:top">' . self::e($from) . '</td>'
+                . ($photo ? '<td style="text-align:right;width:30mm"><img class="photo" src="' . self::e($photo) . '"></td>' : '') . '</tr></table>';
+            $html = '<div class="frame">' . $head
+                . '<h1>जन्मदिन की हार्दिक शुभकामनाएँ</h1><div class="sub">— ' . self::e($row['day'] . '-' . date('Y')) . ' —</div>'
+                . '<div class="dear">प्रिय ' . $name . ' जी,</div>' . $paras
+                . '<div class="sign">शुभकामनाओं सहित,<br><b>' . nl2br(self::e($from)) . '</b></div>'
+                . '<div class="addr"><span class="lbl">सेवा में</span><br><b>' . $name . '</b>' . ($rel ? ' (' . $relLabel . ': ' . self::e($rel) . ')' : '')
+                . '<br>' . self::e($addr) . '<br><span class="lbl">बूथ ' . self::e($v->booth_no) . ', क्रमांक ' . self::e($v->serial_no) . ($v->mobile ? ' · मो. ' . self::e($v->mobile) : '') . '</span></div>'
+                . '</div>';
+            if (!$first) $m->AddPage();
+            $m->WriteHTML($html, \Mpdf\HTMLParserMode::HTML_BODY);
+            $first = false;
+        }
+        return $m->Output('', 'S');
+    }
 }

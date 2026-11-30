@@ -254,6 +254,8 @@ Route::middleware('login.required')->group(function () {
 
     // ---- reports
     Route::middleware('perm:REPORT_VIEW')->group(function () {
+        Route::get('/birthdays', [\App\Http\Controllers\BirthdayController::class, 'index']);
+        Route::get('/birthdays/letters', [\App\Http\Controllers\BirthdayController::class, 'letters'])->middleware('throttle:20,1');
         Route::get('/reports', [ReportController::class, 'index']);
         Route::get('/analytics', [\App\Http\Controllers\AnalyticsController::class, 'index']);
         Route::get('/reports/{id}', [ReportController::class, 'view']);

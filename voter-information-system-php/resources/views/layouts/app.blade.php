@@ -66,6 +66,7 @@
                 <li class="nav-item dropdown"><a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown"><i class="bi bi-bar-chart"></i> {{ t('nav.reports') }}</a>
                     <ul class="dropdown-menu">
                         <li><a class="dropdown-item" href="{{ url('/reports') }}">{{ t('report.all') }}</a></li>
+                        <li><a class="dropdown-item" href="{{ url('/birthdays') }}"><i class="bi bi-cake2"></i> {{ t('bday.title') }}</a></li>
                         <li><hr class="dropdown-divider"></li>
                         @foreach($reportIds as $r)<li><a class="dropdown-item" href="{{ url('/reports/'.$r) }}">{{ t('report.'.$r) }}</a></li>@endforeach
                     </ul></li>

@@ -33,6 +33,8 @@
                     @elseif($it['type'] === 'enum')
                         <select class="form-select form-select-sm" style="max-width:14rem" id="s-{{ $name }}" name="s[{{ $name }}]">
                             @foreach($it['rule'] as $o)<option value="{{ $o }}" @selected((string) $it['value'] === $o)>{{ t('settings.o.' . $o) }}</option>@endforeach</select>
+                    @elseif($it['type'] === 'longtext')
+                        <textarea class="form-control form-control-sm" id="s-{{ $name }}" name="s[{{ $name }}]" rows="6" maxlength="{{ $it['rule'] }}" dir="auto">{{ $it['value'] }}</textarea>
                     @else
                         <input class="form-control form-control-sm" id="s-{{ $name }}" name="s[{{ $name }}]" value="{{ $it['value'] }}" maxlength="{{ $it['rule'] }}" dir="auto">
                     @endif

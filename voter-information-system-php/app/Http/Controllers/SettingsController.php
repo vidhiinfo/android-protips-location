@@ -42,6 +42,7 @@ class SettingsController extends Controller
                 'int' => is_numeric($raw) ? (string) max($rule[0], min($rule[1], (int) $raw)) : null,
                 'enum' => in_array($raw, $rule, true) ? $raw : null,
                 'text' => mb_substr(trim((string) $raw), 0, $rule),
+                'longtext' => mb_substr(trim(str_replace("\r\n", "\n", (string) $raw)), 0, $rule),
             };
             if ($val === null) continue;
             $now = config($key);
