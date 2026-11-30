@@ -95,18 +95,18 @@ class BirthdayTest extends TestCase
         preg_match('#https://wa.me/919811012345\?text=([^"]+)#', $html, $m);
         $text = rawurldecode(html_entity_decode($m[1]));
         $this->assertStringContainsString('जन्मदिन', $text);
-        preg_match('#(http\S+/b/(\S+))#', $text, $l);
+        preg_match('#(\S+/b/(\S+))#', $text, $l);
         $this->assertSame($a->id, \App\Services\Outreach\BirthdayService::fromToken($l[2]));
-        $this->assertLessThan(60, strlen($l[1]));
+        $this->assertLessThanOrEqual(13, strlen($l[2]));
 
         // the letter link works without login, and not when changed or expired
         $this->post('/logout');
-        $pdf = $this->get($l[1])->assertOk()->assertHeader('content-type', 'application/pdf');
+        $pdf = $this->get('/b/' . $l[2])->assertOk()->assertHeader('content-type', 'application/pdf');
         $this->assertStringStartsWith('%PDF', $pdf->getContent());
-        [$id, $exp, $sig] = explode('.', $l[2]);
-        $this->get(str_replace($l[2], base_convert((string) $b->id, 10, 36) . ".$exp.$sig", $l[1]))->assertStatus(403);   // other voter
-        $this->get(str_replace($l[2], $id . '.' . base_convert((string) (intdiv(now()->getTimestamp(), 86400) + 400), 10, 36) . ".$sig", $l[1]))->assertStatus(403);   // longer expiry
+        $sig = substr($l[2], 0, 8); $exp = substr($l[2], 8, 2);
+        $this->get('/b/' . $sig . $exp . base_convert((string) $b->id, 10, 36))->assertStatus(403);   // other voter
+        $this->get('/b/' . $sig . 'zz' . substr($l[2], 10))->assertStatus(403);                        // later expiry
         $this->travel(11)->days();
-        $this->get($l[1])->assertStatus(403);
+        $this->get('/b/' . $l[2])->assertStatus(403);
     }
 }

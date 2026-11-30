@@ -82,7 +82,8 @@ class BirthdayService
         $n = self::waNumber($v->mobile);
         if (!$n || $v->consent_contact === 'N' || isset($blocked[substr($n, 2)])) return null;
         $days = max(1, (int) config('voters.outreach.birthday_link_days', 10));
-        $link = url('/b/' . self::token($v->id, $days));
+        // without "https://": WhatsApp still makes it a link, and it stays within 40 letters
+        $link = preg_replace('#^https://#', '', url('/b/' . self::token($v->id, $days)));
         $text = strtr((string) config('voters.outreach.birthday_whatsapp'), ['{name}' => $v->name_local ?: $v->name, '{age}' => (string) $row['age'],
             '{date}' => $row['day'] . '-' . date('Y'), '{from}' => self::sender(), '{link}' => $link]);
         if (!str_contains($text, $link)) $text .= "\n" . $link;
@@ -90,28 +91,42 @@ class BirthdayService
     }
 
     /**
-     * Short link token for a voter's letter: voter id . expiry day . check code, e.g. "2kq.m3x.Ab3dE9gHk2".
+     * Short link token for a voter's letter: 8-letter check code, 2-letter expiry day, then the voter id, e.g. "EGhL35DcA3x9k".
      * The check code is a keyed hash (app key), so the link cannot be changed to open another voter or a later date.
      */
     public static function token(int $voterId, int $days): string
     {
-        $id = base_convert((string) $voterId, 10, 36);
-        $exp = base_convert((string) (intdiv(now()->getTimestamp(), 86400) + $days), 10, 36);
-        return $id . '.' . $exp . '.' . self::check($id . '.' . $exp);
+        $tail = str_pad(self::b62(self::day() + $days), 2, '0', STR_PAD_LEFT) . self::b62($voterId);
+        return self::check($tail) . $tail;
     }
 
     /** The voter id of a valid, unexpired token, or null. */
     public static function fromToken(string $t): ?int
     {
-        if (!preg_match('/^([0-9a-z]{1,10})\.([0-9a-z]{1,6})\.([A-Za-z0-9_-]{12})$/', $t, $m)) return null;
-        if (!hash_equals(self::check($m[1] . '.' . $m[2]), $m[3])) return null;
-        if ((int) base_convert($m[2], 36, 10) < intdiv(now()->getTimestamp(), 86400)) return null;
-        return (int) base_convert($m[1], 36, 10);
+        if (!preg_match('/^([A-Za-z0-9_-]{8})([0-9A-Za-z]{2})([0-9A-Za-z]{1,8})$/', $t, $m)) return null;
+        if (!hash_equals(self::check($m[2] . $m[3]), $m[1])) return null;
+        if (self::un62($m[2]) < self::day()) return null;
+        return self::un62($m[3]);
+    }
+
+    /** Days since 1 January 2026 (2 base-62 letters last until about 2036). */
+    private static function day(): int { return intdiv(now()->getTimestamp() - 1767225600, 86400); }
+
+    private const B62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+
+    private static function b62(int $n): string
+    {
+        $s = ''; do { $s = self::B62[$n % 62] . $s; $n = intdiv($n, 62); } while ($n > 0); return $s;
+    }
+
+    private static function un62(string $s): int
+    {
+        $n = 0; foreach (str_split($s) as $c) $n = $n * 62 + strpos(self::B62, $c); return $n;
     }
 
     private static function check(string $s): string
     {
-        return substr(rtrim(strtr(base64_encode(hash_hmac('sha256', 'bday|' . $s, (string) config('app.key'), true)), '+/', '-_'), '='), 0, 12);
+        return substr(rtrim(strtr(base64_encode(hash_hmac('sha256', 'bday|' . $s, (string) config('app.key'), true)), '+/', '-_'), '='), 0, 8);
     }
 
     /** Sender line: Admin > Settings, else the organisation, else the app name. */
