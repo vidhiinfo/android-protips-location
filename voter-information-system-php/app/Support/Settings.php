@@ -28,6 +28,7 @@ class Settings
         'show_ward_no'            => ['display', 'voters.show_ward_no', 'bool', null],
         'mandals_follow_wards'    => ['display', 'voters.org.mandals_from_wards', 'bool', null],
         'birthday_days_ahead'     => ['display', 'voters.outreach.birthday_days_ahead', 'int', [0, 60]],
+        'birthday_bell'           => ['display', 'voters.outreach.birthday_bell', 'enum', ['weekly', 'daily', 'none']],
         'birthday_from'           => ['display', 'voters.outreach.birthday_from', 'text', 200],
         'birthday_letter'         => ['display', 'voters.outreach.birthday_letter', 'longtext', 2000],
         'app_name'                => ['display', 'voters.branding.app_name', 'text', 100],

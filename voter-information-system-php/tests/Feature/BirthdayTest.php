@@ -31,4 +31,42 @@ class BirthdayTest extends TestCase
         $this->assertStringStartsWith('%PDF', $pdf->getContent());
         $this->get('/birthdays/letters?assemblyNo=45&period=tomorrow')->assertSessionHas('error', t('bday.none'));
     }
+
+    public function test_birthday_reminder_in_the_bell(): void
+    {
+        config(['voters.admin.username' => 'admin', 'voters.admin.password' => 'admin@123', 'voters.outreach.birthday_days_ahead' => 7]);
+        (new DemoSeeder())->run(25);
+        Voter::query()->update(['dob' => null]);
+        $v = Voter::orderBy('id')->first();
+        $daily = now()->addDays(7);
+        $v->update(['dob' => $daily->copy()->subYears(35)->format('Y-m-d')]);
+
+        // daily: the day a week from today; once only, even across sessions
+        config(['voters.outreach.birthday_bell' => 'daily']);
+        $this->post('/login', ['username' => 'admin', 'password' => 'admin@123']);
+        $this->get('/birthdays')->assertOk()->assertSee('bi-gift', false)->assertSee(t('bday.bell', 1, $daily->format('d-m-Y')));
+        $this->assertSame(1, \DB::table('notifications')->where('username', 'admin')->where('kind', 'BIRTHDAY')->count());
+        $this->flushSession();
+        $this->post('/login', ['username' => 'admin', 'password' => 'admin@123']);
+        $this->get('/notifications/count')->assertOk();
+        $this->assertSame(1, \DB::table('notifications')->where('kind', 'BIRTHDAY')->count());
+        $url = \DB::table('notifications')->where('kind', 'BIRTHDAY')->value('url');
+        $this->get($url)->assertOk()->assertSee($v->name);
+
+        // weekly: the 7 days from Monday + 7; off: nothing
+        \DB::table('notifications')->delete();
+        config(['voters.outreach.birthday_bell' => 'weekly']);
+        $mon = now()->startOfWeek()->addDays(7);
+        $v->update(['dob' => $mon->copy()->addDays(3)->subYears(35)->format('Y-m-d')]);
+        $this->flushSession();
+        $this->post('/login', ['username' => 'admin', 'password' => 'admin@123']);
+        $this->get('/notifications/count')->assertJson(['unread' => 1]);
+        $this->assertStringContainsString('period=week&date=' . $mon->format('Y-m-d'), \DB::table('notifications')->where('kind', 'BIRTHDAY')->value('url'));
+
+        \DB::table('notifications')->delete();
+        config(['voters.outreach.birthday_bell' => 'none']);
+        $this->flushSession();
+        $this->post('/login', ['username' => 'admin', 'password' => 'admin@123']);
+        $this->get('/notifications/count')->assertJson(['unread' => 0]);
+    }
 }

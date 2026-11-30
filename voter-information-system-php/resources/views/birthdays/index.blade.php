@@ -18,7 +18,7 @@
             @foreach(\App\Services\Outreach\BirthdayService::PERIODS as $p)<option value="{{ $p }}" @selected($p === $period)>{{ t('bday.p.' . $p, config('voters.outreach.birthday_days_ahead', 7)) }}</option>@endforeach</select></div>
         @if($period === 'month')<div class="col-6 col-md-2"><label class="form-label small mb-0">{{ t('bday.p.month') }}</label><select name="month" class="form-select form-select-sm" data-autosubmit>
             @for($i = 1; $i <= 12; $i++)<option value="{{ $i }}" @selected($i == ($month ?: (int) date('n')))>{{ t('bday.monthName.' . $i) }}</option>@endfor</select></div>@endif
-        @if($period === 'date')<div class="col-6 col-md-2"><label class="form-label small mb-0">{{ t('bday.p.date') }}</label><input type="date" name="date" class="form-control form-control-sm" value="{{ $date ?: date('Y-m-d') }}" data-autosubmit></div>@endif
+        @if(in_array($period, ['date', 'week'], true))<div class="col-6 col-md-2"><label class="form-label small mb-0">{{ t('bday.p.date') }}</label><input type="date" name="date" class="form-control form-control-sm" value="{{ $date ?: date('Y-m-d') }}" data-autosubmit></div>@endif
         <div class="col-auto"><button class="btn btn-sm btn-primary">{{ t('common.search') }}</button></div>
     </div></form>
     <div class="mb-2"><b>{{ $label }}</b> · {{ t('bday.count', count($rows)) }}@if(count($rows) >= \App\Services\Outreach\BirthdayService::MAX) (max) @endif</div>

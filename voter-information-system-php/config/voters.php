@@ -107,6 +107,7 @@ return [
     'outreach' => [
         // Reports > Birthdays (Admin > Settings): how many days ahead the list starts, and the Hindi wish letter
         'birthday_days_ahead' => 7,
+        'birthday_bell' => 'weekly',   // birthday reminder in the bell: weekly, daily or none
         'birthday_from' => '',
         'birthday_letter' => "आपको जन्मदिन की हार्दिक शुभकामनाएँ!\n\nईश्वर से प्रार्थना है कि आपका जीवन सदा सुख, उत्तम स्वास्थ्य, समृद्धि और खुशियों से भरा रहे। आपके {age}वें जन्मदिन ({date}) के इस शुभ अवसर पर आपको और आपके पूरे परिवार को मेरी ओर से ढेर सारी बधाई।\n\nआपका स्नेह और सहयोग हमारी सबसे बड़ी शक्ति है। किसी भी कार्य या समस्या के लिए हमारे द्वार आपके लिए सदैव खुले हैं।",
     ],

@@ -11,11 +11,11 @@ use Illuminate\Support\Facades\Schema;
 /**
  * In-app notifications: the bell in the top bar (website and phone app). Each notification is one row per login.
  * Sent by hand (Announcements: to everyone, a login role, a worker role, an assembly / mandal / booth) and
- * automatically (task given, grievance assigned, grievance escalated). Kept 90 days.
+ * automatically (task given, grievance assigned, grievance escalated, birthdays coming up). Kept 90 days.
  */
 class Notifier
 {
-    public const KINDS = ['ANNOUNCE', 'TASK', 'GRIEVANCE', 'ESCALATION'];
+    public const KINDS = ['ANNOUNCE', 'TASK', 'GRIEVANCE', 'ESCALATION', 'BIRTHDAY'];
     private const KEEP_DAYS = 90;
 
     public static function enabled(): bool

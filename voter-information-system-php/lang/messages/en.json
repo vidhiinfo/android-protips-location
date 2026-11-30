@@ -2050,7 +2050,7 @@
 "settings.s.birthday_days_ahead": "Birthday list: days ahead",
 "settings.h.birthday_days_ahead": "Reports > Birthdays opens on the birthdays of the 7 days starting this many days from today (7 = a week before), so letters reach voters in time.",
 "settings.s.birthday_from": "Birthday letter: sender",
-"settings.h.birthday_from": "Printed at the top and under \"शुभकामनाओं सहित\", e.g. the MLA / MP name and post. Empty = the organisation line.",
+"settings.h.birthday_from": "Printed under \"शुभकामनाओं सहित\", e.g. the MLA / MP name and post. Empty = the organisation line.",
 "settings.s.birthday_letter": "Birthday letter: text (Hindi)",
 "settings.h.birthday_letter": "The wishes, in Hindi. Leave a blank line between paragraphs. {name} {age} {date} {booth} {assembly} are filled in for each voter. \"प्रिय <name> जी,\" is added before it.",
 "bday.monthName.1": "January",
@@ -2064,5 +2064,12 @@
 "bday.monthName.9": "September",
 "bday.monthName.10": "October",
 "bday.monthName.11": "November",
-"bday.monthName.12": "December"
+"bday.monthName.12": "December",
+"notif.kind.BIRTHDAY": "Birthdays",
+"bday.bell": "{0} voter birthdays: {1}",
+"bday.bellBody": "Open the list and print the Hindi wish letters (Reports > Birthdays).",
+"settings.s.birthday_bell": "Birthday reminder in the bell",
+"settings.h.birthday_bell": "Logins that can see reports get a bell notification with the number of birthdays in their area. Weekly: on Monday, for the 7 days starting \"days ahead\" after it. Daily: for the day \"days ahead\" from today.",
+"settings.o.weekly": "Weekly",
+"settings.o.daily": "Daily"
 }

@@ -44,8 +44,9 @@ class NotificationController extends Controller
     }
 
     /** Unread count for the bell (checked every minute while a page is open). */
-    public function count()
+    public function count(\App\Services\Outreach\BirthdayService $b)
     {
+        $b->remind($this->user());
         return response()->json(['unread' => Notifier::enabled() ? $this->n->unread((string) $this->user()->username()) : 0])->header('Cache-Control', 'no-store');
     }
 
