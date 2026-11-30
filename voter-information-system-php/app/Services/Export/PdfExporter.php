@@ -172,7 +172,12 @@ class PdfExporter
             $paras = implode('', array_map(fn ($p) => '<p>' . nl2br(self::e(trim($p))) . '</p>', array_filter(preg_split("/\n\s*\n/", $body), fn ($p) => trim($p) !== '')));
             $name = self::e($v->name_local ?: $v->name);
             $rel = $v->relative_name_local ?: $v->relative_name;
-            $relLabel = ['FATHER' => 'पिता', 'HUSBAND' => 'पति', 'MOTHER' => 'माता'][$v->relation_type] ?? 'संबंधी';
+            // usual address style: S/o or D/o (father or mother, by the voter's gender), W/o (husband), else C/o
+            $relLabel = match ($v->relation_type) {
+                'HUSBAND' => 'W/o',
+                'FATHER', 'MOTHER' => match (strtoupper((string) $v->gender)) { 'MALE' => 'S/o', 'FEMALE' => 'D/o', default => 'C/o' },
+                default => 'C/o',
+            };
             $addr = trim(implode(', ', array_filter([$v->house_no ? 'मकान नं. ' . $v->house_no : null, $v->address_local ?: $v->address, $v->village_ward,
                 $v->district, $v->pincode ? 'पिन ' . $v->pincode : null], fn ($x) => $x !== null && trim((string) $x) !== '')));
             $head = '<table width="100%"><tr><td></td>'
@@ -181,7 +186,7 @@ class PdfExporter
                 . '<h1>जन्मदिन की हार्दिक शुभकामनाएँ</h1>'
                 . '<div class="dear">प्रिय ' . $name . ' जी,</div>' . $paras
                 . '<div class="sign">शुभकामनाओं सहित,<br><b>' . nl2br(self::e($from)) . '</b></div>'
-                . '<div class="addr"><span class="lbl">सेवा में</span><br><b>' . $name . '</b>' . ($rel ? ' (' . $relLabel . ': ' . self::e($rel) . ')' : '')
+                . '<div class="addr"><span class="lbl">सेवा में</span><br><b>' . $name . '</b>' . ($rel ? '<br>' . $relLabel . ' ' . self::e($rel) : '')
                 . '<br>' . self::e($addr) . '<br><span class="lbl">बूथ ' . self::e($v->booth_no) . ', क्रमांक ' . self::e($v->serial_no) . ($v->mobile ? ' · मो. ' . self::e($v->mobile) : '') . '</span></div>'
                 . '</div>';
             if (!$first) $m->AddPage();
