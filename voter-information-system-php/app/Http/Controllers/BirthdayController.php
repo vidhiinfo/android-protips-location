@@ -36,9 +36,22 @@ class BirthdayController extends Controller
         $rows = $this->b->voters(...$this->params($r));
         if (!$rows) return back()->with('error', t('bday.none'));
         $this->audit()->log('EXPORT', 'VOTER', null, 'birthday letters: ' . count($rows));
+        return $this->download($this->pdf($pdf, $rows), 'birthday-letters-' . date('Y-m-d') . '.pdf', 'application/pdf');
+    }
+
+    private function pdf(PdfExporter $pdf, array $rows): string
+    {
         $photo = (string) config('voters.branding.rep_photo');
-        $data = $pdf->birthdayLetters($rows, (string) config('voters.outreach.birthday_letter'), (string) (config('voters.outreach.birthday_from') ?: (config('voters.branding.organisation') ?: t('app.name'))),
+        return $pdf->birthdayLetters($rows, (string) config('voters.outreach.birthday_letter'), BirthdayService::sender(),
             $photo !== '' && is_file(public_path($photo)) ? public_path($photo) : null);
-        return $this->download($data, 'birthday-letters-' . date('Y-m-d') . '.pdf', 'application/pdf');
+    }
+
+    /** One voter's letter from the WhatsApp link: no login, only with a valid signed link (checked by the route), opens in the phone. */
+    public function shared(int $voter, PdfExporter $pdf)
+    {
+        $v = \App\Models\Voter::where('id', $voter)->where(fn ($q) => $q->where('deleted', false)->orWhereNull('deleted'))->whereNotNull('dob')->first();
+        abort_unless($v, 404);
+        return response($this->pdf($pdf, [BirthdayService::row($v)]), 200, ['Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="birthday-letter.pdf"', 'Cache-Control' => 'private, no-store', 'X-Robots-Tag' => 'noindex']);
     }
 }

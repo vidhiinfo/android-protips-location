@@ -69,4 +69,40 @@ class BirthdayTest extends TestCase
         $this->post('/login', ['username' => 'admin', 'password' => 'admin@123']);
         $this->get('/notifications/count')->assertJson(['unread' => 0]);
     }
+
+    public function test_whatsapp_button_opens_chat_with_letter_link(): void
+    {
+        config(['voters.admin.username' => 'admin', 'voters.admin.password' => 'admin@123']);
+        (new DemoSeeder())->run(25);
+        Voter::query()->update(['dob' => null]);
+        [$a, $b, $c] = Voter::where('assembly_no', 45)->orderBy('id')->limit(3)->get();
+        $dob = now()->subYears(40)->format('Y-m-d');
+        $a->update(['dob' => $dob, 'mobile' => '+91 98110-12345', 'consent_contact' => null]);
+        $b->update(['dob' => $dob, 'mobile' => '9811012346', 'consent_contact' => 'N']);       // refused contact
+        $c->update(['dob' => $dob, 'mobile' => '9811012347', 'consent_contact' => null]);
+        \DB::table('message_optouts')->insert(['mobile' => '9811012347', 'channel' => 'WHATSAPP', 'created_at' => now()]);   // opted out
+
+        $this->assertSame('919811012345', \App\Services\Outreach\BirthdayService::waNumber('+91 98110-12345'));
+        $this->assertSame('919811012345', \App\Services\Outreach\BirthdayService::waNumber('09811012345'));
+        $this->assertNull(\App\Services\Outreach\BirthdayService::waNumber('12345'));
+
+        $this->post('/login', ['username' => 'admin', 'password' => 'admin@123']);
+        $html = $this->get('/birthdays?assemblyNo=45&period=today')->assertOk()->getContent();
+        $this->assertStringContainsString('https://wa.me/919811012345?text=', $html);
+        $this->assertStringNotContainsString('wa.me/919811012346', $html);
+        $this->assertStringNotContainsString('wa.me/919811012347', $html);
+
+        preg_match('#https://wa.me/919811012345\?text=([^"]+)#', $html, $m);
+        $text = rawurldecode(html_entity_decode($m[1]));
+        $this->assertStringContainsString('जन्मदिन', $text);
+        preg_match('#(http\S+/bday/' . $a->id . '\S+)#', $text, $l);
+
+        // the letter link works without login, and not when changed or expired
+        $this->post('/logout');
+        $pdf = $this->get($l[1])->assertOk()->assertHeader('content-type', 'application/pdf');
+        $this->assertStringStartsWith('%PDF', $pdf->getContent());
+        $this->get(str_replace('/bday/' . $a->id, '/bday/' . $b->id, $l[1]))->assertStatus(403);
+        $this->travel(11)->days();
+        $this->get($l[1])->assertStatus(403);
+    }
 }

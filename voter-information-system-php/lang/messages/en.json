@@ -2071,5 +2071,12 @@
 "settings.s.birthday_bell": "Birthday reminder in the bell",
 "settings.h.birthday_bell": "Logins that can see reports get a bell notification with the number of birthdays in their area. Weekly: on Monday, for the 7 days starting \"days ahead\" after it. Daily: for the day \"days ahead\" from today.",
 "settings.o.weekly": "Weekly",
-"settings.o.daily": "Daily"
+"settings.o.daily": "Daily",
+"bday.wa": "WhatsApp",
+"bday.waTitle": "Opens WhatsApp with the wish and a link to this voter's letter; press Send",
+"bday.waNote": "WhatsApp: opens the chat with the wish and a link to the voter's own letter already typed; press Send. The link works for {0} days. Not shown for voters who refused contact or opted out.",
+"settings.s.birthday_whatsapp": "Birthday WhatsApp message",
+"settings.h.birthday_whatsapp": "Typed in for the worker when they press WhatsApp in Reports > Birthdays. {name} {age} {date} {from} are filled in; {link} is the link to the voter's own letter (PDF).",
+"settings.s.birthday_link_days": "Birthday letter link: days valid",
+"settings.h.birthday_link_days": "The letter link in the WhatsApp message stops working after this many days."
 }

@@ -24,13 +24,16 @@
     <div class="mb-2"><b>{{ $label }}</b> · {{ t('bday.count', count($rows)) }}@if(count($rows) >= \App\Services\Outreach\BirthdayService::MAX) (max) @endif</div>
     <div class="card"><div class="table-responsive"><table class="table table-sm table-hover align-middle mb-0">
         <thead class="table-light"><tr><th>{{ t('report.occasion.birthday') }}</th><th class="text-end">{{ t('bday.turns') }}</th><th>{{ t('col.boothNo') }}</th><th>{{ t('col.serialNo') }}</th>
-            <th>{{ t('col.name') }}</th><th>{{ t('col.relativeName') }}</th><th>{{ t('col.houseNo') }}</th><th>{{ t('col.address') }}</th><th>{{ t('col.mobile') }}</th></tr></thead>
-        <tbody>@forelse($rows as $r) @php($v = $r['voter'])
+            <th>{{ t('col.name') }}</th><th>{{ t('col.relativeName') }}</th><th>{{ t('col.houseNo') }}</th><th>{{ t('col.address') }}</th><th>{{ t('col.mobile') }}</th><th></th></tr></thead>
+        @php($blocked = \App\Services\Outreach\BirthdayService::blocked($rows))
+        <tbody>@forelse($rows as $r) @php($v = $r['voter']) @php($wa = \App\Services\Outreach\BirthdayService::whatsapp($r, $blocked))
             <tr><td class="text-nowrap">{{ $r['day'] }}</td><td class="text-end">{{ $r['age'] }}</td><td>{{ $v->booth_no }}</td><td>{{ $v->serial_no }}</td>
                 <td><a href="{{ url('/voters/' . $v->id) }}">{{ $v->name }}</a>@if($v->name_local)<div class="small text-muted">{{ $v->name_local }}</div>@endif</td>
-                <td class="small">{{ $v->relative_name }}</td><td>{{ $v->house_no }}</td><td class="small">{{ $v->fullAddress() }}</td><td>{{ $v->mobile }}</td></tr>
-        @empty<tr><td colspan="9" class="text-muted">{{ t('bday.none') }}</td></tr>@endforelse</tbody>
+                <td class="small">{{ $v->relative_name }}</td><td>{{ $v->house_no }}</td><td class="small">{{ $v->fullAddress() }}</td><td>{{ $v->mobile }}</td>
+                <td class="text-nowrap">@if($wa)<a class="btn btn-sm btn-success py-0" href="{{ $wa }}" target="_blank" rel="noopener" data-wa title="{{ t('bday.waTitle') }}"><i class="bi bi-whatsapp"></i> {{ t('bday.wa') }}</a>@endif</td></tr>
+        @empty<tr><td colspan="10" class="text-muted">{{ t('bday.none') }}</td></tr>@endforelse</tbody>
     </table></div></div>
-    <p class="small text-muted mt-2">{{ t('bday.noDob') }} {{ t('bday.letterNote') }}</p>
+    <p class="small text-muted mt-2">{{ t('bday.noDob') }} {{ t('bday.letterNote') }} {{ t('bday.waNote', config('voters.outreach.birthday_link_days', 10)) }}</p>
+    <script>document.querySelectorAll('[data-wa]').forEach(function (a) { a.addEventListener('click', function () { a.classList.replace('btn-success', 'btn-outline-success'); a.innerHTML = '<i class="bi bi-check2"></i> ' + a.textContent.trim(); }); });</script>
 </div>
 @endsection

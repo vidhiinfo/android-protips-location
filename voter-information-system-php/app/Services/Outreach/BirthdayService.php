@@ -45,12 +45,54 @@ class BirthdayService
         $q = $this->query($a, $ward, $booth, $period, $date, $month);
         $year = (int) date('Y');
         $rows = [];
-        foreach ($q->limit(self::MAX)->get() as $v) {
-            $dob = \DateTimeImmutable::createFromInterface($v->dob);
-            $rows[] = ['voter' => $v, 'day' => $dob->format('d-m'), 'age' => $year - (int) $dob->format('Y'), '_k' => $dob->format('m-d')];
-        }
+        foreach ($q->limit(self::MAX)->get() as $v) $rows[] = self::row($v, $year);
         usort($rows, fn ($x, $y) => [$x['_k'], $x['voter']->booth_no, $x['voter']->serial_no] <=> [$y['_k'], $y['voter']->booth_no, $y['voter']->serial_no]);
         return $rows;
+    }
+
+    /** One list / letter row for a voter with a date of birth. */
+    public static function row(Voter $v, ?int $year = null): array
+    {
+        $dob = \DateTimeImmutable::createFromInterface($v->dob);
+        return ['voter' => $v, 'day' => $dob->format('d-m'), 'age' => ($year ?? (int) date('Y')) - (int) $dob->format('Y'), '_k' => $dob->format('m-d')];
+    }
+
+    /** Indian mobile number in WhatsApp form (91 + 10 digits), or null. */
+    public static function waNumber(?string $mobile): ?string
+    {
+        return preg_match('/(?:^|\D)(?:\+?91|0)?[\s-]*([6-9]\d{9})(?:\D|$)/', preg_replace('/[\s-]+/', '', (string) $mobile), $m) ? '91' . $m[1] : null;
+    }
+
+    /** Numbers that refused contact or opted out of WhatsApp (by the last 10 digits). */
+    public static function blocked(array $rows): array
+    {
+        $nums = array_values(array_filter(array_map(fn ($r) => ($n = self::waNumber($r['voter']->mobile)) ? substr($n, 2) : null, $rows)));
+        if (!$nums || !\Illuminate\Support\Facades\Schema::hasTable('message_optouts')) return [];
+        return array_flip(DB::table('message_optouts')->whereIn('mobile', $nums)->where(fn ($q) => $q->whereNull('channel')->orWhereIn('channel', ['WHATSAPP', 'ALL']))->pluck('mobile')->all());
+    }
+
+    /**
+     * WhatsApp click-to-chat link: opens the chat with this voter's number, the wish already typed with a link to their
+     * own letter (a signed link that works without login and stops after "link days"). The worker presses Send. Null when
+     * there is no valid mobile, the voter refused contact or the number opted out.
+     */
+    public static function whatsapp(array $row, array $blocked = []): ?string
+    {
+        $v = $row['voter'];
+        $n = self::waNumber($v->mobile);
+        if (!$n || $v->consent_contact === 'N' || isset($blocked[substr($n, 2)])) return null;
+        $days = max(1, (int) config('voters.outreach.birthday_link_days', 10));
+        $link = \Illuminate\Support\Facades\URL::temporarySignedRoute('bday.letter', now()->addDays($days), ['voter' => $v->id]);
+        $text = strtr((string) config('voters.outreach.birthday_whatsapp'), ['{name}' => $v->name_local ?: $v->name, '{age}' => (string) $row['age'],
+            '{date}' => $row['day'] . '-' . date('Y'), '{from}' => self::sender(), '{link}' => $link]);
+        if (!str_contains($text, $link)) $text .= "\n" . $link;
+        return 'https://wa.me/' . $n . '?text=' . rawurlencode($text);
+    }
+
+    /** Sender line: Admin > Settings, else the organisation, else the app name. */
+    public static function sender(): string
+    {
+        return (string) (config('voters.outreach.birthday_from') ?: (config('voters.branding.organisation') ?: t('app.name')));
     }
 
     /** The voters query of a period (alive, inside the login's area). */
