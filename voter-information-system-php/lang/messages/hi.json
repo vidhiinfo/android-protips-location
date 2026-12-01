@@ -2121,5 +2121,11 @@
 "settings.h.letterhead_bottom_mm": "लेटरहेड के छपे फुटर की ऊँचाई; पत्र इसके ऊपर समाप्त होता है।",
 "settings.u.letterhead_bottom_mm": "मिमी",
 "settings.fileBad": "अधिकतम 8 MB की PDF, JPG या PNG फ़ाइल अपलोड करें।",
-"settings.noFile": "कोई फ़ाइल अपलोड नहीं"
+"settings.noFile": "कोई फ़ाइल अपलोड नहीं",
+"bday.popTitle": "जन्मदिन",
+"bday.popMore": "और सूची में {0} और",
+"bday.popOpen": "जन्मदिन सूची खोलें",
+"settings.s.birthday_popup": "लॉगिन के बाद जन्मदिन विंडो",
+"settings.h.birthday_popup": "लॉगिन के बाद रिपोर्ट देख सकने वाले उपयोगकर्ताओं को उनके क्षेत्र के आज और अगले 7 दिनों के जन्मदिन वाली विंडो दिखती है (हर लॉगिन पर एक बार)। रिपोर्ट > जन्मदिन वैसा ही रहता है।",
+"bday.popMin": "छोटा करें"
 }

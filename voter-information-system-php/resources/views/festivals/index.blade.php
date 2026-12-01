@@ -51,6 +51,5 @@
     @endif
     <p class="small text-muted mt-2">{{ t('fest.note') }}</p>
     @endif
-    <script>document.querySelectorAll('[data-wa]').forEach(function (a) { a.addEventListener('click', function () { a.classList.replace('btn-success', 'btn-outline-success'); a.innerHTML = '<i class="bi bi-check2"></i> ' + a.textContent.trim(); }); });</script>
 </div>
 @endsection

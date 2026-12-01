@@ -109,6 +109,7 @@ return [
         'birthday_days_ahead' => 7,
         'birthday_bell' => 'weekly',   // birthday reminder in the bell: weekly, daily or none
         'birthday_from' => '',
+        'birthday_popup' => true,   // birthdays window once after login (today and the next 7 days)
         // letterhead for birthday letters: uploaded in Admin > Settings (kept in the database, table app_files);
         // the letter is written between these blank margins (mm) so it does not cover the printed header and footer
         'birthday_letterhead' => '',

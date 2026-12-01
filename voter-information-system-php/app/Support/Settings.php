@@ -33,6 +33,7 @@ class Settings
         'birthday_link_days'      => ['display', 'voters.outreach.birthday_link_days', 'int', [1, 60]],
         'festival_whatsapp'       => ['display', 'voters.outreach.festival_whatsapp', 'longtext', 700],
         'festival_bell_days'      => ['display', 'voters.outreach.festival_bell_days', 'int', [0, 30]],
+        'birthday_popup'          => ['display', 'voters.outreach.birthday_popup', 'bool', null],
         'birthday_letterhead'     => ['display', 'voters.outreach.birthday_letterhead', 'file', ['application/pdf', 'image/png', 'image/jpeg']],
         'letterhead_top_mm'       => ['display', 'voters.outreach.letterhead_top_mm', 'int', [0, 150]],
         'letterhead_bottom_mm'    => ['display', 'voters.outreach.letterhead_bottom_mm', 'int', [0, 100]],

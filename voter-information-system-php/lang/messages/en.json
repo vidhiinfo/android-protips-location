@@ -2121,5 +2121,11 @@
 "settings.h.letterhead_bottom_mm": "Height of the letterhead's printed footer; the letter stops above it.",
 "settings.u.letterhead_bottom_mm": "mm",
 "settings.fileBad": "Upload a PDF, JPG or PNG file of at most 8 MB.",
-"settings.noFile": "No file uploaded"
+"settings.noFile": "No file uploaded",
+"bday.popTitle": "Birthdays",
+"bday.popMore": "and {0} more in the list",
+"bday.popOpen": "Open the birthday list",
+"settings.s.birthday_popup": "Birthdays window after login",
+"settings.h.birthday_popup": "After logging in, users who can see reports get a window with the birthdays of today and the next 7 days in their area (once per login). Reports > Birthdays stays as it is.",
+"bday.popMin": "Minimize"
 }

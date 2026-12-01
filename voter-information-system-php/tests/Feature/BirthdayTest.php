@@ -14,7 +14,7 @@ class BirthdayTest extends TestCase
 
     public function test_birthday_list_a_week_ahead_and_hindi_letters(): void
     {
-        config(['voters.admin.username' => 'admin', 'voters.admin.password' => 'admin@123', 'voters.outreach.birthday_days_ahead' => 7]);
+        config(['voters.admin.username' => 'admin', 'voters.admin.password' => 'admin@123', 'voters.outreach.birthday_days_ahead' => 7, 'voters.outreach.birthday_popup' => false]);
         (new DemoSeeder())->run(25);
         $this->post('/login', ['username' => 'admin', 'password' => 'admin@123']);
         Voter::query()->update(['dob' => null]);
@@ -145,5 +145,26 @@ class BirthdayTest extends TestCase
         $this->post('/admin/settings', ['upload' => ['birthday_letterhead' => $bad]])->assertSessionHas('error');
         $this->post('/admin/settings', ['reset' => 'birthday_letterhead']);
         $this->assertSame(0, DB::table('app_files')->count());
+    }
+
+    public function test_birthdays_popup_once_after_login(): void
+    {
+        config(['voters.admin.username' => 'admin', 'voters.admin.password' => 'admin@123']);
+        (new DemoSeeder())->run(5);
+        Voter::query()->update(['dob' => null]);
+        $v = Voter::orderBy('id')->first();
+        $v->update(['dob' => now()->addDays(2)->subYears(30)->format('Y-m-d')]);
+
+        $this->post('/login', ['username' => 'admin', 'password' => 'admin@123']);
+        $this->get('/voters')->assertOk()->assertSee('data-auto="1"', false)->assertSee('/voters/' . $v->id . '"', false);   // opens by itself
+        $this->get('/voters')->assertOk()->assertSee('data-auto="0"', false)->assertSee('data-bday-pill', false);        // later pages: small button
+        $this->post('/birthdays/popup/close')->assertOk();
+        $this->get('/voters')->assertOk()->assertDontSee('data-bday-popup', false);            // closed until the next login
+        $this->get('/birthdays')->assertOk()->assertSee('/voters/' . $v->id . '"', false);      // the report stays
+
+        $this->post('/logout');
+        config(['voters.outreach.birthday_popup' => false]);
+        $this->post('/login', ['username' => 'admin', 'password' => 'admin@123']);
+        $this->get('/voters')->assertOk()->assertDontSee('data-bday-popup', false);            // switched off
     }
 }

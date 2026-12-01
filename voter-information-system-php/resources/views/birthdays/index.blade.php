@@ -34,6 +34,5 @@
         @empty<tr><td colspan="10" class="text-muted">{{ t('bday.none') }}</td></tr>@endforelse</tbody>
     </table></div></div>
     <p class="small text-muted mt-2">{{ t('bday.noDob') }} {{ t('bday.letterNote') }} {{ t('bday.waNote', config('voters.outreach.birthday_link_days', 10)) }}</p>
-    <script>document.querySelectorAll('[data-wa]').forEach(function (a) { a.addEventListener('click', function () { a.classList.replace('btn-success', 'btn-outline-success'); a.innerHTML = '<i class="bi bi-check2"></i> ' + a.textContent.trim(); }); });</script>
 </div>
 @endsection

@@ -1708,5 +1708,11 @@
 "settings.h.letterhead_bottom_mm": "ਲੈਟਰਹੈੱਡ ਦੇ ਛਪੇ ਫੁੱਟਰ ਦੀ ਉਚਾਈ; ਪੱਤਰ ਇਸਦੇ ਉੱਪਰ ਖਤਮ ਹੁੰਦਾ ਹੈ।",
 "settings.u.letterhead_bottom_mm": "ਮਿਮੀ",
 "settings.fileBad": "ਵੱਧ ਤੋਂ ਵੱਧ 8 MB ਦੀ PDF, JPG ਜਾਂ PNG ਫ਼ਾਈਲ ਅਪਲੋਡ ਕਰੋ।",
-"settings.noFile": "ਕੋਈ ਫ਼ਾਈਲ ਅਪਲੋਡ ਨਹੀਂ"
+"settings.noFile": "ਕੋਈ ਫ਼ਾਈਲ ਅਪਲੋਡ ਨਹੀਂ",
+"bday.popTitle": "ਜਨਮਦਿਨ",
+"bday.popMore": "ਅਤੇ ਸੂਚੀ ਵਿੱਚ {0} ਹੋਰ",
+"bday.popOpen": "ਜਨਮਦਿਨ ਸੂਚੀ ਖੋਲ੍ਹੋ",
+"settings.s.birthday_popup": "ਲੌਗਇਨ ਤੋਂ ਬਾਅਦ ਜਨਮਦਿਨ ਵਿੰਡੋ",
+"settings.h.birthday_popup": "ਲੌਗਇਨ ਤੋਂ ਬਾਅਦ ਰਿਪੋਰਟਾਂ ਵੇਖ ਸਕਣ ਵਾਲਿਆਂ ਨੂੰ ਆਪਣੇ ਖੇਤਰ ਦੇ ਅੱਜ ਅਤੇ ਅਗਲੇ 7 ਦਿਨਾਂ ਦੇ ਜਨਮਦਿਨਾਂ ਵਾਲੀ ਵਿੰਡੋ ਦਿਸਦੀ ਹੈ (ਹਰ ਲੌਗਇਨ 'ਤੇ ਇੱਕ ਵਾਰ)।",
+"bday.popMin": "ਛੋਟਾ ਕਰੋ"
 }

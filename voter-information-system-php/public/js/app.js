@@ -461,3 +461,31 @@ document.addEventListener('change', function (e) {
 
 // inbox: show the newest message
 document.querySelectorAll('[data-scroll-end]').forEach(function (el) { el.scrollTop = el.scrollHeight; });
+
+// WhatsApp buttons (birthdays, festival greetings): mark the ones already pressed
+document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-wa]');
+    if (!a || a.dataset.done) return;
+    a.dataset.done = '1';
+    a.classList.replace('btn-success', 'btn-outline-success');
+    var i = a.querySelector('.bi'); if (i) i.className = 'bi bi-check2';
+});
+
+// birthdays window (birthdays/_popup.blade.php): opens by itself after login; minimize (–) leaves a small button at the
+// bottom-right that opens it again, on every page until closed (×); closing is remembered for this login
+window.addEventListener('load', function () {
+    var el = document.querySelector('[data-bday-popup]');
+    if (!el || !window.bootstrap) return;
+    var pill = document.querySelector('[data-bday-pill]'), modal = new bootstrap.Modal(el), closing = false;
+    function showPill(on) { if (pill) pill.classList.toggle('d-none', !on); }
+    el.addEventListener('hidden.bs.modal', function () { if (!closing) showPill(true); });   // Esc / outside click = minimize
+    el.querySelectorAll('[data-bday-min]').forEach(function (b) { b.addEventListener('click', function () { modal.hide(); }); });
+    el.querySelector('[data-bday-close]').addEventListener('click', function () {
+        closing = true; modal.hide(); showPill(false);
+        var tok = document.querySelector('input[name="_token"]');   // kept fresh by the token refresh above
+        fetch(el.dataset.closeUrl, { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json' },
+            body: new URLSearchParams({ _token: tok ? tok.value : el.dataset.token }) }).catch(function () {});
+    });
+    if (pill) pill.addEventListener('click', function () { showPill(false); modal.show(); });
+    if (el.dataset.auto === '1') modal.show(); else showPill(true);
+});

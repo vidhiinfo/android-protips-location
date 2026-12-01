@@ -31,6 +31,13 @@ class BirthdayController extends Controller
             'wards' => \App\Models\Voter::showWard() ? $this->voters->wards($a) : [], 'wardMap' => $this->voters->boothsByWard($a), 'booths' => $a ? $this->voters->booths($a) : []]);
     }
 
+    /** The birthdays window was closed (×): not shown again until the next login. */
+    public function closePopup()
+    {
+        session(['bday_popup' => 'closed']);
+        return response()->json(['ok' => true]);
+    }
+
     public function letters(Request $r, PdfExporter $pdf)
     {
         $rows = $this->b->voters(...$this->params($r));
