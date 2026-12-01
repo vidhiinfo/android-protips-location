@@ -109,6 +109,11 @@ return [
         'birthday_days_ahead' => 7,
         'birthday_bell' => 'weekly',   // birthday reminder in the bell: weekly, daily or none
         'birthday_from' => '',
+        // letterhead for birthday letters: uploaded in Admin > Settings (kept in the database, table app_files);
+        // the letter is written between these blank margins (mm) so it does not cover the printed header and footer
+        'birthday_letterhead' => '',
+        'letterhead_top_mm' => 45,
+        'letterhead_bottom_mm' => 28,
         // WhatsApp button in Reports > Birthdays: message typed in for the worker; {link} = the voter's letter (works this many days)
         'birthday_whatsapp' => "आदरणीय {name} जी,\nआपको जन्मदिन की हार्दिक शुभकामनाएँ! 🎂\nआपके लिए शुभकामना पत्र: {link}\n– {from}",
         'birthday_link_days' => 10,

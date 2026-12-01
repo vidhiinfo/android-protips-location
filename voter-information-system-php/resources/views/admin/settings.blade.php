@@ -30,6 +30,13 @@
                             <span class="settings-photo">@if($it['value'])<img src="{{ asset($it['value']) }}" alt="">@else<i class="bi bi-{{ $name === 'app_icon' ? 'phone' : 'person-fill' }}"></i>@endif</span>
                             <input type="file" class="form-control form-control-sm" id="s-{{ $name }}" name="photo[{{ $name }}]" accept="image/jpeg,image/png,image/webp" style="max-width:16rem">
                         </div>
+                    @elseif($it['type'] === 'file')
+                        @php($fi = \App\Support\AppFiles::info($name))
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            @if($fi)<a class="btn btn-sm btn-outline-secondary" href="{{ url('/admin/settings/file/' . $name) }}" target="_blank"><i class="bi bi-file-earmark-pdf"></i> {{ $fi->file_name }} ({{ number_format($fi->size / 1024) }} KB)</a>
+                            @else<span class="small text-muted">{{ t('settings.noFile') }}</span>@endif
+                            <input type="file" class="form-control form-control-sm" id="s-{{ $name }}" name="upload[{{ $name }}]" accept="application/pdf,image/png,image/jpeg" style="max-width:18rem">
+                        </div>
                     @elseif($it['type'] === 'enum')
                         <select class="form-select form-select-sm" style="max-width:14rem" id="s-{{ $name }}" name="s[{{ $name }}]">
                             @foreach($it['rule'] as $o)<option value="{{ $o }}" @selected((string) $it['value'] === $o)>{{ t('settings.o.' . $o) }}</option>@endforeach</select>

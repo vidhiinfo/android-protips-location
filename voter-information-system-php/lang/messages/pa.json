@@ -1698,5 +1698,15 @@
 "settings.s.festival_whatsapp": "ਤਿਉਹਾਰ ਵਟਸਐਪ ਸੁਨੇਹਾ",
 "settings.h.festival_whatsapp": "ਰਿਪੋਰਟਾਂ > ਤਿਉਹਾਰ ਸ਼ੁਭਕਾਮਨਾਵਾਂ ਵਿੱਚ ਵਟਸਐਪ ਦਬਾਉਣ 'ਤੇ ਇਹ ਲਿਖਿਆ ਆਉਂਦਾ ਹੈ। {name} = \"ਸ਼੍ਰੀ ... ਅਤੇ ਪਰਿਵਾਰ\", {festival}, {from}; {link} ਘਰ ਦੇ ਪੱਤਰ ਦਾ ਲਿੰਕ ਹੈ।",
 "settings.s.festival_bell_days": "ਤਿਉਹਾਰ ਰਿਮਾਈਂਡਰ: ਕਿੰਨੇ ਦਿਨ ਪਹਿਲਾਂ",
-"settings.h.festival_bell_days": "ਰਿਪੋਰਟਾਂ ਵੇਖ ਸਕਣ ਵਾਲੇ ਲੌਗਇਨ ਨੂੰ ਹਰ ਤਿਉਹਾਰ ਤੋਂ ਇੰਨੇ ਦਿਨ ਪਹਿਲਾਂ ਘੰਟੀ ਵਿੱਚ ਸੂਚਨਾ ਮਿਲਦੀ ਹੈ। 0 = ਬੰਦ।"
+"settings.h.festival_bell_days": "ਰਿਪੋਰਟਾਂ ਵੇਖ ਸਕਣ ਵਾਲੇ ਲੌਗਇਨ ਨੂੰ ਹਰ ਤਿਉਹਾਰ ਤੋਂ ਇੰਨੇ ਦਿਨ ਪਹਿਲਾਂ ਘੰਟੀ ਵਿੱਚ ਸੂਚਨਾ ਮਿਲਦੀ ਹੈ। 0 = ਬੰਦ।",
+"settings.s.birthday_letterhead": "ਜਨਮਦਿਨ ਪੱਤਰ: ਲੈਟਰਹੈੱਡ",
+"settings.h.birthday_letterhead": "ਲੈਟਰਹੈੱਡ ਅਪਲੋਡ ਕਰੋ (PDF, ਜਾਂ A4 ਪੰਨੇ ਦੀ JPG / PNG)। ਹਰ ਜਨਮਦਿਨ ਪੱਤਰ ਇਸ 'ਤੇ ਛਪਦਾ ਹੈ। ਡਾਟਾਬੇਸ ਵਿੱਚ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ। ਬਾਰਡਰ ਵਾਲੇ ਸਾਦੇ ਪੱਤਰ 'ਤੇ ਵਾਪਸ ਜਾਣ ਲਈ ਰੀਸੈੱਟ ਕਰੋ।",
+"settings.s.letterhead_top_mm": "ਲੈਟਰਹੈੱਡ: ਉੱਪਰ ਖਾਲੀ ਥਾਂ",
+"settings.h.letterhead_top_mm": "ਲੈਟਰਹੈੱਡ ਦੇ ਛਪੇ ਹੈਡਰ ਦੀ ਉਚਾਈ; ਪੱਤਰ ਇਸਦੇ ਹੇਠਾਂ ਤੋਂ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ।",
+"settings.u.letterhead_top_mm": "ਮਿਮੀ",
+"settings.s.letterhead_bottom_mm": "ਲੈਟਰਹੈੱਡ: ਹੇਠਾਂ ਖਾਲੀ ਥਾਂ",
+"settings.h.letterhead_bottom_mm": "ਲੈਟਰਹੈੱਡ ਦੇ ਛਪੇ ਫੁੱਟਰ ਦੀ ਉਚਾਈ; ਪੱਤਰ ਇਸਦੇ ਉੱਪਰ ਖਤਮ ਹੁੰਦਾ ਹੈ।",
+"settings.u.letterhead_bottom_mm": "ਮਿਮੀ",
+"settings.fileBad": "ਵੱਧ ਤੋਂ ਵੱਧ 8 MB ਦੀ PDF, JPG ਜਾਂ PNG ਫ਼ਾਈਲ ਅਪਲੋਡ ਕਰੋ।",
+"settings.noFile": "ਕੋਈ ਫ਼ਾਈਲ ਅਪਲੋਡ ਨਹੀਂ"
 }

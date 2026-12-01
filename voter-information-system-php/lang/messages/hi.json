@@ -2111,5 +2111,15 @@
 "settings.s.festival_whatsapp": "त्योहार व्हाट्सऐप संदेश",
 "settings.h.festival_whatsapp": "रिपोर्ट > त्योहार शुभकामनाएँ में व्हाट्सऐप दबाने पर यह लिखा हुआ आता है। {name} = \"श्री ... एवं परिवार\", {festival}, {from}; {link} घर के पत्र का लिंक है।",
 "settings.s.festival_bell_days": "त्योहार रिमाइंडर: कितने दिन पहले",
-"settings.h.festival_bell_days": "रिपोर्ट देख सकने वाले लॉगिन को हर त्योहार से इतने दिन पहले उनके क्षेत्र के घरों की संख्या के साथ घंटी में सूचना मिलती है। 0 = बंद।"
+"settings.h.festival_bell_days": "रिपोर्ट देख सकने वाले लॉगिन को हर त्योहार से इतने दिन पहले उनके क्षेत्र के घरों की संख्या के साथ घंटी में सूचना मिलती है। 0 = बंद।",
+"settings.s.birthday_letterhead": "जन्मदिन पत्र: लेटरहेड",
+"settings.h.birthday_letterhead": "लेटरहेड अपलोड करें (PDF, या A4 पेज की JPG / PNG)। हर जन्मदिन पत्र इस पर, नीचे दिए ऊपर और नीचे के खाली स्थान के बीच छपता है। डेटाबेस में रखा जाता है। बॉर्डर वाले सादे पत्र पर लौटने के लिए रीसेट करें।",
+"settings.s.letterhead_top_mm": "लेटरहेड: ऊपर खाली स्थान",
+"settings.h.letterhead_top_mm": "लेटरहेड के छपे हेडर की ऊँचाई; पत्र इसके नीचे से शुरू होता है।",
+"settings.u.letterhead_top_mm": "मिमी",
+"settings.s.letterhead_bottom_mm": "लेटरहेड: नीचे खाली स्थान",
+"settings.h.letterhead_bottom_mm": "लेटरहेड के छपे फुटर की ऊँचाई; पत्र इसके ऊपर समाप्त होता है।",
+"settings.u.letterhead_bottom_mm": "मिमी",
+"settings.fileBad": "अधिकतम 8 MB की PDF, JPG या PNG फ़ाइल अपलोड करें।",
+"settings.noFile": "कोई फ़ाइल अपलोड नहीं"
 }

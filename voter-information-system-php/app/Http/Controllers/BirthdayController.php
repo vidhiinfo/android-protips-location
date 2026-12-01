@@ -43,7 +43,15 @@ class BirthdayController extends Controller
     {
         $photo = (string) config('voters.branding.rep_photo');
         return $pdf->birthdayLetters($rows, (string) config('voters.outreach.birthday_letter'), BirthdayService::sender(),
-            $photo !== '' && is_file(public_path($photo)) ? public_path($photo) : null);
+            $photo !== '' && is_file(public_path($photo)) ? public_path($photo) : null, self::letterhead());
+    }
+
+    /** The letterhead uploaded in Admin > Settings (kept in the database), or null. */
+    public static function letterhead(): ?array
+    {
+        $i = \App\Support\AppFiles::info('birthday_letterhead');
+        $p = $i ? \App\Support\AppFiles::path('birthday_letterhead') : null;
+        return $p ? ['path' => $p, 'mime' => $i->mime, 'top' => (int) config('voters.outreach.letterhead_top_mm', 45), 'bottom' => (int) config('voters.outreach.letterhead_bottom_mm', 28)] : null;
     }
 
     /** One voter's letter from the WhatsApp short link: no login, only with a valid, unexpired token; opens in the phone. */

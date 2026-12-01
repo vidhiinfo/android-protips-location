@@ -317,6 +317,7 @@ Route::middleware('login.required')->group(function () {
     Route::middleware('perm:USER_ADMIN')->group(function () {
         Route::get('/admin/settings', [\App\Http\Controllers\SettingsController::class, 'index']);
         Route::post('/admin/settings', [\App\Http\Controllers\SettingsController::class, 'save']);
+        Route::get('/admin/settings/file/{name}', [\App\Http\Controllers\SettingsController::class, 'file'])->where('name', '[a-z_]+');
     });
     Route::middleware('perm:USER_ADMIN')->group(function () {
         $bk = \App\Http\Controllers\BackupController::class;

@@ -2111,5 +2111,15 @@
 "settings.s.festival_whatsapp": "Festival WhatsApp message",
 "settings.h.festival_whatsapp": "Typed in for the worker when they press WhatsApp in Reports > Festival greetings. {name} = \"श्री ... एवं परिवार\", {festival}, {from}; {link} is the link to the house's card.",
 "settings.s.festival_bell_days": "Festival reminder: days before",
-"settings.h.festival_bell_days": "Logins that can see reports get a bell notification this many days before each festival, with the number of houses in their area. 0 = off."
+"settings.h.festival_bell_days": "Logins that can see reports get a bell notification this many days before each festival, with the number of houses in their area. 0 = off.",
+"settings.s.birthday_letterhead": "Birthday letter: letterhead",
+"settings.h.birthday_letterhead": "Upload the letterhead (PDF, or a JPG / PNG of an A4 page). Each birthday letter is printed on it, between the blank top and bottom margins below. Kept in the database. Reset to go back to the plain letter with a frame.",
+"settings.s.letterhead_top_mm": "Letterhead: blank space at the top",
+"settings.h.letterhead_top_mm": "Height of the letterhead's printed header; the letter starts below it.",
+"settings.u.letterhead_top_mm": "mm",
+"settings.s.letterhead_bottom_mm": "Letterhead: blank space at the bottom",
+"settings.h.letterhead_bottom_mm": "Height of the letterhead's printed footer; the letter stops above it.",
+"settings.u.letterhead_bottom_mm": "mm",
+"settings.fileBad": "Upload a PDF, JPG or PNG file of at most 8 MB.",
+"settings.noFile": "No file uploaded"
 }

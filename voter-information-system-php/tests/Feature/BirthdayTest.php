@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Voter;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class BirthdayTest extends TestCase
@@ -112,5 +113,37 @@ class BirthdayTest extends TestCase
         $this->get('/b/' . $sig . 'zz' . substr($l[2], 10))->assertStatus(403);                        // later expiry
         $this->travel(11)->days();
         $this->get('/b/' . $l[2])->assertStatus(403);
+    }
+
+    public function test_letterhead_uploaded_in_settings_is_kept_in_database_and_used(): void
+    {
+        config(['voters.admin.username' => 'admin', 'voters.admin.password' => 'admin@123']);
+        (new DemoSeeder())->run(5);
+        $v = Voter::orderBy('id')->first();
+        $v->update(['dob' => now()->subYears(40)->format('Y-m-d')]);
+        $this->post('/login', ['username' => 'admin', 'password' => 'admin@123']);
+
+        // a blank one-page A4 PDF as the letterhead
+        $m = new \Mpdf\Mpdf(['tempDir' => storage_path('app/mpdf')]);
+        $m->WriteHTML('<p>LETTERHEAD</p>');
+        $file = tempnam(sys_get_temp_dir(), 'lh') . '.pdf';
+        file_put_contents($file, $m->Output('', 'S'));
+        $up = new \Illuminate\Http\UploadedFile($file, 'letterhead.pdf', 'application/pdf', null, true);
+        $this->post('/admin/settings', ['upload' => ['birthday_letterhead' => $up]])->assertRedirect('/admin/settings')->assertSessionHas('success');
+        $row = DB::table('app_files')->where('name', 'birthday_letterhead')->first();
+        $this->assertSame('application/pdf', $row->mime);
+        $this->assertSame(sha1_file($file), sha1(base64_decode($row->data)));
+        $this->get('/admin/settings')->assertOk()->assertSee('letterhead.pdf');
+        $this->get('/admin/settings/file/birthday_letterhead')->assertOk();
+
+        // the letters are printed on it (the letterhead page is imported as a template)
+        $pdf = $this->get('/birthdays/letters?period=today')->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('#/Subtype\s*/Form#', $pdf);   // the imported letterhead page
+
+        // a file that is not a PDF / image is refused; reset removes it
+        $bad = \Illuminate\Http\UploadedFile::fake()->createWithContent('x.pdf', 'not a pdf');
+        $this->post('/admin/settings', ['upload' => ['birthday_letterhead' => $bad]])->assertSessionHas('error');
+        $this->post('/admin/settings', ['reset' => 'birthday_letterhead']);
+        $this->assertSame(0, DB::table('app_files')->count());
     }
 }

@@ -22,11 +22,33 @@ class SettingsController extends Controller
         return view('admin.settings', ['groups' => self::GROUPS, 'items' => $items]);
     }
 
+    /** A file kept in the database (e.g. the letterhead), to check what was uploaded. */
+    public function file(string $name)
+    {
+        abort_unless(isset(Settings::SPEC[$name]) && Settings::SPEC[$name][2] === 'file', 404);
+        $i = \App\Support\AppFiles::info($name);
+        $p = \App\Support\AppFiles::path($name);
+        abort_unless($i && $p, 404);
+        return response()->file($p, ['Content-Type' => $i->mime, 'Content-Disposition' => 'inline; filename="' . preg_replace('/[^\w.\- ]/u', '_', (string) $i->file_name) . '"']);
+    }
+
     public function save(Request $r)
     {
         $changed = [];
         foreach (Settings::SPEC as $name => [$group, $key, $type, $rule]) {
-            if ($r->input('reset') === $name) { Settings::forget($name); $changed[] = "$name reset"; continue; }
+            if ($r->input('reset') === $name) { Settings::forget($name); if ($type === 'file') \App\Support\AppFiles::forget($name); $changed[] = "$name reset"; continue; }
+            if ($type === 'file') {
+                if (!$r->hasFile("upload.$name")) continue;
+                $f = $r->file("upload.$name");
+                $mime = $f->isValid() ? (string) (new \finfo(FILEINFO_MIME_TYPE))->file($f->getRealPath()) : '';
+                if (!in_array($mime, $rule, true) || $f->getSize() > \App\Support\AppFiles::MAX_BYTES || !\App\Support\AppFiles::available()) {
+                    return redirect('/admin/settings')->with('error', t('settings.fileBad'));
+                }
+                $sha = \App\Support\AppFiles::put($name, (string) file_get_contents($f->getRealPath()), (string) $f->getClientOriginalName(), $mime, $this->user()->username());
+                Settings::set($name, $sha, $this->user()->username());
+                $changed[] = "$name uploaded (" . $f->getClientOriginalName() . ')';
+                continue;
+            }
             if ($type === 'image') {
                 if (!$r->hasFile("photo.$name")) continue;
                 $path = $name === 'app_icon' ? self::storeAppIcon($r->file("photo.$name")) : self::storeImage($r->file("photo.$name"), $name);

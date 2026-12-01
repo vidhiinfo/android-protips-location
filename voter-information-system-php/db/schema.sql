@@ -871,6 +871,19 @@ CREATE TABLE IF NOT EXISTS app_settings (
     updated_at  DATETIME
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- ---------------------------------------------------------------- files kept in the database (settings uploads)
+CREATE TABLE IF NOT EXISTS app_files (
+    name        VARCHAR(64)   NOT NULL PRIMARY KEY,
+    file_name   VARCHAR(200),
+    mime        VARCHAR(100)  NOT NULL,
+    size        INT           NOT NULL DEFAULT 0,
+    sha1        CHAR(40)      NOT NULL,
+    data        LONGTEXT      NOT NULL COMMENT 'base64',
+    updated_by  VARCHAR(50),
+    updated_at  DATETIME
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
 -- ---------------------------------------------------------------- offline field app: downloads and last sync per booth
 CREATE TABLE IF NOT EXISTS field_syncs (
     id             BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,

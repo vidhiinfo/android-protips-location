@@ -151,19 +151,30 @@ class PdfExporter
      * Birthday wish letters, one A4 page per voter: greeting in Hindi, the letter text from Admin > Settings with the
      * voter's details filled in, the sender line and photo, and the voter's name and postal address (from the voter list)
      * at the foot of the page for delivery.
+     * With a letterhead (PDF or image from Admin > Settings: ['path', 'mime', 'top', 'bottom'] in mm) each letter is printed
+     * on it, between its header and footer, without the frame and photo.
      */
-    public function birthdayLetters(array $rows, string $text, string $from, ?string $photo): string
+    public function birthdayLetters(array $rows, string $text, string $from, ?string $photo, ?array $letterhead = null): string
     {
         $m = $this->mpdf(false);
         $m->SetMargins(16, 16, 16); $m->setFooter('');
+        $lh = $letterhead && is_file((string) $letterhead['path']);
+        if ($lh) {
+            $top = max(0, (int) $letterhead['top']); $bottom = max(0, (int) $letterhead['bottom']);
+            $page = '@page { margin: ' . $top . 'mm 20mm ' . $bottom . 'mm 20mm; }';
+            if ($letterhead['mime'] === 'application/pdf') $m->SetDocTemplate($letterhead['path'], true);   // every page on the letterhead
+            else $page = '@page { margin: ' . $top . 'mm 20mm ' . $bottom . 'mm 20mm; background-image: url("' . $letterhead['path'] . '"); background-image-resize: 6; }';
+            $m->WriteHTML($page, \Mpdf\HTMLParserMode::HEADER_CSS);
+            $photo = null;
+        }
         $m->WriteHTML('body { font-family: freesans; font-size: 12.5pt; color: #222; }
-            .frame { border: 1.2mm double #b8860b; padding: 9mm 11mm; height: 255mm; }
+            ' . ($lh ? '.frame { padding: 0; }' : '.frame { border: 1.2mm double #b8860b; padding: 9mm 11mm; height: 255mm; }') . '
             .from { font-size: 11pt; color: #555; } .photo { width: 26mm; height: 26mm; border-radius: 13mm; }
-            h1 { text-align: center; color: #b22222; font-size: 25pt; margin: 6mm 0 1mm; }
+            h1 { text-align: center; color: #b22222; font-size: ' . ($lh ? '22' : '25') . 'pt; margin: ' . ($lh ? '2mm 0 6mm' : '6mm 0 1mm') . '; }
             .sub { text-align: center; color: #b8860b; font-size: 13pt; margin-bottom: 9mm; letter-spacing: 1mm; }
             .dear { font-size: 14pt; font-weight: bold; margin: 2mm 0 4mm; } p { line-height: 1.6; margin: 0 0 4mm; text-align: justify; }
             .sign { text-align: right; margin-top: 12mm; } .sign b { font-size: 13pt; }
-            .addr { border-top: 0.3mm dashed #999; margin-top: 16mm; padding-top: 4mm; font-size: 11pt; }
+            .addr { border-top: 0.3mm dashed #999; margin-top: ' . ($lh ? '10' : '16') . 'mm; padding-top: 4mm; font-size: 11pt; }
             .addr .lbl { color: #777; font-size: 10pt; }', \Mpdf\HTMLParserMode::HEADER_CSS);
         $first = true;
         foreach ($rows as $row) {
