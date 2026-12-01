@@ -262,6 +262,8 @@ Route::middleware('login.required')->group(function () {
         Route::get('/birthdays/letters', [\App\Http\Controllers\BirthdayController::class, 'letters'])->middleware('throttle:20,1');
         Route::post('/birthdays/popup/close', [\App\Http\Controllers\BirthdayController::class, 'closePopup']);
         Route::get('/festivals', [\App\Http\Controllers\FestivalController::class, 'index']);
+        Route::get('/labels', [\App\Http\Controllers\LabelController::class, 'index']);
+        Route::get('/labels/pdf', [\App\Http\Controllers\LabelController::class, 'pdf'])->middleware('throttle:20,1');
         Route::get('/festivals/cards', [\App\Http\Controllers\FestivalController::class, 'cards'])->middleware('throttle:20,1');
         Route::get('/reports', [ReportController::class, 'index']);
         Route::get('/analytics', [\App\Http\Controllers\AnalyticsController::class, 'index']);

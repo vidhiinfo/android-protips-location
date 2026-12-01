@@ -246,4 +246,29 @@ class PdfExporter
         }
         return $m->Output('', 'S');
     }
+
+    /**
+     * Address labels on an A4 sticker sheet (LabelService::SHEETS), 4 lines each, starting after $skip used labels.
+     * @param array $labels list of [name, relation line, address, state + pincode]
+     */
+    public function addressLabels(array $labels, int $sheet, int $skip = 0): string
+    {
+        [$cols, $rows, $w, $h, $left, $top, $pitch] = \App\Services\Outreach\LabelService::SHEETS[$sheet] ?? \App\Services\Outreach\LabelService::SHEETS[14];
+        $per = $cols * $rows;
+        $m = $this->mpdf(false);
+        $m->SetMargins(0, 0, 0); $m->SetAutoPageBreak(false); $m->setFooter('');
+        $m->AddPage();
+        $size = $w < 70 ? 10 : 11.5;
+        $pos = max(0, min($skip, $per - 1));
+        foreach ($labels as $l) {
+            if ($pos >= $per) { $m->AddPage(); $pos = 0; }
+            $x = $left + ($pos % $cols) * $pitch; $y = $top + intdiv($pos, $cols) * $h;
+            $html = '<div style="font-family: freesans; font-size: ' . $size . 'pt; line-height: 1.3; color: #000;">'
+                . '<b>' . self::e($l[0]) . '</b>'
+                . implode('', array_map(fn ($line) => $line !== '' ? '<br>' . self::e($line) : '', array_slice($l, 1))) . '</div>';
+            $m->WriteFixedPosHTML($html, $x + 4, $y + 3.5, $w - 8, $h - 7, 'auto');   // text shrinks to fit a long address
+            $pos++;
+        }
+        return $m->Output('', 'S');
+    }
 }

@@ -68,6 +68,7 @@
                     <ul class="dropdown-menu">
                         <li><a class="dropdown-item" href="{{ url('/reports') }}">{{ t('report.all') }}</a></li>
                         <li><a class="dropdown-item" href="{{ url('/birthdays') }}"><i class="bi bi-cake2"></i> {{ t('bday.title') }}</a></li>
+                        <li><a class="dropdown-item" href="{{ url('/labels') }}"><i class="bi bi-envelope-paper"></i> {{ t('label.title') }}</a></li>
                         @if(\App\Models\Festival::available())<li><a class="dropdown-item" href="{{ url('/festivals') }}"><i class="bi bi-stars"></i> {{ t('fest.title') }}</a></li>@endif
                         <li><hr class="dropdown-divider"></li>
                         @foreach($reportIds as $r)<li><a class="dropdown-item" href="{{ url('/reports/'.$r) }}">{{ t('report.'.$r) }}</a></li>@endforeach
