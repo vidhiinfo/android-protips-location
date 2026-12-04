@@ -58,6 +58,12 @@
             @include('partials.chart-card', ['id' => 'chartYoung', 'key' => 'young'])
             @include('partials.chart-card', ['id' => 'chartHousehold', 'key' => 'household'])
         </div>
+        @if($showCaste && !empty($data['caste']))
+        <div class="row g-3 mb-4">
+            @include('partials.chart-card', ['id' => 'chartCaste', 'key' => 'caste', 'wide' => true,
+                'note' => t('dash.casteRecorded', number_format($data['caste']['recorded']), number_format($data['caste']['total']), $data['caste']['total'] ? round(100 * $data['caste']['recorded'] / $data['caste']['total']) : 0)])
+        </div>
+        @endif
     @endif
 </div>
 @endsection

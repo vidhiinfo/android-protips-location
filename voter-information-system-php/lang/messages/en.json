@@ -2153,5 +2153,10 @@
 "settings.o.21": "21 per sheet (64 × 38 mm)",
 "settings.o.24": "24 per sheet (64 × 34 mm)",
 "settings.s.label_state": "Address labels: state",
-"settings.h.label_state": "Printed before the pincode, e.g. दिल्ली. Empty = the state in Masters > Assemblies."
+"settings.h.label_state": "Printed before the pincode, e.g. दिल्ली. Empty = the state in Masters > Assemblies.",
+"dash.chart.caste": "Voters by caste",
+"dash.chart.caste.desc": "From the caste census / survey (caste recorded for each voter)",
+"dash.casteOther": "Other castes ({0})",
+"dash.casteNone": "Not recorded",
+"dash.casteRecorded": "recorded for {0} of {1} voters ({2}%)"
 }

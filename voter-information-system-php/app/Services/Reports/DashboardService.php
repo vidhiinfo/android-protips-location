@@ -11,6 +11,8 @@ class DashboardService
 {
     public function __construct(private ReportService $reports, private ResultService $results) {}
 
+    public const CASTE_TOP = 12;
+
     private static function pct($p, $w): float { return $w ? round(1000 * $p / $w) / 10 : 0.0; }
     private static function series(string $name, string $role, array $data): array { return compact('name', 'role', 'data'); }
 
@@ -49,6 +51,22 @@ class DashboardService
             ->groupBy(DB::raw(\App\Support\Text::HOUSE_KEY_SQL), DB::raw("lower(trim(coalesce(address, '')))"), DB::raw("lower(trim(coalesce(village_ward, '')))"))->get();
         foreach ($rows as $x) { $n = (int) $x->c; $sizes[min($n, 6) - 1]++; $houses++; $housed += $n; if ($n >= 5) $big++; }
         $out['household'] = ['labels' => ['1', '2', '3', '4', '5', '6+'], 'series' => [self::series(t('dash.houses'), 'single', $sizes)]];
+
+        // caste as recorded for each voter (caste census / survey): the largest castes, the rest together, and not recorded.
+        // Sensitive: removed by the controller for logins without REPORT_SENSITIVE.
+        $castes = []; $blank = 0;
+        foreach ($w(\App\Support\Area::voters()->selectRaw("trim(coalesce(caste, '')) as k, count(*) as c")->where('assembly_no', $a))
+                     ->groupBy(DB::raw("trim(coalesce(caste, ''))"))->get() as $x) {
+            if ($x->k === '') $blank += (int) $x->c; else $castes[$x->k] = ($castes[$x->k] ?? 0) + (int) $x->c;
+        }
+        arsort($castes);
+        $top = array_slice($castes, 0, self::CASTE_TOP, true);
+        $rest = array_sum($castes) - array_sum($top);
+        $labels = array_map('strval', array_keys($top)); $vals = array_values($top);
+        if ($rest) { $labels[] = t('dash.casteOther', count($castes) - count($top)); $vals[] = $rest; }
+        if ($blank) { $labels[] = t('dash.casteNone'); $vals[] = $blank; }
+        $out['caste'] = $castes ? ['labels' => $labels, 'series' => [self::series(t('dash.voters'), 'single', $vals)],
+            'recorded' => array_sum($castes), 'total' => array_sum($castes) + $blank] : null;
 
         $scope = array_filter(['assemblyNo' => $a, 'wardNo' => $ward], fn ($v) => $v !== null);
         $to = fn (string $path, array $extra = []) => url($path) . '?' . http_build_query($scope + $extra);
@@ -106,7 +124,7 @@ class DashboardService
         $out['tiles'] = array_map(fn ($k, $v) => ['label' => t($k), 'value' => $v, 'url' => $links[$k] ?? null], array_keys($tiles), $tiles);
         $out['text'] = ['booth' => t('col.boothNo'), 'voters' => t('dash.voters'), 'houses' => t('dash.houses'), 'lead' => t('dash.lead'),
             'trail' => t('dash.trail'), 'pct' => '%', 'ageGroup' => t('report.ageGroup'), 'table' => t('dash.showTable'), 'chart' => t('dash.showChart'),
-            'party' => t('result.party')];
+            'party' => t('result.party'), 'caste' => t('col.caste')];
         return $out;
     }
 }

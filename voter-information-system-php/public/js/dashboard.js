@@ -37,6 +37,7 @@
     bar('chartMobile', d.mobile, { axisX: T.booth, axisY: '%', max: 100, suffix: '%' });
     bar('chartYoung', d.young, { axisX: T.booth, axisY: T.voters });
     bar('chartHousehold', d.household, { axisX: T.voters, axisY: T.houses });
+    if (d.caste) bar('chartCaste', d.caste, { horizontal: true, axisX: T.voters, category: T.caste });
     if (d.election) {
       bar('chartMargin', d.election.margin, { diverging: true, axisX: T.booth, axisY: d.election.margin.series[0].name });
       bar('chartPartyShare', d.election.partyShare, { horizontal: true, axisX: '%', suffix: '%' });
@@ -119,7 +120,7 @@
     var t = document.createElement('table');
     t.className = 'table table-sm table-striped mb-0';
     var head = t.createTHead().insertRow();
-    th(head, o.horizontal ? data.text.party : (o.axisX || ''));
+    th(head, o.category || (o.horizontal ? data.text.party : (o.axisX || '')));
     chart.series.forEach(function (s) { th(head, s.name); });
     var body = t.createTBody();
     chart.labels.forEach(function (label, r) {

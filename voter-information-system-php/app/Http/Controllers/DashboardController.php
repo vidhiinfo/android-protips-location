@@ -25,15 +25,23 @@ class DashboardController extends Controller
     {
         $a = $this->assembly($r, $v);
         $e = $this->election($r);
-        return view('dashboard', ['assemblyNo' => $a, 'assemblies' => $v->assemblies(), 'elections' => Election::orderByDesc('election_year')->orderBy('name')->get(),
+        return view('dashboard', ['showCaste' => $this->user()->can('REPORT_SENSITIVE'), 'assemblyNo' => $a, 'assemblies' => $v->assemblies(), 'elections' => Election::orderByDesc('election_year')->orderBy('name')->get(),
             'election' => $e, 'wards' => $v->wards($a), 'wardNo' => $this->ward($r),
-            'data' => $a ? $this->build($r, $a, $d) : null]);
+            'data' => $a ? $this->stripSensitive($this->build($r, $a, $d)) : null]);
+    }
+
+    private function stripSensitive(array $d): array
+    {
+        if (!$this->user()->can('REPORT_SENSITIVE')) unset($d['caste']);
+        return $d;
     }
 
     public function data(Request $r, VoterService $v, DashboardService $d)
     {
         $a = $this->assembly($r, $v);
-        return response()->json($a ? $this->build($r, $a, $d) : []);
+        $out = $a ? $this->build($r, $a, $d) : [];
+        if (!$this->user()->can('REPORT_SENSITIVE')) unset($out['caste']);   // caste is a sensitive report
+        return response()->json($out);
     }
 
     /** The dashboard counts the whole assembly: kept for up to 2 minutes per assembly / election / party / ward / access area / language. */
