@@ -2158,5 +2158,10 @@
 "dash.chart.caste.desc": "From the caste census / survey (caste recorded for each voter)",
 "dash.casteOther": "Other castes ({0})",
 "dash.casteNone": "Not recorded",
-"dash.casteRecorded": "recorded for {0} of {1} voters ({2}%)"
+"dash.casteRecorded": "recorded for {0} of {1} voters ({2}%)",
+"dash.chart.subCaste": "Voters by sub caste",
+"dash.chart.subCaste.desc": "From the caste census / survey (sub caste recorded for each voter, with the caste)",
+"dash.subOther": "Other sub castes ({0})",
+"dash.subRecorded": "sub caste recorded for {0} of {1} voters with a caste ({2}%)",
+"dash.subAll": "All castes"
 }

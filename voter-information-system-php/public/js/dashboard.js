@@ -38,6 +38,7 @@
     bar('chartYoung', d.young, { axisX: T.booth, axisY: T.voters });
     bar('chartHousehold', d.household, { axisX: T.voters, axisY: T.houses });
     if (d.caste) bar('chartCaste', d.caste, { horizontal: true, axisX: T.voters, category: T.caste });
+    if (d.subCaste) bar('chartSubCaste', d.subCaste, { horizontal: true, axisX: T.voters, category: T.subCaste });
     if (d.election) {
       bar('chartMargin', d.election.margin, { diverging: true, axisX: T.booth, axisY: d.election.margin.series[0].name });
       bar('chartPartyShare', d.election.partyShare, { horizontal: true, axisX: '%', suffix: '%' });

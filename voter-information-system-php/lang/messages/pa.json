@@ -1745,5 +1745,10 @@
 "dash.chart.caste.desc": "ਜਾਤੀ ਗਣਨਾ / ਸਰਵੇ ਤੋਂ (ਹਰ ਵੋਟਰ ਦੀ ਦਰਜ ਜਾਤੀ)",
 "dash.casteOther": "ਹੋਰ ਜਾਤੀਆਂ ({0})",
 "dash.casteNone": "ਦਰਜ ਨਹੀਂ",
-"dash.casteRecorded": "{1} ਵਿੱਚੋਂ {0} ਵੋਟਰਾਂ ਦੀ ਦਰਜ ({2}%)"
+"dash.casteRecorded": "{1} ਵਿੱਚੋਂ {0} ਵੋਟਰਾਂ ਦੀ ਦਰਜ ({2}%)",
+"dash.chart.subCaste": "ਉਪਜਾਤੀ ਅਨੁਸਾਰ ਵੋਟਰ",
+"dash.chart.subCaste.desc": "ਜਾਤੀ ਗਣਨਾ / ਸਰਵੇ ਤੋਂ (ਹਰ ਵੋਟਰ ਦੀ ਦਰਜ ਉਪਜਾਤੀ, ਜਾਤੀ ਸਮੇਤ)",
+"dash.subOther": "ਹੋਰ ਉਪਜਾਤੀਆਂ ({0})",
+"dash.subRecorded": "ਜਾਤੀ ਵਾਲੇ {1} ਵਿੱਚੋਂ {0} ਵੋਟਰਾਂ ਦੀ ਉਪਜਾਤੀ ਦਰਜ ({2}%)",
+"dash.subAll": "ਸਾਰੀਆਂ ਜਾਤੀਆਂ"
 }

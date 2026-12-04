@@ -32,7 +32,7 @@ class DashboardController extends Controller
 
     private function stripSensitive(array $d): array
     {
-        if (!$this->user()->can('REPORT_SENSITIVE')) unset($d['caste']);
+        if (!$this->user()->can('REPORT_SENSITIVE')) unset($d['caste'], $d['subCaste']);
         return $d;
     }
 
@@ -40,7 +40,7 @@ class DashboardController extends Controller
     {
         $a = $this->assembly($r, $v);
         $out = $a ? $this->build($r, $a, $d) : [];
-        if (!$this->user()->can('REPORT_SENSITIVE')) unset($out['caste']);   // caste is a sensitive report
+        if (!$this->user()->can('REPORT_SENSITIVE')) unset($out['caste'], $out['subCaste']);   // caste is a sensitive report
         return response()->json($out);
     }
 
@@ -49,9 +49,10 @@ class DashboardController extends Controller
     {
         $ttl = min(120, (int) config('voters.lookup_cache_seconds', 300));
         $e = $this->election($r); $party = $r->query('party'); $ward = $this->ward($r);
-        $make = fn () => $d->build($a, $e, $party, $ward);
+        $subOf = $this->user()->can('REPORT_SENSITIVE') ? mb_substr((string) $r->query('subCasteOf'), 0, 100) : null;
+        $make = fn () => $d->build($a, $e, $party, $ward, $subOf);
         if ($ttl <= 0) return $make();
-        $key = 'vis.dash.' . md5(json_encode([$a, $e?->id, $party, $ward, \App\Support\Area::current(), $this->user()->workerId(), \App\Support\Lang::current()]));
+        $key = 'vis.dash.' . md5(json_encode([$a, $e?->id, $party, $ward, $subOf, \App\Support\Area::current(), $this->user()->workerId(), \App\Support\Lang::current()]));
         return \App\Support\SharedCache::remember($key, $ttl, $make);
     }
 }

@@ -16,7 +16,7 @@ class DashboardService
     private static function pct($p, $w): float { return $w ? round(1000 * $p / $w) / 10 : 0.0; }
     private static function series(string $name, string $role, array $data): array { return compact('name', 'role', 'data'); }
 
-    public function build(int $a, ?Election $e, ?string $focusParty, ?int $ward = null): array
+    public function build(int $a, ?Election $e, ?string $focusParty, ?int $ward = null, ?string $subOf = null): array
     {
         $this->reports->ward = $ward;   // booth figures of the chosen ward only
         $w = fn ($q) => $q->when($ward !== null, fn ($q) => $q->where('ward_no', $ward));
@@ -67,6 +67,26 @@ class DashboardService
         if ($blank) { $labels[] = t('dash.casteNone'); $vals[] = $blank; }
         $out['caste'] = $castes ? ['labels' => $labels, 'series' => [self::series(t('dash.voters'), 'single', $vals)],
             'recorded' => array_sum($castes), 'total' => array_sum($castes) + $blank] : null;
+
+        // sub caste as recorded: across all castes ("sub (caste)"), or the sub castes of one caste ($subOf)
+        $subOf = $subOf !== null && trim($subOf) !== '' && isset($castes[trim($subOf)]) ? trim($subOf) : null;
+        $subs = []; $subBlank = 0;
+        $sq = $w(\App\Support\Area::voters()->selectRaw("trim(coalesce(caste, '')) as ca, trim(coalesce(sub_caste, '')) as k, count(*) as c")->where('assembly_no', $a))
+            ->when($subOf !== null, fn ($q) => $q->whereRaw("trim(coalesce(caste, '')) = ?", [$subOf]), fn ($q) => $q->whereRaw("trim(coalesce(caste, '')) <> ''"))
+            ->groupBy(DB::raw("trim(coalesce(caste, ''))"), DB::raw("trim(coalesce(sub_caste, ''))"))->get();
+        foreach ($sq as $x) {
+            if ($x->k === '') { $subBlank += (int) $x->c; continue; }
+            $label = $subOf !== null ? $x->k : $x->k . ' (' . $x->ca . ')';
+            $subs[$label] = ($subs[$label] ?? 0) + (int) $x->c;
+        }
+        arsort($subs);
+        $top = array_slice($subs, 0, self::CASTE_TOP, true);
+        $rest = array_sum($subs) - array_sum($top);
+        $labels = array_map('strval', array_keys($top)); $vals = array_values($top);
+        if ($rest) { $labels[] = t('dash.subOther', count($subs) - count($top)); $vals[] = $rest; }
+        if ($subBlank) { $labels[] = t('dash.casteNone'); $vals[] = $subBlank; }
+        $out['subCaste'] = $subs ? ['labels' => $labels, 'series' => [self::series(t('dash.voters'), 'single', $vals)], 'of' => $subOf,
+            'castes' => array_map('strval', array_keys($castes)), 'recorded' => array_sum($subs), 'total' => array_sum($subs) + $subBlank] : null;
 
         $scope = array_filter(['assemblyNo' => $a, 'wardNo' => $ward], fn ($v) => $v !== null);
         $to = fn (string $path, array $extra = []) => url($path) . '?' . http_build_query($scope + $extra);
@@ -124,7 +144,7 @@ class DashboardService
         $out['tiles'] = array_map(fn ($k, $v) => ['label' => t($k), 'value' => $v, 'url' => $links[$k] ?? null], array_keys($tiles), $tiles);
         $out['text'] = ['booth' => t('col.boothNo'), 'voters' => t('dash.voters'), 'houses' => t('dash.houses'), 'lead' => t('dash.lead'),
             'trail' => t('dash.trail'), 'pct' => '%', 'ageGroup' => t('report.ageGroup'), 'table' => t('dash.showTable'), 'chart' => t('dash.showChart'),
-            'party' => t('result.party'), 'caste' => t('col.caste')];
+            'party' => t('result.party'), 'caste' => t('col.caste'), 'subCaste' => t('col.subCaste')];
         return $out;
     }
 }

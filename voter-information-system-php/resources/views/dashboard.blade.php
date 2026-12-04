@@ -64,6 +64,22 @@
                 'note' => t('dash.casteRecorded', number_format($data['caste']['recorded']), number_format($data['caste']['total']), $data['caste']['total'] ? round(100 * $data['caste']['recorded'] / $data['caste']['total']) : 0)])
         </div>
         @endif
+        @if($showCaste && !empty($data['subCaste']))
+        @php($sc = $data['subCaste'])
+        <div class="row g-3 mb-4"><div class="col-12"><div class="card h-100 chart-card"><div class="card-body">
+            <div class="d-flex flex-wrap align-items-start gap-2"><div class="me-auto">
+                <h6 class="mb-0">{{ t('dash.chart.subCaste') }}@if($sc['of']) · {{ $sc['of'] }}@endif</h6>
+                <p class="small text-muted mb-2">{{ t('dash.chart.subCaste.desc') }} · {{ t('dash.subRecorded', number_format($sc['recorded']), number_format($sc['total']), $sc['total'] ? round(100 * $sc['recorded'] / $sc['total']) : 0) }}</p></div>
+                <form method="get" class="no-print">
+                    @foreach(request()->except('subCasteOf') as $k => $v)@if(is_scalar($v))<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endif @endforeach
+                    <select name="subCasteOf" class="form-select form-select-sm" data-autosubmit aria-label="{{ t('col.caste') }}">
+                        <option value="">{{ t('dash.subAll') }}</option>
+                        @foreach($sc['castes'] as $c)<option value="{{ $c }}" @selected($c === $sc['of'])>{{ $c }}</option>@endforeach</select></form>
+                <button type="button" class="btn btn-sm btn-outline-secondary no-print" data-toggle-table="chartSubCaste">{{ t('dash.showTable') }}</button></div>
+            <div class="chart-box" style="height: 430px"><canvas id="chartSubCaste" role="img" aria-label="{{ t('dash.chart.subCaste') }}"></canvas></div>
+            <div class="chart-table d-none" id="chartSubCaste-table"></div>
+        </div></div></div></div>
+        @endif
     @endif
 </div>
 @endsection

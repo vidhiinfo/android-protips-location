@@ -33,12 +33,26 @@ class DashboardCasteTest extends TestCase
         $this->assertSame(Voter::where('assembly_no', 45)->count(), $c['total']);
         $this->get('/dashboard?assemblyNo=45')->assertOk()->assertSee('chartCaste', false);
 
+        // sub castes: across castes "sub (caste)"; narrowed to one caste; blank sub caste = not recorded
+        Voter::whereIn('id', array_slice($ids, 0, 3))->update(['sub_caste' => 'Sangwan']);
+        Voter::whereIn('id', array_slice($ids, 3, 1))->update(['sub_caste' => 'Dalal']);
+        Voter::whereIn('id', array_slice($ids, 5, 2))->update(['sub_caste' => 'Gaur']);
+        $sc = $this->get('/dashboard/data?assemblyNo=45')->json('subCaste');
+        $this->assertSame(['Sangwan (Jat)', 'Gaur (Brahmin)', 'Dalal (Jat)'], array_slice($sc['labels'], 0, 3));
+        $this->assertSame(6, $sc['recorded']);
+        $this->assertSame(22, $sc['total']);   // voters with a caste
+        $jat = $this->get('/dashboard/data?assemblyNo=45&subCasteOf=Jat')->json('subCaste');
+        $this->assertSame(['Sangwan', 'Dalal', t('dash.casteNone')], $jat['labels']);
+        $this->assertSame([3, 1, 1], $jat['series'][0]['data']);
+        $this->get('/dashboard?assemblyNo=45&subCasteOf=Jat')->assertOk()->assertSee('chartSubCaste', false);
+
         // a viewer (no sensitive reports) gets neither the chart nor the numbers
         $this->post('/admin/users', ['username' => 'ravi', 'full_name' => 'Ravi', 'newPassword' => 'secret@123', 'enabled' => 1,
             'roleIds' => [Role::where('code', 'VIEWER')->value('id')]]);
         $this->post('/logout');
         $this->post('/login', ['username' => 'ravi', 'password' => 'secret@123']);
         $this->assertNull($this->get('/dashboard/data?assemblyNo=45')->json('caste'));
-        $this->get('/dashboard?assemblyNo=45')->assertOk()->assertDontSee('chartCaste', false);
+        $this->assertNull($this->get('/dashboard/data?assemblyNo=45&subCasteOf=Jat')->json('subCaste'));
+        $this->get('/dashboard?assemblyNo=45')->assertOk()->assertDontSee('chartCaste', false)->assertDontSee('chartSubCaste', false);
     }
 }
