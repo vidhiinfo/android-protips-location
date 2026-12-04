@@ -11,6 +11,9 @@
   var RTL = document.documentElement.dir === 'rtl';
   var C = {
     male: '#2a78d6', female: '#eb6834', other: '#1baf7a', single: '#2a78d6',
+    // castes by booth: categorical slots in fixed order (validated), then grey for the rest and light grey for not recorded
+    cat1: '#257de0', cat2: '#f47230', cat3: '#00b894', cat4: '#f2a600', cat5: '#ee7fac', cat6: '#008a17', cat7: '#6a4ce2',
+    catOther: '#8c8a83', catNone: '#cfcdc6',
     lead: '#2a78d6', trail: '#e34948',
     text: '#52514e', muted: '#77766f', grid: '#ecebe7', surface: '#ffffff'
   };
@@ -38,6 +41,7 @@
     bar('chartYoung', d.young, { axisX: T.booth, axisY: T.voters });
     bar('chartHousehold', d.household, { axisX: T.voters, axisY: T.houses });
     if (d.caste) bar('chartCaste', d.caste, { horizontal: true, axisX: T.voters, category: T.caste });
+    if (d.casteBooth) bar('chartCasteBooth', d.casteBooth, { stacked: true, axisX: T.booth, axisY: T.voters });
     if (d.subCaste) bar('chartSubCaste', d.subCaste, { horizontal: true, axisX: T.voters, category: T.subCaste });
     if (d.election) {
       bar('chartMargin', d.election.margin, { diverging: true, axisX: T.booth, axisY: d.election.margin.series[0].name });

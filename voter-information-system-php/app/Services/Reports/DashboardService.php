@@ -12,6 +12,7 @@ class DashboardService
     public function __construct(private ReportService $reports, private ResultService $results) {}
 
     public const CASTE_TOP = 12;
+    public const CASTE_BOOTH_TOP = 7;   // categorical slots; more castes fold into "Other castes"
 
     private static function pct($p, $w): float { return $w ? round(1000 * $p / $w) / 10 : 0.0; }
     private static function series(string $name, string $role, array $data): array { return compact('name', 'role', 'data'); }
@@ -67,6 +68,26 @@ class DashboardService
         if ($blank) { $labels[] = t('dash.casteNone'); $vals[] = $blank; }
         $out['caste'] = $castes ? ['labels' => $labels, 'series' => [self::series(t('dash.voters'), 'single', $vals)],
             'recorded' => array_sum($castes), 'total' => array_sum($castes) + $blank] : null;
+
+        // caste by booth: one stacked bar per booth, the 7 largest castes of the area each with a fixed colour, the rest, not recorded
+        $out['casteBooth'] = null;
+        if ($castes) {
+            $bigCastes = array_slice(array_keys($castes), 0, self::CASTE_BOOTH_TOP);
+            $cell = []; $boothList = [];
+            foreach ($w(\App\Support\Area::voters()->selectRaw("booth_no, trim(coalesce(caste, '')) as k, count(*) as c")->where('assembly_no', $a))
+                         ->groupBy('booth_no', DB::raw("trim(coalesce(caste, ''))"))->orderBy('booth_no')->get() as $x) {
+                $b = (string) $x->booth_no; $boothList[$b] = true;
+                $col = $x->k === '' ? '_none' : (in_array($x->k, $bigCastes, true) ? $x->k : '_other');
+                $cell[$col][$b] = ($cell[$col][$b] ?? 0) + (int) $x->c;
+            }
+            $bl = array_keys($boothList);
+            usort($bl, fn ($x, $y) => (int) $x <=> (int) $y);
+            $series = [];
+            foreach ($bigCastes as $i => $k) $series[] = self::series((string) $k, 'cat' . ($i + 1), array_map(fn ($b) => $cell[$k][$b] ?? 0, $bl));
+            if (!empty($cell['_other'])) $series[] = self::series(t('dash.casteOther', max(0, count($castes) - count($bigCastes))), 'catOther', array_map(fn ($b) => $cell['_other'][$b] ?? 0, $bl));
+            if (!empty($cell['_none'])) $series[] = self::series(t('dash.casteNone'), 'catNone', array_map(fn ($b) => $cell['_none'][$b] ?? 0, $bl));
+            $out['casteBooth'] = ['labels' => array_map('strval', $bl), 'series' => $series];
+        }
 
         // sub caste as recorded: across all castes ("sub (caste)"), or the sub castes of one caste ($subOf)
         $subOf = $subOf !== null && trim($subOf) !== '' && isset($castes[trim($subOf)]) ? trim($subOf) : null;

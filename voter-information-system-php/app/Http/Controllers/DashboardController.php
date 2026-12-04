@@ -32,7 +32,7 @@ class DashboardController extends Controller
 
     private function stripSensitive(array $d): array
     {
-        if (!$this->user()->can('REPORT_SENSITIVE')) unset($d['caste'], $d['subCaste']);
+        if (!$this->user()->can('REPORT_SENSITIVE')) unset($d['caste'], $d['subCaste'], $d['casteBooth']);
         return $d;
     }
 
@@ -40,7 +40,7 @@ class DashboardController extends Controller
     {
         $a = $this->assembly($r, $v);
         $out = $a ? $this->build($r, $a, $d) : [];
-        if (!$this->user()->can('REPORT_SENSITIVE')) unset($out['caste'], $out['subCaste']);   // caste is a sensitive report
+        if (!$this->user()->can('REPORT_SENSITIVE')) unset($out['caste'], $out['subCaste'], $out['casteBooth']);   // caste is a sensitive report
         return response()->json($out);
     }
 

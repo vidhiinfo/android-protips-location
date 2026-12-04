@@ -31,7 +31,15 @@ class DashboardCasteTest extends TestCase
         $this->assertSame(t('dash.casteNone'), end($c['labels']));
         $this->assertSame(22, $c['recorded']);
         $this->assertSame(Voter::where('assembly_no', 45)->count(), $c['total']);
-        $this->get('/dashboard?assemblyNo=45')->assertOk()->assertSee('chartCaste', false);
+        $this->get('/dashboard?assemblyNo=45')->assertOk()->assertSee('chartCaste', false)->assertSee('chartCasteBooth', false);
+
+        // caste by booth: per booth, the 7 largest castes + the rest + not recorded add up to the booth's voters
+        $cb = $this->get('/dashboard/data?assemblyNo=45')->json('casteBooth');
+        $this->assertSame('Jat', $cb['series'][0]['name']);
+        $this->assertCount(9, $cb['series']);   // 7 castes, other, not recorded
+        foreach ($cb['labels'] as $i => $booth) {
+            $this->assertSame(Voter::where('assembly_no', 45)->where('booth_no', (int) $booth)->count(), array_sum(array_map(fn ($s) => $s['data'][$i], $cb['series'])));
+        }
 
         // sub castes: across castes "sub (caste)"; narrowed to one caste; blank sub caste = not recorded
         Voter::whereIn('id', array_slice($ids, 0, 3))->update(['sub_caste' => 'Sangwan']);
@@ -53,6 +61,7 @@ class DashboardCasteTest extends TestCase
         $this->post('/login', ['username' => 'ravi', 'password' => 'secret@123']);
         $this->assertNull($this->get('/dashboard/data?assemblyNo=45')->json('caste'));
         $this->assertNull($this->get('/dashboard/data?assemblyNo=45&subCasteOf=Jat')->json('subCaste'));
+        $this->assertNull($this->get('/dashboard/data?assemblyNo=45')->json('casteBooth'));
         $this->get('/dashboard?assemblyNo=45')->assertOk()->assertDontSee('chartCaste', false)->assertDontSee('chartSubCaste', false);
     }
 }

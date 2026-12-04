@@ -64,6 +64,11 @@
                 'note' => t('dash.casteRecorded', number_format($data['caste']['recorded']), number_format($data['caste']['total']), $data['caste']['total'] ? round(100 * $data['caste']['recorded'] / $data['caste']['total']) : 0)])
         </div>
         @endif
+        @if($showCaste && !empty($data['casteBooth']))
+        <div class="row g-3 mb-4">
+            @include('partials.chart-card', ['id' => 'chartCasteBooth', 'key' => 'casteBooth', 'wide' => true])
+        </div>
+        @endif
         @if($showCaste && !empty($data['subCaste']))
         @php($sc = $data['subCaste'])
         <div class="row g-3 mb-4"><div class="col-12"><div class="card h-100 chart-card"><div class="card-body">
