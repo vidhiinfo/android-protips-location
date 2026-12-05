@@ -84,6 +84,16 @@ class ReportController extends Controller
             'Content-Disposition' => 'inline; filename="greeting-' . $v->booth_no . '-' . $v->serial_no . '.pdf"']);
     }
 
+    /** A first-time voter's greeting letter from the WhatsApp short link: no login, valid unexpired token only; opens in the phone. */
+    public function firstVoterShared(string $token, PdfExporter $p)
+    {
+        $id = \App\Services\Outreach\FirstVoterService::fromToken($token);
+        $v = $id ? \App\Models\Voter::where('id', $id)->where(fn ($q) => $q->where('deleted', false)->orWhereNull('deleted'))->first() : null;
+        abort_unless($v, 403);
+        return response($this->greetingPdf($p, [$v]), 200, ['Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="greeting.pdf"', 'Cache-Control' => 'private, no-store', 'X-Robots-Tag' => 'noindex']);
+    }
+
     private function greetingPdf(PdfExporter $p, array $voters): string
     {
         $photo = (string) config('voters.branding.rep_photo');

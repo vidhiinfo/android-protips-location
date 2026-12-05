@@ -18,6 +18,8 @@ class Report
     public string $subtitle = '';
     /** Optional PDF button per shown row (e.g. a greeting letter): [row index => url]; and one button for all rows: [label, url]. */
     public array $rowPdf = [];
+    /** Optional WhatsApp click-to-chat link per shown row: [row index => wa.me url]. */
+    public array $rowWa = [];
     public ?array $allPdf = null;
     public array $rows = [];
     public ?array $totals = null;

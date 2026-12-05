@@ -41,6 +41,7 @@ class Settings
         'label_state'             => ['display', 'voters.outreach.label_state', 'text', 100],
         'first_voter_heading'     => ['display', 'voters.outreach.first_voter_heading', 'text', 200],
         'first_voter_letter'      => ['display', 'voters.outreach.first_voter_letter', 'longtext', 2000],
+        'first_voter_whatsapp'    => ['display', 'voters.outreach.first_voter_whatsapp', 'longtext', 700],
         'birthday_from'           => ['display', 'voters.outreach.birthday_from', 'text', 200],
         'birthday_letter'         => ['display', 'voters.outreach.birthday_letter', 'longtext', 2000],
         'app_name'                => ['display', 'voters.branding.app_name', 'text', 100],

@@ -39,6 +39,24 @@ class FirstVoterGreetingTest extends TestCase
         \App\Support\AppFiles::put('birthday_letterhead', $m->Output('', 'S'), 'lh.pdf', 'application/pdf', 'admin');
         $this->assertMatchesRegularExpression('#/Subtype\s*/Form#', $this->get('/reports/first-time-voters/greeting/' . $a->id)->getContent());
 
+        // WhatsApp: chat with the greeting and a short link to the letter; not for refused contact / opted-out numbers
+        $a->update(['mobile' => '9811000011', 'consent_contact' => null]);
+        $b->update(['mobile' => '9811000012', 'consent_contact' => 'N']);
+        $c->update(['mobile' => '9811000013']);
+        \DB::table('message_optouts')->insert(['mobile' => '9811000013', 'channel' => 'WHATSAPP', 'created_at' => now()]);
+        $html = $this->get('/reports/first-time-voters?assemblyNo=45')->getContent();
+        $this->assertStringContainsString('https://wa.me/919811000011?text=', $html);
+        $this->assertStringNotContainsString('wa.me/919811000012', $html);
+        $this->assertStringNotContainsString('wa.me/919811000013', $html);
+        preg_match('#https://wa.me/919811000011\?text=([^"]+)#', $html, $m);
+        $text = rawurldecode(html_entity_decode($m[1]));
+        $this->assertStringContainsString('पहली बार मतदाता', $text);
+        preg_match('#/f/(\S+)#', $text, $l);
+        $this->post('/logout');
+        $this->get('/f/' . $l[1])->assertOk()->assertHeader('content-type', 'application/pdf');   // no login needed
+        $this->get('/f/' . substr($l[1], 0, -1) . (substr($l[1], -1) === 'A' ? 'B' : 'A'))->assertStatus(403);
+        $this->post('/login', ['username' => 'admin', 'password' => 'admin@123']);
+
         // senior voters get the age filter too
         $this->get('/reports/senior-voters?assemblyNo=45&ageMin=90')->assertOk()->assertSee('name="ageMax"', false);
     }

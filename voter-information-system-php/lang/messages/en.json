@@ -2176,5 +2176,7 @@
 "settings.s.first_voter_heading": "First-time voter letter: heading",
 "settings.h.first_voter_heading": "Printed at the top of each greeting letter in Reports > First-time voters.",
 "settings.s.first_voter_letter": "First-time voter letter: text",
-"settings.h.first_voter_letter": "The greeting. Leave a blank line between paragraphs. {name} {age} {booth} {assembly} are filled in for each voter. Printed on the letterhead when one is uploaded (Birthday letter: letterhead), with the same sender line."
+"settings.h.first_voter_letter": "The greeting. Leave a blank line between paragraphs. {name} {age} {booth} {assembly} are filled in for each voter. Printed on the letterhead when one is uploaded (Birthday letter: letterhead), with the same sender line.",
+"settings.s.first_voter_whatsapp": "First-time voter WhatsApp message",
+"settings.h.first_voter_whatsapp": "Typed in for the worker when they press WhatsApp in Reports > First-time voters. {name} {age} {booth} {from}; {link} is the link to the voter's own greeting letter (valid for the days set under Birthday letter link)."
 }

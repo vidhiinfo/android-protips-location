@@ -291,12 +291,16 @@ class ReportService
         $r = (new Report(t('report.' . $id), $this->h('col.assemblyNo', 'col.boothNo', 'col.serialNo', 'col.epicNo', 'col.name', 'col.nameLocal',
             'col.relativeName', 'col.gender', 'col.age', 'col.houseNo', 'col.address', 'col.mobile')))->subtitle($this->scope($a, $b));
         $skipped = 0;
+        $waBlocked = $id === 'first-time-voters' ? \App\Services\Outreach\FirstVoterService::blocked() : [];
         foreach ($this->voters->searchLazy($f) as $v) {
             if ($phoneBank && isset($blocked[$v->mobile])) { $skipped++; continue; }
             if (count($r->rows) >= Report::MAX_ROWS) { $r->capped = true; break; }
             $r->add([$v->assembly_no, $v->booth_no, $v->serial_no, $v->epic_no, $v->name, $v->name_local, $v->relative_name, $v->genderLabel(),
                 $v->age, $v->house_no, $v->fullAddress(), $v->mobile]);
-            if ($id === 'first-time-voters' && count($r->rows) <= Report::DISPLAY_LIMIT) $r->rowPdf[count($r->rows) - 1] = url('/reports/first-time-voters/greeting/' . $v->id);
+            if ($id === 'first-time-voters' && count($r->rows) <= Report::DISPLAY_LIMIT) {
+                $r->rowPdf[count($r->rows) - 1] = url('/reports/first-time-voters/greeting/' . $v->id);
+                if ($wa = \App\Services\Outreach\FirstVoterService::whatsapp($v, $waBlocked)) $r->rowWa[count($r->rows) - 1] = $wa;
+            }
         }
         $r->subtitle .= ' | ' . t('report.count', count($r->rows)) . ($phoneBank && $skipped ? ' | ' . t('report.optOutsExcluded', $skipped) : '');
         return $r;
