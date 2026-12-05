@@ -93,6 +93,8 @@ class BirthdayTest extends TestCase
 
         $this->post('/login', ['username' => 'admin', 'password' => 'admin@123']);
         $html = $this->get('/birthdays?assemblyNo=45&period=today')->assertOk()->getContent();
+        $this->assertStringContainsString('/birthdays/letter/' . $a->id, $html);   // PDF button per voter
+        $this->get('/birthdays/letter/' . $a->id)->assertOk()->assertHeader('content-type', 'application/pdf');
         $this->assertStringContainsString('https://wa.me/919811012345?text=', $html);
         $this->assertStringNotContainsString('wa.me/919811012346', $html);
         $this->assertStringNotContainsString('wa.me/919811012347', $html);

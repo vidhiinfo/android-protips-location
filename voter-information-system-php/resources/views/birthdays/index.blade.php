@@ -30,7 +30,8 @@
             <tr><td class="text-nowrap">{{ $r['day'] }}</td><td class="text-end">{{ $r['age'] }}</td><td>{{ $v->booth_no }}</td><td>{{ $v->serial_no }}</td>
                 <td><a href="{{ url('/voters/' . $v->id) }}">{{ $v->name }}</a>@if($v->name_local)<div class="small text-muted">{{ $v->name_local }}</div>@endif</td>
                 <td class="small">{{ $v->relative_name }}</td><td>{{ $v->house_no }}</td><td class="small">{{ $v->fullAddress() }}</td><td>{{ $v->mobile }}</td>
-                <td class="text-nowrap">@if($wa)<a class="btn btn-sm btn-success py-0" href="{{ $wa }}" target="_blank" rel="noopener" data-wa title="{{ t('bday.waTitle') }}"><i class="bi bi-whatsapp"></i> {{ t('bday.wa') }}</a>@endif</td></tr>
+                <td class="text-nowrap"><a class="btn btn-sm btn-outline-danger py-0" href="{{ url('/birthdays/letter/' . $v->id) }}" target="_blank" rel="noopener" title="{{ t('bday.letterOne') }}"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
+                    @if($wa)<a class="btn btn-sm btn-success py-0" href="{{ $wa }}" target="_blank" rel="noopener" data-wa title="{{ t('bday.waTitle') }}"><i class="bi bi-whatsapp"></i> {{ t('bday.wa') }}</a>@endif</td></tr>
         @empty<tr><td colspan="10" class="text-muted">{{ t('bday.none') }}</td></tr>@endforelse</tbody>
     </table></div></div>
     <p class="small text-muted mt-2">{{ t('bday.noDob') }} {{ t('bday.letterNote') }} {{ t('bday.waNote', config('voters.outreach.birthday_link_days', 10)) }}</p>

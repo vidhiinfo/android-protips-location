@@ -118,9 +118,15 @@ class FestivalService
         $f = $fid ? Festival::find($fid) : null;
         $head = $vid ? Voter::where('id', $vid)->where(fn ($w) => $w->where('deleted', false)->orWhereNull('deleted'))->first() : null;
         if (!$f || !$head) return null;
-        $members = Voter::where('assembly_no', $head->assembly_no)->where('booth_no', $head->booth_no)->where(fn ($w) => $w->where('deleted', false)->orWhereNull('deleted'))
-            ->whereRaw(self::keySql() . ' = ?', [Voter::query()->whereKey($head->id)->selectRaw(self::keySql() . ' as k')->value('k')])->get()->all();
-        return [$f, self::house($members ?: [$head])];
+        return [$f, self::houseOf($head)];
+    }
+
+    /** The house of a voter (same booth and house no.), head first. */
+    public static function houseOf(Voter $v): array
+    {
+        $members = Voter::where('assembly_no', $v->assembly_no)->where('booth_no', $v->booth_no)->where(fn ($w) => $w->where('deleted', false)->orWhereNull('deleted'))
+            ->whereRaw(self::keySql() . ' = ?', [Voter::query()->whereKey($v->id)->selectRaw(self::keySql() . ' as k')->value('k')])->get()->all();
+        return self::house($members ?: [$v]);
     }
 
     /** WhatsApp click-to-chat link for a house, or null (no usable mobile). */

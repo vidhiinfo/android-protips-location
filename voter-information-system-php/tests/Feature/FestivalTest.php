@@ -45,6 +45,9 @@ class FestivalTest extends TestCase
         preg_match('#(\S+/g/(\S+))#', $text, $l);
         $this->assertLessThanOrEqual(16, strlen($l[2]));   // electionsoft.in/ndvis/g/ + 16 = 40 letters
 
+        $this->assertStringContainsString('/festivals/card?festival=' . $diwali->id . '&voter=' . $h->id, $html);   // PDF button per house
+        $one = $this->get('/festivals/card?festival=' . $diwali->id . '&voter=' . $s->id)->assertOk()->assertHeader('content-type', 'application/pdf');   // any member: the house's card
+        $this->assertStringStartsWith('%PDF', $one->getContent());
         $pdf = $this->get('/festivals/cards?assemblyNo=45&boothNo=1&festival=' . $diwali->id)->assertOk()->assertHeader('content-type', 'application/pdf');
         $this->assertStringStartsWith('%PDF', $pdf->getContent());
 

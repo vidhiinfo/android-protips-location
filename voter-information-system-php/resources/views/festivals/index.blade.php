@@ -45,7 +45,8 @@
                 <tr><td>{{ $v->booth_no }}</td><td>{{ $v->house_no }}</td>
                     <td><a href="{{ url('/voters/' . $v->id) }}">{{ $v->name }}</a>@if($v->name_local)<div class="small text-muted">{{ \App\Services\Outreach\FestivalService::addressee($v) }}</div>@endif</td>
                     <td class="text-end">{{ count($h['members']) }}</td><td class="small">{{ $v->fullAddress() }}</td><td>{{ $h['mobile']?->mobile }}</td>
-                    <td class="text-nowrap">@if($wa)<a class="btn btn-sm btn-success py-0" href="{{ $wa }}" target="_blank" rel="noopener" data-wa title="{{ t('bday.waTitle') }}"><i class="bi bi-whatsapp"></i> {{ t('bday.wa') }}</a>@endif</td></tr>
+                    <td class="text-nowrap"><a class="btn btn-sm btn-outline-danger py-0" href="{{ url('/festivals/card') }}?festival={{ $fest->id }}&voter={{ $v->id }}" target="_blank" rel="noopener" title="{{ t('fest.cardOne') }}"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
+                        @if($wa)<a class="btn btn-sm btn-success py-0" href="{{ $wa }}" target="_blank" rel="noopener" data-wa title="{{ t('bday.waTitle') }}"><i class="bi bi-whatsapp"></i> {{ t('bday.wa') }}</a>@endif</td></tr>
             @empty<tr><td colspan="7" class="text-muted">{{ t('fest.none') }}</td></tr>@endforelse</tbody>
         </table></div></div>
     @endif

@@ -52,6 +52,19 @@ class FestivalController extends Controller
         return $pdf->festivalCards($f, $houses, BirthdayService::sender(), $photo !== '' && is_file(public_path($photo)) ? public_path($photo) : null);
     }
 
+    /** One house's card (PDF button on the list), for a voter of the login's own area; opens in the browser. */
+    public function card(Request $r, PdfExporter $pdf)
+    {
+        abort_unless(Festival::available(), 404);
+        $fest = Festival::find((int) $r->query('festival'));
+        $v = \App\Models\Voter::where('id', (int) $r->query('voter'))->where(fn ($w) => $w->where('deleted', false)->orWhereNull('deleted'))->first();   // area-limited
+        abort_unless($fest && $v, 404);
+        $house = FestivalService::houseOf($v);
+        $this->audit()->log('EXPORT', 'VOTER', $house['head']->id, 'festival card ' . $fest->name);
+        return response($this->pdf($pdf, $fest, [$house]), 200, ['Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="greeting-' . \Illuminate\Support\Str::slug($fest->name) . '-' . $house['head']->booth_no . '-' . preg_replace('/[^\w-]/', '', (string) $house['head']->house_no) . '.pdf"']);
+    }
+
     /** One house's card from the WhatsApp short link: no login, only with a valid, unexpired token; opens in the phone. */
     public function shared(string $token, PdfExporter $pdf)
     {

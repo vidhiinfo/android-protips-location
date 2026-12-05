@@ -61,6 +61,16 @@ class BirthdayController extends Controller
         return $p ? ['path' => $p, 'mime' => $i->mime, 'top' => (int) config('voters.outreach.letterhead_top_mm', 45), 'bottom' => (int) config('voters.outreach.letterhead_bottom_mm', 28)] : null;
     }
 
+    /** One voter's wish letter (PDF button on the list), for a voter of the login's own area; opens in the browser. */
+    public function one(int $voter, PdfExporter $pdf)
+    {
+        $v = \App\Models\Voter::where('id', $voter)->where(fn ($q) => $q->where('deleted', false)->orWhereNull('deleted'))->whereNotNull('dob')->first();   // area-limited
+        abort_unless($v, 404);
+        $this->audit()->log('EXPORT', 'VOTER', $v->id, 'birthday letter');
+        return response($this->pdf($pdf, [BirthdayService::row($v)]), 200, ['Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="birthday-letter-' . $v->booth_no . '-' . $v->serial_no . '.pdf"']);
+    }
+
     /** One voter's letter from the WhatsApp short link: no login, only with a valid, unexpired token; opens in the phone. */
     public function shared(string $token, PdfExporter $pdf)
     {
