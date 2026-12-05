@@ -39,6 +39,8 @@ class Settings
         'letterhead_bottom_mm'    => ['display', 'voters.outreach.letterhead_bottom_mm', 'int', [0, 100]],
         'label_sheet'             => ['display', 'voters.outreach.label_sheet', 'enum', ['14', '16', '21', '24']],
         'label_state'             => ['display', 'voters.outreach.label_state', 'text', 100],
+        'first_voter_heading'     => ['display', 'voters.outreach.first_voter_heading', 'text', 200],
+        'first_voter_letter'      => ['display', 'voters.outreach.first_voter_letter', 'longtext', 2000],
         'birthday_from'           => ['display', 'voters.outreach.birthday_from', 'text', 200],
         'birthday_letter'         => ['display', 'voters.outreach.birthday_letter', 'longtext', 2000],
         'app_name'                => ['display', 'voters.branding.app_name', 'text', 100],

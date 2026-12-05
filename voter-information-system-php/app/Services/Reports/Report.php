@@ -16,6 +16,9 @@ class Report
     /** Optional explanation shown under the title (how the figures are calculated). */
     public string $note = '';
     public string $subtitle = '';
+    /** Optional PDF button per shown row (e.g. a greeting letter): [row index => url]; and one button for all rows: [label, url]. */
+    public array $rowPdf = [];
+    public ?array $allPdf = null;
     public array $rows = [];
     public ?array $totals = null;
 

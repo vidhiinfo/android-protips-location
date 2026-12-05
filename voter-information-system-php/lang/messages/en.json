@@ -2167,5 +2167,14 @@
 "dash.chart.casteBooth": "Caste by booth",
 "dash.chart.casteBooth.desc": "Voters of each booth by recorded caste (the 7 largest castes, the rest, not recorded); exact numbers in the table",
 "fest.cardOne": "This house's greeting card (PDF)",
-"bday.letterOne": "This voter's wish letter (PDF)"
+"bday.letterOne": "This voter's wish letter (PDF)",
+"fv.ageFrom": "Age from",
+"fv.ageTo": "Age to",
+"fv.all": "Greeting letters (PDF, {0})",
+"fv.allHelp": "A greeting letter for every voter in the list, in one PDF (on the letterhead when uploaded)",
+"fv.one": "This voter's greeting letter (PDF)",
+"settings.s.first_voter_heading": "First-time voter letter: heading",
+"settings.h.first_voter_heading": "Printed at the top of each greeting letter in Reports > First-time voters.",
+"settings.s.first_voter_letter": "First-time voter letter: text",
+"settings.h.first_voter_letter": "The greeting. Leave a blank line between paragraphs. {name} {age} {booth} {assembly} are filled in for each voter. Printed on the letterhead when one is uploaded (Birthday letter: letterhead), with the same sender line."
 }

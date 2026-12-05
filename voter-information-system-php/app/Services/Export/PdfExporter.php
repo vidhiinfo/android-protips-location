@@ -154,7 +154,7 @@ class PdfExporter
      * With a letterhead (PDF or image from Admin > Settings: ['path', 'mime', 'top', 'bottom'] in mm) each letter is printed
      * on it, between its header and footer, without the frame and photo.
      */
-    public function birthdayLetters(array $rows, string $text, string $from, ?string $photo, ?array $letterhead = null): string
+    public function birthdayLetters(array $rows, string $text, string $from, ?string $photo, ?array $letterhead = null, ?string $heading = null): string
     {
         $m = $this->mpdf(false);
         $m->SetMargins(16, 16, 16); $m->setFooter('');
@@ -194,7 +194,7 @@ class PdfExporter
             $head = '<table width="100%"><tr><td></td>'
                 . ($photo ? '<td style="text-align:right;width:30mm"><img class="photo" src="' . self::e($photo) . '"></td>' : '') . '</tr></table>';
             $html = '<div class="frame">' . $head
-                . '<h1>जन्मदिन की हार्दिक शुभकामनाएँ</h1>'
+                . '<h1>' . self::e($heading ?? 'जन्मदिन की हार्दिक शुभकामनाएँ') . '</h1>'
                 . '<div class="dear">प्रिय ' . $name . ' जी,</div>' . $paras
                 . '<div class="sign">शुभकामनाओं सहित,<br><b>' . nl2br(self::e($from)) . '</b></div>'
                 . '<div class="addr"><span class="lbl">सेवा में</span><br><b>' . $name . '</b>' . ($rel ? '<br>' . $relLabel . ' ' . self::e($rel) : '')

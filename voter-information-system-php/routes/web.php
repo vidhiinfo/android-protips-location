@@ -269,6 +269,8 @@ Route::middleware('login.required')->group(function () {
         Route::get('/birthdays/letter/{voter}', [\App\Http\Controllers\BirthdayController::class, 'one'])->whereNumber('voter')->middleware('throttle:120,1');
         Route::get('/reports', [ReportController::class, 'index']);
         Route::get('/analytics', [\App\Http\Controllers\AnalyticsController::class, 'index']);
+        Route::get('/reports/first-time-voters/greetings', [ReportController::class, 'firstVoterGreetings'])->middleware('throttle:20,1');
+        Route::get('/reports/first-time-voters/greeting/{voter}', [ReportController::class, 'firstVoterGreeting'])->whereNumber('voter')->middleware('throttle:120,1');
         Route::get('/reports/{id}', [ReportController::class, 'view']);
         Route::get('/reports/{id}/export/{format}', [ReportController::class, 'export']);
     });

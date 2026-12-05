@@ -1754,5 +1754,14 @@
 "dash.chart.casteBooth": "ਬੂਥ ਅਨੁਸਾਰ ਜਾਤੀ",
 "dash.chart.casteBooth.desc": "ਹਰ ਬੂਥ ਦੇ ਵੋਟਰ ਦਰਜ ਜਾਤੀ ਅਨੁਸਾਰ (7 ਸਭ ਤੋਂ ਵੱਡੀਆਂ ਜਾਤੀਆਂ, ਬਾਕੀ, ਦਰਜ ਨਹੀਂ); ਸਹੀ ਗਿਣਤੀ ਸਾਰਣੀ ਵਿੱਚ",
 "fest.cardOne": "ਇਸ ਘਰ ਦਾ ਸ਼ੁਭਕਾਮਨਾ ਪੱਤਰ (PDF)",
-"bday.letterOne": "ਇਸ ਵੋਟਰ ਦਾ ਸ਼ੁਭਕਾਮਨਾ ਪੱਤਰ (PDF)"
+"bday.letterOne": "ਇਸ ਵੋਟਰ ਦਾ ਸ਼ੁਭਕਾਮਨਾ ਪੱਤਰ (PDF)",
+"fv.ageFrom": "ਉਮਰ ਤੋਂ",
+"fv.ageTo": "ਉਮਰ ਤੱਕ",
+"fv.all": "ਸ਼ੁਭਕਾਮਨਾ ਪੱਤਰ (PDF, {0})",
+"fv.allHelp": "ਸੂਚੀ ਦੇ ਹਰ ਵੋਟਰ ਲਈ ਸ਼ੁਭਕਾਮਨਾ ਪੱਤਰ, ਇੱਕ PDF ਵਿੱਚ",
+"fv.one": "ਇਸ ਵੋਟਰ ਦਾ ਸ਼ੁਭਕਾਮਨਾ ਪੱਤਰ (PDF)",
+"settings.s.first_voter_heading": "ਪਹਿਲੀ ਵਾਰ ਵੋਟਰ ਪੱਤਰ: ਸਿਰਲੇਖ",
+"settings.h.first_voter_heading": "ਹਰ ਸ਼ੁਭਕਾਮਨਾ ਪੱਤਰ ਦੇ ਸਿਖਰ 'ਤੇ ਛਪਦਾ ਹੈ।",
+"settings.s.first_voter_letter": "ਪਹਿਲੀ ਵਾਰ ਵੋਟਰ ਪੱਤਰ: ਸੁਨੇਹਾ",
+"settings.h.first_voter_letter": "ਸ਼ੁਭਕਾਮਨਾ ਸੁਨੇਹਾ। ਪੈਰਿਆਂ ਵਿਚਕਾਰ ਖਾਲੀ ਲਾਈਨ ਛੱਡੋ। {name} {age} {booth} {assembly} ਹਰ ਵੋਟਰ ਲਈ ਭਰੇ ਜਾਂਦੇ ਹਨ। ਲੈਟਰਹੈੱਡ ਅਪਲੋਡ ਹੋਣ 'ਤੇ ਉਸ 'ਤੇ ਛਪਦਾ ਹੈ।"
 }

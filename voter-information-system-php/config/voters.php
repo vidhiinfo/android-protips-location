@@ -110,6 +110,9 @@ return [
         'birthday_bell' => 'weekly',   // birthday reminder in the bell: weekly, daily or none
         'birthday_from' => '',
         'birthday_popup' => true,
+        // Reports > First-time voters: greeting letter (heading and text; {name} {age} {booth} {assembly}), on the letterhead when uploaded
+        'first_voter_heading' => 'पहली बार मतदाता बनने पर हार्दिक बधाई',
+        'first_voter_letter' => "लोकतंत्र के इस महापर्व में आपका हार्दिक स्वागत है! मतदाता सूची में पहली बार नाम जुड़ने पर आपको हार्दिक बधाई।\n\nआपका एक वोट क्षेत्र और देश के भविष्य को दिशा देता है। आने वाले चुनाव में अपने मताधिकार का प्रयोग अवश्य करें और अपने मित्रों को भी मतदान के लिए प्रेरित करें।\n\nक्षेत्र के विकास के लिए आपके सुझाव और सहयोग का सदैव स्वागत है।",
         // Reports > Address labels: default A4 sticker sheet (labels per sheet) and the state line (empty = from Masters > Assemblies)
         'label_sheet' => '14',
         'label_state' => '',   // birthdays window once after login (today and the next 7 days)

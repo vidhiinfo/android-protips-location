@@ -29,6 +29,17 @@ class ReportService
 
     /** Ward No filter for the report being built (null = all wards). */
     public ?int $ward = null;
+    /** Age range asked for on the first-time / senior voters lists (null = the report's own range). */
+    public ?int $ageMin = null, $ageMax = null;
+
+    /** The age range of an age-based voter list, narrowed by the filter: [min, max]. */
+    public function ageRange(string $id): array
+    {
+        [$lo, $hi] = $id === 'first-time-voters' ? [18, 21] : [85, 120];
+        $min = $this->ageMin !== null ? max($lo, min($hi, $this->ageMin)) : $lo;
+        $max = $this->ageMax !== null ? max($min, min($hi, $this->ageMax)) : ($id === 'first-time-voters' ? $hi : null);
+        return [$min, $max];
+    }
 
     public function __construct(private ResultService $results, private VoterService $voters) {}
 
@@ -48,8 +59,8 @@ class ReportService
             'category-summary' => $this->categorySummary($assemblyNo),
             'caste-summary' => $this->casteSummary($assemblyNo, $boothNo),
             'birthdays' => $this->birthdays($assemblyNo, $boothNo),
-            'first-time-voters' => $this->voterList($id, $assemblyNo, $boothNo, 18, 21, false),
-            'senior-voters' => $this->voterList($id, $assemblyNo, $boothNo, 85, null, false),
+            'first-time-voters' => $this->voterList($id, $assemblyNo, $boothNo, ...$this->ageRange($id), phoneBank: false),
+            'senior-voters' => $this->voterList($id, $assemblyNo, $boothNo, ...$this->ageRange($id), phoneBank: false),
             'phone-bank' => $this->voterList($id, $assemblyNo, $boothNo, null, null, true),
             'large-households' => $this->largeHouseholds($assemblyNo),
             'households' => $this->largeHouseholds($assemblyNo, 1, 'households'),
@@ -285,6 +296,7 @@ class ReportService
             if (count($r->rows) >= Report::MAX_ROWS) { $r->capped = true; break; }
             $r->add([$v->assembly_no, $v->booth_no, $v->serial_no, $v->epic_no, $v->name, $v->name_local, $v->relative_name, $v->genderLabel(),
                 $v->age, $v->house_no, $v->fullAddress(), $v->mobile]);
+            if ($id === 'first-time-voters' && count($r->rows) <= Report::DISPLAY_LIMIT) $r->rowPdf[count($r->rows) - 1] = url('/reports/first-time-voters/greeting/' . $v->id);
         }
         $r->subtitle .= ' | ' . t('report.count', count($r->rows)) . ($phoneBank && $skipped ? ' | ' . t('report.optOutsExcluded', $skipped) : '');
         return $r;
