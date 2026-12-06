@@ -1766,5 +1766,8 @@
 "settings.s.first_voter_letter": "ਪਹਿਲੀ ਵਾਰ ਵੋਟਰ ਪੱਤਰ: ਸੁਨੇਹਾ",
 "settings.h.first_voter_letter": "ਸ਼ੁਭਕਾਮਨਾ ਸੁਨੇਹਾ। ਪੈਰਿਆਂ ਵਿਚਕਾਰ ਖਾਲੀ ਲਾਈਨ ਛੱਡੋ। {name} {age} {booth} {assembly} ਹਰ ਵੋਟਰ ਲਈ ਭਰੇ ਜਾਂਦੇ ਹਨ। ਲੈਟਰਹੈੱਡ ਅਪਲੋਡ ਹੋਣ 'ਤੇ ਉਸ 'ਤੇ ਛਪਦਾ ਹੈ।",
 "settings.s.first_voter_whatsapp": "ਪਹਿਲੀ ਵਾਰ ਵੋਟਰ ਵਟਸਐਪ ਸੁਨੇਹਾ",
-"settings.h.first_voter_whatsapp": "ਰਿਪੋਰਟਾਂ > ਪਹਿਲੀ ਵਾਰ ਵੋਟਰ ਵਿੱਚ ਵਟਸਐਪ ਦਬਾਉਣ 'ਤੇ ਇਹ ਲਿਖਿਆ ਆਉਂਦਾ ਹੈ। {link} ਵੋਟਰ ਦੇ ਆਪਣੇ ਸ਼ੁਭਕਾਮਨਾ ਪੱਤਰ ਦਾ ਲਿੰਕ ਹੈ।"
+"settings.h.first_voter_whatsapp": "ਰਿਪੋਰਟਾਂ > ਪਹਿਲੀ ਵਾਰ ਵੋਟਰ ਵਿੱਚ ਵਟਸਐਪ ਦਬਾਉਣ 'ਤੇ ਇਹ ਲਿਖਿਆ ਆਉਂਦਾ ਹੈ। {link} ਵੋਟਰ ਦੇ ਆਪਣੇ ਸ਼ੁਭਕਾਮਨਾ ਪੱਤਰ ਦਾ ਲਿੰਕ ਹੈ।",
+"result.official": "ਅਧਿਕਾਰਤ ਨਤੀਜਾ",
+"result.rejectedVotes": "ਰੱਦ",
+"result.officialNote": "ਅਧਿਕਾਰਤ ਚੋਣ ਰਿਟਰਨ ਅਨੁਸਾਰ ਕੁੱਲ ਵੋਟਾਂ; ਬੂਥ-ਵਾਰ ਅੰਕੜੇ ਲੋਡ ਨਹੀਂ"
 }

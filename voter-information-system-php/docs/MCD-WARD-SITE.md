@@ -42,6 +42,34 @@ and correct them in Masters > Wards if your official Hindi spelling differs.
   Run it only on the MCD site's database: it replaces the assembly list.
 * Names can be corrected and Hindi names added in **Masters > Wards**.
 
+## MCD 2022 result (ward-wise)
+
+The official result of the MCD General Election 2022 for all 250 wards is included, so Results, the
+Planner and reports can compare 2027 with last time:
+
+- every candidate in ballot order, English and Hindi name, party and symbol (SEC Delhi **Form 7**,
+  list of contesting candidates), plus NOTA;
+- every candidate's total votes, NOTA, rejected and tendered votes (SEC Delhi **Form 18**, return of election).
+  Each ward's candidate votes add up to its total valid votes; the seats come to AAP 134, BJP 104, INC 9, IND 3.
+
+Load it into a site that already runs:
+
+```
+mysql -u USER -p DBNAME < db/upgrade-2026-12-seat-totals.sql
+mysql -u USER -p DBNAME < db/mcd-2022-results.sql
+```
+
+or `php artisan migrate && php artisan db:seed --class=Mcd2022ResultsSeeder` (data in
+`database/data/mcd-2022-results.json`). Both are safe to run again. The complete database download already has it.
+
+These are ward totals: Results > Contest shows "Official result" instead of booths reported. When booth-wise
+figures are entered (Results > Entry, or a Form 20 style import) for a ward, they take its place.
+
+Notes kept with the data (`seat_polls.note`): ward 27 (the sheet's valid figure includes 8 rejected postal ballots);
+wards 62 and 63 (SEC's Form 18 file for them is ward 61's sheet, so totals are from the Form 17 result sheet);
+wards 132 and 165 (two candidates with the same name, matched by ballot order and the declared winner);
+wards 175 and 199 (SEC's file is the Form 17 round summary, postal ballots included).
+
 ## Users
 
 * **Super admin** = a login with the **Administrator** role. Only a super admin may choose **All Wards** at login or be

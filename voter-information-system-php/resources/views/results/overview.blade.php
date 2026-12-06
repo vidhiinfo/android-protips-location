@@ -15,7 +15,7 @@
         <div class="col-md-6 col-xl-4"><div class="card h-100 {{ $c['winner'] ? 'winner-card' : '' }}"><div class="card-body">
             <div class="d-flex justify-content-between"><h6 class="mb-1"><a href="{{ url('/results/contest') }}?electionId={{ $c['election']->id }}&assemblyNo={{ $c['assembly_no'] }}">{{ $c['assembly_no'] }} - {{ $c['assembly_name'] }}</a></h6>
                 <span class="badge {{ $c['complete'] ? 'text-bg-success' : 'text-bg-warning' }}">{{ $c['complete'] ? t('result.final') : t('result.counting') }}</span></div>
-            <div class="small text-muted mb-2">{{ t('result.boothsReported') }}: {{ $c['booths_reported'] }}/{{ $c['booths_total'] }}</div>
+            <div class="small text-muted mb-2">@if($c['official']){{ t('result.official') }}@else{{ t('result.boothsReported') }}: {{ $c['booths_reported'] }}/{{ $c['booths_total'] }}@endif</div>
             @foreach(array_slice($c['totals'], 0, 3) as $tt)
             <div class="mb-2"><div class="d-flex justify-content-between small"><span><b>{{ $tt['candidate']->partyShort() }}</b> {{ $tt['candidate']->name }}</span>
                 <span>{{ $tt['votes'] }} ({{ number_format($tt['share'], 1) }}%)</span></div>

@@ -7,6 +7,8 @@ use App\Models\Booth;
 use App\Models\BoothResult;
 use App\Models\Candidate;
 use App\Models\Election;
+use App\Models\SeatPoll;
+use App\Models\SeatTotal;
 use App\Models\Voter;
 use App\Services\Auth\AuditService;
 use Illuminate\Support\Facades\DB;
@@ -32,6 +34,12 @@ class ResultService
         foreach ($rows as $r) {
             $perCand[$r->candidate_id] = ($perCand[$r->candidate_id] ?? 0) + $r->votes;
             $perBooth[$r->booth_no][$r->candidate_id] = $r->votes;
+        }
+        // no booth rows for the whole seat: fall back to the official totals (return of election), if loaded
+        $official = null;
+        if (!$rows->count() && $ward === null) {
+            $perCand = SeatTotal::where('election_id', $e->id)->where('assembly_no', $assemblyNo)->pluck('votes', 'candidate_id')->map(fn ($v) => (int) $v)->all();
+            if ($perCand) $official = SeatPoll::where('election_id', $e->id)->where('assembly_no', $assemblyNo)->first() ?? new SeatPoll();
         }
         ksort($perBooth);
         $total = array_sum($perCand);
@@ -62,7 +70,8 @@ class ResultService
             'winner' => $winner, 'runner_up' => $runner,
             'margin' => $winner ? $winner['votes'] - ($runner['votes'] ?? 0) : 0,
             'turnout' => $electors ? 100 * $total / $electors : 0,
-            'complete' => $boothsTotal > 0 && count($perBooth) >= $boothsTotal,
+            'complete' => $official !== null || ($boothsTotal > 0 && count($perBooth) >= $boothsTotal),
+            'official' => $official,   // SeatPoll when the result comes from official seat totals, not booth rows
         ];
     }
 

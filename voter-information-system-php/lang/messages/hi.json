@@ -2179,5 +2179,8 @@
 "settings.s.first_voter_letter": "पहली बार मतदाता पत्र: संदेश",
 "settings.h.first_voter_letter": "शुभकामना संदेश। अनुच्छेदों के बीच खाली पंक्ति छोड़ें। {name} {age} {booth} {assembly} हर मतदाता के लिए भरे जाते हैं। लेटरहेड अपलोड होने पर उस पर छपता है।",
 "settings.s.first_voter_whatsapp": "पहली बार मतदाता व्हाट्सऐप संदेश",
-"settings.h.first_voter_whatsapp": "रिपोर्ट > पहली बार मतदाता में व्हाट्सऐप दबाने पर यह लिखा हुआ आता है। {name} {age} {booth} {from}; {link} मतदाता के अपने शुभकामना पत्र का लिंक है।"
+"settings.h.first_voter_whatsapp": "रिपोर्ट > पहली बार मतदाता में व्हाट्सऐप दबाने पर यह लिखा हुआ आता है। {name} {age} {booth} {from}; {link} मतदाता के अपने शुभकामना पत्र का लिंक है।",
+"result.official": "आधिकारिक परिणाम",
+"result.rejectedVotes": "अस्वीकृत",
+"result.officialNote": "आधिकारिक निर्वाचन विवरणी के अनुसार कुल मत; बूथवार आंकड़े लोड नहीं हैं"
 }

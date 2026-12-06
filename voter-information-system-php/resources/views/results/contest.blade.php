@@ -20,7 +20,8 @@
         <div class="col-6 col-md-3"><div class="stat"><div class="text-muted small">{{ t('result.totalVotes') }}</div><div class="num">{{ $c['total_votes'] }}</div></div></div>
         <div class="col-6 col-md-3"><div class="stat"><div class="text-muted small">{{ t('result.electors') }}</div><div class="num">{{ $c['electors'] }}</div></div></div>
         <div class="col-6 col-md-3"><div class="stat"><div class="text-muted small">{{ t('result.turnoutPct') }}</div><div class="num">{{ number_format($c['turnout'], 2) }}</div></div></div>
-        <div class="col-6 col-md-3"><div class="stat"><div class="text-muted small">{{ t('result.boothsReported') }}</div><div class="num">{{ $c['booths_reported'] }}/{{ $c['booths_total'] }}</div></div></div>
+        @if($c['official'])<div class="col-6 col-md-3"><div class="stat"><div class="text-muted small">{{ t('result.official') }}</div><div class="num fs-6">{{ t('result.rejectedVotes') }} {{ $c['official']->rejected_votes ?? '-' }}</div></div></div>
+        @else<div class="col-6 col-md-3"><div class="stat"><div class="text-muted small">{{ t('result.boothsReported') }}</div><div class="num">{{ $c['booths_reported'] }}/{{ $c['booths_total'] }}</div></div></div>@endif
     </div>
     @if($c['winner'])<div class="alert alert-success"><i class="bi bi-award"></i> {{ $c['complete'] ? t('result.won') : t('result.leading') }}: <b>{{ $c['winner']['candidate']->name }}</b>
         @if($c['winner']['candidate']->name_local)<span dir="auto">({{ $c['winner']['candidate']->name_local }})</span>@endif - <b>{{ $c['winner']['candidate']->partyShort() }}</b>, {{ t('result.margin') }} <b>{{ $c['margin'] }}</b></div>@endif
@@ -32,6 +33,7 @@
                 <td><div class="d-flex align-items-center gap-2"><div class="vote-bar flex-fill"><span style="width:{{ $tt['share'] }}%;background:{{ $tt['candidate']->partyColor() }}"></span></div>
                     <span class="small">{{ number_format($tt['share'], 2) }}</span></div></td></tr>
         @endforeach</tbody></table></div></div>
+    @if($c['official'])<p class="small text-muted"><i class="bi bi-info-circle"></i> {{ t('result.officialNote') }}@if($c['official']->source) ({{ $c['official']->source }})@endif</p>@endif
     <h5>{{ t('result.boothWise') }}</h5>
     <div class="table-responsive bg-white border rounded mb-4"><table class="table table-sm table-striped mb-0">
         <thead class="table-light"><tr><th>{{ t('col.boothNo') }}</th><th>{{ t('col.boothName') }}</th>
