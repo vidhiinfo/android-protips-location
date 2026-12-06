@@ -72,7 +72,9 @@ Moti Nagar assembly (AC 25) wards 89 Karam Pura (61 polling stations incl. 54A, 
 Nagar (51, 3 postal) and 91 Ramesh Nagar (55, 13 postal; booths 56 onward appear as one row "56+" because the last
 page of SEC's Form 17 for that ward is missing, so only their combined counting-round total is known).
 Madipur assembly (AC 26): wards 92 Punjabi Bagh (56 polling stations, 48 postal), 93 Madipur (50, 55 postal)
-and 94 Raghubir Nagar (57, 26 postal), each matching the totals rows of its Form 17. Postal ballots
+and 94 Raghubir Nagar (57, 26 postal), each matching the totals rows of its Form 17.
+Rajouri Garden assembly (AC 27): wards 95 Vishnu Garden (61 polling stations, 11 postal), 96 Rajouri Garden
+(58, 18 postal) and 97 Chaukhandi Nagar (47, 12 postal), each matching SEC's counting-round summary round by round. Postal ballots
 and combined rows are shown under the booth table and are not counted as polling stations. These rows are kept in
 `seat_booth_results`, apart from `booth_results` (figures entered against the current roll's booths).
 
