@@ -113,7 +113,9 @@ class VoterService
     {
         $m = [];
         foreach ($this->cached('assemblies', [], fn () => Voter::select('assembly_no', DB::raw('max(assembly_name) as n'))->groupBy('assembly_no')->get()->map(fn ($r) => [$r->assembly_no, (string) $r->n])->all()) as [$no, $n]) $m[$no] = $n;
-        foreach (Assembly::orderBy('assembly_no')->get() as $a) $m[$a->assembly_no] = $a->name;
+        // MCD ward site with the screen in Hindi: the ward's Hindi name from Masters > Wards
+        $hindi = \App\Support\Level::mcd() && \App\Support\Lang::current() === 'hi';
+        foreach (Assembly::orderBy('assembly_no')->get() as $a) $m[$a->assembly_no] = $hindi && $a->name_local ? $a->name_local : $a->name;
         ksort($m);
         return $m;
     }

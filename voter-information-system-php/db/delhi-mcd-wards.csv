@@ -1,251 +1,251 @@
-Ward No,Ward Name
-1,Narela
-2,Bankner
-3,Holambi Kalan
-4,Alipur
-5,Bakhtawarpur
-6,Burari
-7,Kadipur
-8,Mukundpur
-9,Sant Nagar
-10,Jharoda
-11,Timarpur
-12,Malka Ganj
-13,Mukherjee Nagar
-14,Dhirpur
-15,Adarsh Nagar
-16,Azadpur
-17,Bhalswa
-18,Jahangir Puri
-19,Sarup Nagar
-20,Samaypur Badli
-21,Rohini-A
-22,Rohini-B
-23,Rithala
-24,Vijay Vihar
-25,Budh Vihar
-26,Pooth Kalan
-27,Begumpur
-28,Shahbaad Dairy
-29,Pooth Khurd
-30,Bawana
-31,Nangal Thakran
-32,Kanjhawala
-33,Rani Khera
-34,Nangloi
-35,Mundka
-36,Nilothi
-37,Kirari
-38,Prem Nagar
-39,Mubarikpur
-40,Nithari
-41,Aman Vihar
-42,Mangol Puri
-43,Sultanpuri-A
-44,Sultanpuri-B
-45,Jawalapuri
-46,Nanagloi Jat
-47,Nihal Vihar
-48,Guru Harkishan Nagar
-49,Mangolpuri-A
-50,Mangolpuri-B
-51,Rohini-C
-52,Rohini-F
-53,Rohini-E
-54,Rohini-D
-55,Shalimar Bagh-A
-56,Shalimar Bagh-B
-57,Pitam Pura
-58,Saraswati Vihar
-59,Pachim Vihar
-60,Rani Bagh
-61,Kohat Enclave
-62,Shakur Pur
-63,Tri Nagar
-64,Keshav Puram
-65,Ashok Vihar
-66,Wazir Pur
-67,Sangam Park
-68,Model Town
-69,Kamla Nagar
-70,Shastri Nagar
-71,Kishan Ganj
-72,Sadar Bazar
-73,Civil Lines
-74,Chandni Chowk
-75,Jama Masjid
-76,Chandani Mahal
-77,Delhi Gate
-78,Bazar Sita Ram
-79,Ballimaran
-80,Ram Nagar
-81,Quraish Nagar
-82,Pahar Ganj
-83,Karol Bagh
-84,Dev Nagar
-85,West Patel Nagar
-86,East Patel Nagar
-87,Ranjeet Nagar
-88,Baljeet Nagar
-89,Karam Pura
-90,Moti Nagar
-91,Ramesh Nagar
-92,Punjabi Bagh
-93,Madipur
-94,Raghubir Nagar
-95,Vishnu Garden
-96,Rajouri Garden
-97,Chaukhandi Nagar
-98,Subhash Nagar
-99,Hari Nagar
-100,Fateh Nagar
-101,Tilak Nagar
-102,Khyala
-103,Keshopur
-104,Janak Puri South
-105,Mahaveer Enclave
-106,Janak Puri West
-107,Vikas Puri
-108,Hastsal
-109,Vikas Nagar
-110,Kunwar Singh Nagar
-111,Baprola
-112,Sainik Enclave
-113,Mohan Garden
-114,Nawada
-115,Uttam Nagar
-116,Binda Pur
-117,Dabri
-118,Sagarpur
-119,Manglapuri
-120,Dwarka-B
-121,Dwarka-A
-122,Matiala
-123,Kakrola
-124,Nangli Sakrawati
-125,Chhawala
-126,Isapur
-127,Najafgarh
-128,Dichaon Kalan
-129,Roshan Pura
-130,Dwarka-C
-131,Bijwasan
-132,Kapashera
-133,Mahipalpur
-134,Raj Nagar
-135,Palam
-136,Madhu Vihar
-137,Mahavir Enclave
-138,Sadh Nagar
-139,Naraina
-140,Inder Puri
-141,Rajinder Nagar
-142,Daryaganj
-143,Sidhartha Nagar
-144,Lajpat Nagar
-145,Andrews Ganj
-146,Amar Colony
-147,Kotla Mubarakpur
-148,Hauz Khas
-149,Malviya Nagar
-150,Green Park
-151,Munirka
-152,R.K. Puram
-153,Vasant Vihar
-154,Lado Sarai
-155,Mehrauli
-156,Vasant Kunj
-157,Aya Nagar
-158,Bhati
-159,Chhatarpur
-160,Said-Ul-Ajaib
-161,Deoli
-162,Tigri
-163,Sangam Vihar-A
-164,Dakshin Puri
-165,Madangir
-166,Pushp Vihar
-167,Khanpur
-168,Sangam Vihar-C
-169,Sangam Vihar-B
-170,Tughlakabad Extension
-171,Chitaranjan Park
-172,Chirag Delhi
-173,Greater Kailash
-174,Sri Niwas Puri
-175,Kalkaji
-176,Govind Puri
-177,Harkesh Nagar
-178,Tughlakabad
-179,Pul Pehladpur
-180,Badarpur
-181,Molarband
-182,Meethapur
-183,Hari Nagar Extension
-184,Jaitpur
-185,Madanpur Khadar East
-186,Madanpur Khadar West
-187,Sarita Vihar
-188,Abul Fazal Enclave
-189,Zakir Nagar
-190,New Ashok Nagar
-191,Mayur Vihar Phase-I
-192,Trilokpuri
-193,Kondli
-194,Gharoli
-195,Kalyanpuri
-196,Mayur Vihar Phase-II
-197,Patpar Ganj
-198,Vinod Nagar
-199,Mandawali
-200,Pandav Nagar
-201,Lalita Park
-202,Shakarpur
-203,Laxmi Nagar
-204,Preet Vihar
-205,I.P. Extension
-206,Anand Vihar
-207,Vishwas Nagar
-208,Anarkali
-209,Jagat Puri
-210,Geeta Colony
-211,Krishna Nagar
-212,Gandhi Nagar
-213,Shastri Park
-214,Azad Nagar
-215,Shahdara
-216,Jhilmil
-217,Dilshad Colony
-218,Sundar Nagri
-219,Dilshad Garden
-220,Nand Nagri
-221,Ashok Nagar
-222,Ram Nagar East
-223,Rohtash Nagar
-224,Welcome Colony
-225,Seelampur
-226,Gautam Puri
-227,Chauhan Bangar
-228,Maujpur
-229,Braham Puri
-230,Bhajanpura
-231,Ghonda
-232,Yamuna Vihar
-233,Subhash Mohalla
-234,Kabir Nagar
-235,Gorakh Park
-236,Kardam Puri
-237,Harsh Vihar
-238,Saboli
-239,Gokal Puri
-240,Joharipur
-241,Karawal Nagar-East
-242,Dayalpur
-243,Mustafabad
-244,Nehru Vihar
-245,Brij Puri
-246,Sri Ram Colony
-247,Sadatpur
-248,Karawal Nagar-West
-249,Sonia Vihar
-250,Sabapur
+Ward No,Ward Name,Ward Name (Hindi)
+1,Narela,नरेला
+2,Bankner,बांकनेर
+3,Holambi Kalan,होलंबी कलां
+4,Alipur,अलीपुर
+5,Bakhtawarpur,बख्तावरपुर
+6,Burari,बुराड़ी
+7,Kadipur,कादीपुर
+8,Mukundpur,मुकुंदपुर
+9,Sant Nagar,संत नगर
+10,Jharoda,झड़ौदा
+11,Timarpur,तिमारपुर
+12,Malka Ganj,मलका गंज
+13,Mukherjee Nagar,मुखर्जी नगर
+14,Dhirpur,धीरपुर
+15,Adarsh Nagar,आदर्श नगर
+16,Azadpur,आज़ादपुर
+17,Bhalswa,भलस्वा
+18,Jahangir Puri,जहांगीर पुरी
+19,Sarup Nagar,सरूप नगर
+20,Samaypur Badli,समयपुर बादली
+21,Rohini-A,रोहिणी-ए
+22,Rohini-B,रोहिणी-बी
+23,Rithala,रिठाला
+24,Vijay Vihar,विजय विहार
+25,Budh Vihar,बुध विहार
+26,Pooth Kalan,पूठ कलां
+27,Begumpur,बेगमपुर
+28,Shahbaad Dairy,शाहबाद डेयरी
+29,Pooth Khurd,पूठ खुर्द
+30,Bawana,बवाना
+31,Nangal Thakran,नांगल ठाकरान
+32,Kanjhawala,कंझावला
+33,Rani Khera,रानी खेड़ा
+34,Nangloi,नांगलोई
+35,Mundka,मुंडका
+36,Nilothi,निलोठी
+37,Kirari,किराड़ी
+38,Prem Nagar,प्रेम नगर
+39,Mubarikpur,मुबारिकपुर
+40,Nithari,निठारी
+41,Aman Vihar,अमन विहार
+42,Mangol Puri,मंगोल पुरी
+43,Sultanpuri-A,सुल्तानपुरी-ए
+44,Sultanpuri-B,सुल्तानपुरी-बी
+45,Jawalapuri,ज्वालापुरी
+46,Nanagloi Jat,नांगलोई जाट
+47,Nihal Vihar,निहाल विहार
+48,Guru Harkishan Nagar,गुरु हरकिशन नगर
+49,Mangolpuri-A,मंगोलपुरी-ए
+50,Mangolpuri-B,मंगोलपुरी-बी
+51,Rohini-C,रोहिणी-सी
+52,Rohini-F,रोहिणी-एफ
+53,Rohini-E,रोहिणी-ई
+54,Rohini-D,रोहिणी-डी
+55,Shalimar Bagh-A,शालीमार बाग-ए
+56,Shalimar Bagh-B,शालीमार बाग-बी
+57,Pitam Pura,पीतम पुरा
+58,Saraswati Vihar,सरस्वती विहार
+59,Pachim Vihar,पश्चिम विहार
+60,Rani Bagh,रानी बाग
+61,Kohat Enclave,कोहाट एन्क्लेव
+62,Shakur Pur,शकूर पुर
+63,Tri Nagar,त्री नगर
+64,Keshav Puram,केशव पुरम
+65,Ashok Vihar,अशोक विहार
+66,Wazir Pur,वज़ीर पुर
+67,Sangam Park,संगम पार्क
+68,Model Town,मॉडल टाउन
+69,Kamla Nagar,कमला नगर
+70,Shastri Nagar,शास्त्री नगर
+71,Kishan Ganj,किशन गंज
+72,Sadar Bazar,सदर बाज़ार
+73,Civil Lines,सिविल लाइंस
+74,Chandni Chowk,चांदनी चौक
+75,Jama Masjid,जामा मस्जिद
+76,Chandani Mahal,चांदनी महल
+77,Delhi Gate,दिल्ली गेट
+78,Bazar Sita Ram,बाज़ार सीता राम
+79,Ballimaran,बल्लीमारान
+80,Ram Nagar,राम नगर
+81,Quraish Nagar,कुरैश नगर
+82,Pahar Ganj,पहाड़ गंज
+83,Karol Bagh,करोल बाग
+84,Dev Nagar,देव नगर
+85,West Patel Nagar,पश्चिम पटेल नगर
+86,East Patel Nagar,पूर्व पटेल नगर
+87,Ranjeet Nagar,रणजीत नगर
+88,Baljeet Nagar,बलजीत नगर
+89,Karam Pura,करम पुरा
+90,Moti Nagar,मोती नगर
+91,Ramesh Nagar,रमेश नगर
+92,Punjabi Bagh,पंजाबी बाग
+93,Madipur,मादीपुर
+94,Raghubir Nagar,रघुबीर नगर
+95,Vishnu Garden,विष्णु गार्डन
+96,Rajouri Garden,राजौरी गार्डन
+97,Chaukhandi Nagar,चौखंडी नगर
+98,Subhash Nagar,सुभाष नगर
+99,Hari Nagar,हरि नगर
+100,Fateh Nagar,फतेह नगर
+101,Tilak Nagar,तिलक नगर
+102,Khyala,ख्याला
+103,Keshopur,केशोपुर
+104,Janak Puri South,जनक पुरी दक्षिण
+105,Mahaveer Enclave,महावीर एन्क्लेव
+106,Janak Puri West,जनक पुरी पश्चिम
+107,Vikas Puri,विकास पुरी
+108,Hastsal,हस्तसाल
+109,Vikas Nagar,विकास नगर
+110,Kunwar Singh Nagar,कुंवर सिंह नगर
+111,Baprola,बपरोला
+112,Sainik Enclave,सैनिक एन्क्लेव
+113,Mohan Garden,मोहन गार्डन
+114,Nawada,नवादा
+115,Uttam Nagar,उत्तम नगर
+116,Binda Pur,बिंदा पुर
+117,Dabri,डाबड़ी
+118,Sagarpur,सागरपुर
+119,Manglapuri,मंगलापुरी
+120,Dwarka-B,द्वारका-बी
+121,Dwarka-A,द्वारका-ए
+122,Matiala,मटियाला
+123,Kakrola,ककरोला
+124,Nangli Sakrawati,नांगली सकरावती
+125,Chhawala,छावला
+126,Isapur,ईसापुर
+127,Najafgarh,नजफगढ़
+128,Dichaon Kalan,दिचाऊं कलां
+129,Roshan Pura,रोशन पुरा
+130,Dwarka-C,द्वारका-सी
+131,Bijwasan,बिजवासन
+132,Kapashera,कापसहेड़ा
+133,Mahipalpur,महिपालपुर
+134,Raj Nagar,राज नगर
+135,Palam,पालम
+136,Madhu Vihar,मधु विहार
+137,Mahavir Enclave,महावीर एन्क्लेव
+138,Sadh Nagar,साध नगर
+139,Naraina,नारायणा
+140,Inder Puri,इंदर पुरी
+141,Rajinder Nagar,राजिंदर नगर
+142,Daryaganj,दरियागंज
+143,Sidhartha Nagar,सिद्धार्थ नगर
+144,Lajpat Nagar,लाजपत नगर
+145,Andrews Ganj,एंड्रयूज गंज
+146,Amar Colony,अमर कॉलोनी
+147,Kotla Mubarakpur,कोटला मुबारकपुर
+148,Hauz Khas,हौज़ खास
+149,Malviya Nagar,मालवीय नगर
+150,Green Park,ग्रीन पार्क
+151,Munirka,मुनिरका
+152,R.K. Puram,आर.के. पुरम
+153,Vasant Vihar,वसंत विहार
+154,Lado Sarai,लाडो सराय
+155,Mehrauli,महरौली
+156,Vasant Kunj,वसंत कुंज
+157,Aya Nagar,आया नगर
+158,Bhati,भाटी
+159,Chhatarpur,छतरपुर
+160,Said-Ul-Ajaib,सैद-उल-अजायब
+161,Deoli,देवली
+162,Tigri,तिगड़ी
+163,Sangam Vihar-A,संगम विहार-ए
+164,Dakshin Puri,दक्षिणपुरी
+165,Madangir,मदनगीर
+166,Pushp Vihar,पुष्प विहार
+167,Khanpur,खानपुर
+168,Sangam Vihar-C,संगम विहार-सी
+169,Sangam Vihar-B,संगम विहार-बी
+170,Tughlakabad Extension,तुगलकाबाद एक्सटेंशन
+171,Chitaranjan Park,चितरंजन पार्क
+172,Chirag Delhi,चिराग दिल्ली
+173,Greater Kailash,ग्रेटर कैलाश
+174,Sri Niwas Puri,श्री निवास पुरी
+175,Kalkaji,कालकाजी
+176,Govind Puri,गोविंद पुरी
+177,Harkesh Nagar,हरकेश नगर
+178,Tughlakabad,तुगलकाबाद
+179,Pul Pehladpur,पुल पहलादपुर
+180,Badarpur,बदरपुर
+181,Molarband,मोलड़बंद
+182,Meethapur,मीठापुर
+183,Hari Nagar Extension,हरि नगर एक्सटेंशन
+184,Jaitpur,जैतपुर
+185,Madanpur Khadar East,मदनपुर खादर पूर्व
+186,Madanpur Khadar West,मदनपुर खादर पश्चिम
+187,Sarita Vihar,सरिता विहार
+188,Abul Fazal Enclave,अबुल फज़ल एन्क्लेव
+189,Zakir Nagar,ज़ाकिर नगर
+190,New Ashok Nagar,न्यू अशोक नगर
+191,Mayur Vihar Phase-I,मयूर विहार फेज़-I
+192,Trilokpuri,त्रिलोकपुरी
+193,Kondli,कोंडली
+194,Gharoli,घड़ोली
+195,Kalyanpuri,कल्याणपुरी
+196,Mayur Vihar Phase-II,मयूर विहार फेज़-II
+197,Patpar Ganj,पटपड़ गंज
+198,Vinod Nagar,विनोद नगर
+199,Mandawali,मंडावली
+200,Pandav Nagar,पांडव नगर
+201,Lalita Park,ललिता पार्क
+202,Shakarpur,शकरपुर
+203,Laxmi Nagar,लक्ष्मी नगर
+204,Preet Vihar,प्रीत विहार
+205,I.P. Extension,आई.पी. एक्सटेंशन
+206,Anand Vihar,आनंद विहार
+207,Vishwas Nagar,विश्वास नगर
+208,Anarkali,अनारकली
+209,Jagat Puri,जगत पुरी
+210,Geeta Colony,गीता कॉलोनी
+211,Krishna Nagar,कृष्णा नगर
+212,Gandhi Nagar,गांधी नगर
+213,Shastri Park,शास्त्री पार्क
+214,Azad Nagar,आज़ाद नगर
+215,Shahdara,शाहदरा
+216,Jhilmil,झिलमिल
+217,Dilshad Colony,दिलशाद कॉलोनी
+218,Sundar Nagri,सुंदर नगरी
+219,Dilshad Garden,दिलशाद गार्डन
+220,Nand Nagri,नंद नगरी
+221,Ashok Nagar,अशोक नगर
+222,Ram Nagar East,राम नगर पूर्व
+223,Rohtash Nagar,रोहताश नगर
+224,Welcome Colony,वेलकम कॉलोनी
+225,Seelampur,सीलमपुर
+226,Gautam Puri,गौतम पुरी
+227,Chauhan Bangar,चौहान बांगर
+228,Maujpur,मौजपुर
+229,Braham Puri,ब्रह्मपुरी
+230,Bhajanpura,भजनपुरा
+231,Ghonda,घोंडा
+232,Yamuna Vihar,यमुना विहार
+233,Subhash Mohalla,सुभाष मोहल्ला
+234,Kabir Nagar,कबीर नगर
+235,Gorakh Park,गोरख पार्क
+236,Kardam Puri,कर्दम पुरी
+237,Harsh Vihar,हर्ष विहार
+238,Saboli,सबोली
+239,Gokal Puri,गोकल पुरी
+240,Joharipur,जौहरीपुर
+241,Karawal Nagar-East,करावल नगर-पूर्व
+242,Dayalpur,दयालपुर
+243,Mustafabad,मुस्तफाबाद
+244,Nehru Vihar,नेहरू विहार
+245,Brij Puri,बृज पुरी
+246,Sri Ram Colony,श्री राम कॉलोनी
+247,Sadatpur,सादतपुर
+248,Karawal Nagar-West,करावल नगर-पश्चिम
+249,Sonia Vihar,सोनिया विहार
+250,Sabapur,सबापुर

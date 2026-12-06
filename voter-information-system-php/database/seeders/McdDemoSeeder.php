@@ -56,19 +56,19 @@ class McdDemoSeeder extends DemoSeeder
         self::loadWards();
     }
 
-    /** All Delhi MCD wards from db/delhi-mcd-wards.csv (Ward No, Ward Name): adds the missing ones, keeps names already set. */
+    /** All Delhi MCD wards from db/delhi-mcd-wards.csv (Ward No, Ward Name, Ward Name (Hindi)): adds the missing ones, keeps names already set. */
     public static function loadWards(?string $csv = null): int
     {
         $csv ??= base_path('db/delhi-mcd-wards.csv');
         if (!is_file($csv) || !($fh = fopen($csv, 'r'))) return 0;
         $have = array_flip(Assembly::pluck('assembly_no')->all());
         $added = 0;
-        fgetcsv($fh, null, ',', '"', '');   // header: Ward No, Ward Name
+        fgetcsv($fh, null, ',', '"', '');   // header: Ward No, Ward Name, Ward Name (Hindi)
         while (($row = fgetcsv($fh, null, ',', '"', '')) !== false) {
             $no = (int) ($row[0] ?? 0);
             $name = trim((string) ($row[1] ?? ''));
             if ($no <= 0 || $name === '' || isset($have[$no])) continue;
-            Assembly::create(['assembly_no' => $no, 'name' => $name, 'state' => 'Delhi']);
+            Assembly::create(['assembly_no' => $no, 'name' => $name, 'name_local' => trim((string) ($row[2] ?? '')) ?: null, 'state' => 'Delhi']);
             $added++;
         }
         fclose($fh);

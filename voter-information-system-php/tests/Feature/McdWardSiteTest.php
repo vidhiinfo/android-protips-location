@@ -34,7 +34,10 @@ class McdWardSiteTest extends TestCase
         $this->assertSame('Moti Nagar', Assembly::where('assembly_no', 90)->value('name'));
         $this->assertSame('Sabapur', Assembly::where('assembly_no', 250)->value('name'));
         $rows = array_map('str_getcsv', file(base_path('db/delhi-mcd-wards.csv'), FILE_IGNORE_NEW_LINES));
-        $this->assertSame(['Ward No', 'Ward Name'], $rows[0]);
+        $this->assertSame(['Ward No', 'Ward Name', 'Ward Name (Hindi)'], $rows[0]);
+        $this->assertSame(250, count(array_filter(array_slice($rows, 1), fn ($r) => trim($r[2] ?? '') !== '')), 'every ward has a Hindi name');
+        $this->assertSame('नरेला', Assembly::where('assembly_no', 1)->value('name_local'));
+        $this->assertSame('सबापुर', Assembly::where('assembly_no', 250)->value('name_local'));
         $this->assertSame(range(1, 250), array_map(fn ($r) => (int) $r[0], array_slice($rows, 1)));
     }
 
@@ -48,6 +51,7 @@ class McdWardSiteTest extends TestCase
         $this->assertStringContainsString('All Wards', $html);
         $this->assertStringContainsString('90 - Moti Nagar', $html);
         $this->assertStringNotContainsString('Assembl', strip_tags($html));
+        $this->assertStringContainsString('90 - मोती नगर', html_entity_decode($this->get('/login?lang=hi')->getContent()));
         $this->assertStringNotContainsString('Lok Sabha', strip_tags($html));
     }
 

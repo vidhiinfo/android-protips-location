@@ -32,10 +32,11 @@ the ward number. Switching back to `assembly` restores the assembly wording and 
 
 ## Load the 250 Delhi wards
 
-`db/delhi-mcd-wards.csv` has two columns, **Ward No** and **Ward Name**, for all 250 wards, taken from the State
+`db/delhi-mcd-wards.csv` has **Ward No**, **Ward Name** and **Ward Name (Hindi)** for all 250 wards, taken from the State
 Election Commission Delhi RO list for the MCD General Election 2022 (No. F. 10(10)/SEC/MCD/General Election/2022/7401,
 dated 28-10-2022). Spellings are as printed in that list (e.g. "Nanagloi Jat", "Pachim Vihar"); only "kalkaji" was
-capitalised.
+capitalised. The Hindi names are transliterations of those English names (the official list is in English); check
+and correct them in Masters > Wards if your official Hindi spelling differs.
 
 * **Shared hosting / MySQL**: phpMyAdmin > the MCD site's database > Import > `db/delhi-mcd-wards.sql`.
   Run it only on the MCD site's database: it replaces the assembly list.
