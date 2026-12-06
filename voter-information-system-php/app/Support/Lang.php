@@ -47,6 +47,17 @@ class Lang
         return self::$cache[$code];
     }
 
+    /** Ward wording for an MCD (ward-based) site: lang/messages/mcd/{code}.json replaces the "Assembly" texts. */
+    public static function overlay(string $code): array
+    {
+        $k = 'mcd.' . $code;
+        if (!isset(self::$cache[$k])) {
+            $file = base_path("lang/messages/mcd/{$code}.json");
+            self::$cache[$k] = is_file($file) ? json_decode(file_get_contents($file), true) : [];
+        }
+        return self::$cache[$k];
+    }
+
     /** Product name set in .env (BRAND_APP_NAME / BRAND_APP_NAME_LOCAL), e.g. for a separate state installation. */
     public static function brandName(string $code): ?string
     {
@@ -61,7 +72,12 @@ class Lang
     {
         $code ??= self::current();
         if ($key === 'app.name' && ($own = self::brandName($code)) !== null) return $own;
-        $text = self::messages($code)[$key] ?? self::messages('en')[$key] ?? $key;
+        if (Level::mcd()) {
+            // ward site: the ward text of the language, its own text, then the English ward text
+            $text = self::overlay($code)[$key] ?? self::messages($code)[$key] ?? self::overlay('en')[$key] ?? self::messages('en')[$key] ?? $key;
+        } else {
+            $text = self::messages($code)[$key] ?? self::messages('en')[$key] ?? $key;
+        }
         foreach (array_values($args) as $i => $v) {
             $text = str_replace('{' . $i . '}', (string) $v, $text);
         }

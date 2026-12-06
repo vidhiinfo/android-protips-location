@@ -37,6 +37,25 @@ class DemoSeeder extends Seeder
     private const SOCIAL = ['Influencer', 'Teacher', 'Shopkeeper', 'Farmer', 'Retired Govt. Employee', 'Doctor', 'Self-help Group'];
     private const ORG = ['Booth President', 'Booth Committee', 'Mahila Morcha', 'Yuva Morcha', 'Ward Committee'];
 
+    /** The demo constituencies: [no, name, local name, district, state, male / female first names, surnames, areas, street word]. */
+    protected static function regions(): array { return self::REGIONS; }
+
+    /** Castes per constituency number. */
+    protected static function castes(): array { return self::CASTES; }
+
+    /** The demo election (with booth results). */
+    protected static function election(): array
+    {
+        return ['name' => 'Vidhan Sabha General Election 2023', 'type' => 'ASSEMBLY', 'election_year' => 2023, 'poll_date' => '2023-11-25'];
+    }
+
+    /** Demo logins besides admin: [username, full name, role, password, locked to constituency no]. */
+    protected static function users(): array
+    {
+        return [['operator', 'Data Entry Operator', 'OPERATOR', 'operator@123', null], ['viewer', 'Read-only Viewer', 'VIEWER', 'viewer@123', null],
+            ['jaipur', 'Jaipur North Operator', 'OPERATOR', 'jaipur@123', 45], ['agent', 'Booth Agent (Kolkata Port)', 'BOOTH_AGENT', 'agent@1234', 52]];
+    }
+
     /** Profile fields of one demo voter (consistent with the age; some birthdays fall in the coming weeks). */
     private static function profile(int $ac, int $age, bool $married, string $caste): array
     {
@@ -81,7 +100,7 @@ class DemoSeeder extends Seeder
         $boothsPer = 12;
         $now = now();
         DB::transaction(function () use (&$epic, $boothsPer, $families, $now) {
-            foreach (self::REGIONS as [$ac, $name, $local, $district, $state, $male, $female, $surnames, $areas, $street]) {
+            foreach (static::regions() as [$ac, $name, $local, $district, $state, $male, $female, $surnames, $areas, $street]) {
                 Assembly::create(['assembly_no' => $ac, 'name' => $name, 'name_local' => $local, 'district' => $district, 'state' => $state, 'reserved_for' => 'GEN']);
                 $boothName = fn ($b) => 'Govt. School Room ' . (($b - 1) % 4 + 1) . ', ' . self::pair($areas[($b - 1) % count($areas)])[0];
                 for ($b = 1; $b <= $boothsPer; $b++) Booth::create(['assembly_no' => $ac, 'booth_no' => $b, 'name' => $boothName($b), 'village_ward' => self::pair($areas[($b - 1) % count($areas)])[0]]);
@@ -97,7 +116,7 @@ class DemoSeeder extends Seeder
                     $sur = self::pick($surnames); $area = self::pick($areas);
                     $st = mt_rand(1, 30); $house = (string) mt_rand(1, 300); $booth = mt_rand(1, $boothsPer);
                     $head = self::pick($male); $grand = self::pick($male); $headAge = mt_rand(35, 69); $members = mt_rand(1, 5);
-                    $base = ['caste_pick' => self::CASTES[$ac][mt_rand(0, count(self::CASTES[$ac]) - 1)], 'booth_no' => $booth, 'booth_name' => $boothName($booth), 'house_no' => $house, 'address' => "Street $st",
+                    $base = ['caste_pick' => static::castes()[$ac][mt_rand(0, count(static::castes()[$ac]) - 1)], 'booth_no' => $booth, 'booth_name' => $boothName($booth), 'house_no' => $house, 'address' => "Street $st",
                         'address_local' => "$street $st, {$area[1]}", 'village_ward' => $area[0], 'ward_no' => intdiv($booth - 1, 4) + 1,
                         'pincode' => $ac == 45 ? (string) (302001 + mt_rand(0, 8)) : ($ac == 46 ? (string) (226001 + mt_rand(0, 8)) : '700024')];
                     if ($fam % 12 == 5) {
@@ -130,8 +149,8 @@ class DemoSeeder extends Seeder
             $p2 = $p('Lok Samta Dal', 'लोक समता दल', 'LSD', 'Wheel', '#138808');
             $p3 = $p('Rashtriya Pragati Morcha', 'राष्ट्रीय प्रगति मोर्चा', 'RPM', 'Kite', '#1E90FF');
             $nota = $p('None of the Above', 'इनमें से कोई नहीं', 'NOTA', '', '#808080');
-            $e = Election::create(['name' => 'Vidhan Sabha General Election 2023', 'type' => 'ASSEMBLY', 'election_year' => 2023, 'poll_date' => '2023-11-25', 'current' => true]);
-            foreach (self::REGIONS as [$ac, , , , , $male, , $surnames]) {
+            $e = Election::create(static::election() + ['current' => true]);
+            foreach (static::regions() as [$ac, , , , , $male, , $surnames]) {
                 $cands = [];
                 foreach ([$p1, $p2, $p3, null, $nota] as $i => $party) {
                     if ($party === $nota) { $cn = 'NOTA'; $cl = null; }
@@ -158,8 +177,7 @@ class DemoSeeder extends Seeder
 
             $agent = Role::create(['code' => 'BOOTH_AGENT', 'name' => 'Booth Agent', 'description' => 'Voter lookup and booth result entry', 'system_role' => false]);
             $agent->setPermissions(['VOTER_VIEW', 'RESULT_VIEW', 'RESULT_ENTRY']);
-            foreach ([['operator', 'Data Entry Operator', 'OPERATOR', 'operator@123', null], ['viewer', 'Read-only Viewer', 'VIEWER', 'viewer@123', null],
-                         ['jaipur', 'Jaipur North Operator', 'OPERATOR', 'jaipur@123', 45], ['agent', 'Booth Agent (Kolkata Port)', 'BOOTH_AGENT', 'agent@1234', 52]] as [$u, $fn, $role, $pw, $a]) {
+            foreach (static::users() as [$u, $fn, $role, $pw, $a]) {
                 $user = AppUser::create(['username' => $u, 'full_name' => $fn, 'password_hash' => AppUser::hashPassword($pw), 'enabled' => true, 'assembly_no' => $a, 'created_at' => now()]);
                 $user->roles()->attach(Role::where('code', $role)->value('id'));
             }

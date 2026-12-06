@@ -20,6 +20,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Paginator::useBootstrapFive();
         \App\Support\Settings::applyToConfig();   // Admin > Settings override .env
+        \App\Support\Level::applyToConfig();      // MCD ward site: no Ward No inside a ward
         // sessions last as long as the longest allowed login (field workers); RequireLogin applies the shorter limit to administrators
         $days = max(0, (int) config('voters.security.field_session_days'));
         if ($days > 0) config(['session.lifetime' => max((int) config('session.lifetime'), $days * 1440)]);

@@ -42,7 +42,10 @@ class WorkerRoles
     /** Role codes in order; $activeOnly leaves out hidden ones ($keep: the role a worker already has stays selectable). */
     public static function codes(bool $activeOnly = false, ?string $keep = null): array
     {
-        return array_keys(array_filter(self::all(), fn ($r) => !$activeOnly || $r['active'] || $r['code'] === $keep));
+        // MCD ward site: no Lok Sabha in-charge (the ward in-charge heads the organisation)
+        $mcd = \App\Support\Level::mcd();
+        return array_keys(array_filter(self::all(), fn ($r) => (!$activeOnly || $r['active'] || $r['code'] === $keep)
+            && (!$mcd || $r['base'] !== 'LS_INCHARGE' || $r['code'] === $keep)));
     }
 
     /** The built-in role a role works like. */

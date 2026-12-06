@@ -2,9 +2,10 @@
 <html lang="{{ $lang }}" dir="{{ $rtl ? 'rtl' : 'ltr' }}">
 <head>@include('layouts.head', ['title' => t('login.title')])</head>
 @php($ls = config('voters.branding.level') === 'loksabha')
+@php($mcd = \App\Support\Level::mcd())
 <body class="login-page">
 <div class="container-fluid p-0"><div class="row g-0 min-vh-100">
-    <div class="col-lg-7 login-banner {{ $ls ? 'login-banner-ls' : '' }} d-flex flex-column">
+    <div class="col-lg-7 login-banner {{ $ls ? 'login-banner-ls' : ($mcd ? 'login-banner-mcd' : '') }} d-flex flex-column">
         <div class="login-banner-inner flex-grow-1 d-flex flex-column justify-content-center">
             <div class="d-flex align-items-center gap-2 mb-4 login-brand">
                 <span class="login-brand-mark"><i class="bi bi-person-vcard"></i></span>
@@ -19,10 +20,11 @@
                 @if($branding['organisation'])<span class="login-rep-name">{{ $branding['organisation'] }}</span>@endif
             </div>
             @endif
-            @if($ls || config('voters.branding.constituency'))
-            <div class="login-level mb-3"><span class="login-level-tag"><i class="bi bi-{{ $ls ? 'bank2' : 'building' }}"></i> {{ t($ls ? 'login.level.loksabha' : 'login.level.assembly') }}</span>
+            @if($ls || $mcd || config('voters.branding.constituency'))
+            <div class="login-level mb-3"><span class="login-level-tag"><i class="bi bi-{{ $ls ? 'bank2' : ($mcd ? 'buildings' : 'building') }}"></i> {{ t($ls ? 'login.level.loksabha' : 'login.level.assembly') }}</span>
                 @if(config('voters.branding.constituency'))<span class="login-level-name">{{ config('voters.branding.constituency') }}</span>@endif
-                @if($ls && count($loginAssemblies))<span class="login-level-count">{{ t('login.level.segments', count($loginAssemblies)) }}</span>@endif</div>
+                @if($ls && count($loginAssemblies))<span class="login-level-count">{{ t('login.level.segments', count($loginAssemblies)) }}</span>@endif
+                @if($mcd && count($loginAssemblies))<span class="login-level-count">{{ t('login.level.wards', count($loginAssemblies)) }}</span>@endif</div>
             @endif
             <h1 class="login-title">{{ t($ls ? 'login.banner.titleLs' : 'login.banner.title') }}</h1>
             <p class="login-tagline">{{ t($ls ? 'login.banner.taglineLs' : 'login.banner.tagline') }}</p>
@@ -56,6 +58,7 @@
                 <div class="alert alert-danger py-2 d-none" data-cookie-warning><i class="bi bi-exclamation-octagon"></i> {{ t('login.cookies') }}</div>
                 @if(request('error') === 'expired')<div class="alert alert-warning py-2"><i class="bi bi-clock-history"></i> {{ t('login.error.expired') }}</div>
                 @elseif(request('error') === 'otp')<div class="alert alert-danger py-2"><i class="bi bi-shield-x"></i> {{ t('otp.error.locked') }}</div>
+                @elseif(request('error') === 'allwards')<div class="alert alert-danger py-2"><i class="bi bi-exclamation-triangle"></i> {{ t('login.error.allWards') }}</div>
                 @elseif(request('error') === 'assembly')<div class="alert alert-danger py-2"><i class="bi bi-exclamation-triangle"></i> {{ t('login.error.assembly') }}</div>
                 @elseif(request('error'))<div class="alert alert-danger py-2"><i class="bi bi-exclamation-triangle"></i> {{ t('login.error') }}</div>@endif
                 @if(request('logout'))<div class="alert alert-success py-2"><i class="bi bi-check-circle"></i> {{ t('login.loggedOut') }}</div>@endif

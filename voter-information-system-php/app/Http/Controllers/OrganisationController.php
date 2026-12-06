@@ -34,6 +34,7 @@ class OrganisationController extends Controller
     // ------------------------------------------------------------------ Lok Sabha overview
     public function lokSabha()
     {
+        abort_if(\App\Support\Level::mcd(), 404, t('error.notFound'));   // a ward site has no Lok Sabha screen
         $as = $this->myAssemblies();
         return view('organisation.loksabha', ['data' => $this->ls->overview($as), 'heads' => $this->org->lokSabhaHeads()]);
     }

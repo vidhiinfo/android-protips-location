@@ -33,7 +33,8 @@ class PdfExporter
     private function table(array $headers, array $rows, ?array $totals, array $widths = [], bool $continued = false): string
     {
         $h = '<table class="t' . ($continued ? ' c' : '') . '" repeat_header="1"><thead><tr>';
-        foreach ($headers as $i => $x) $h .= '<th' . (isset($widths[$i]) ? ' width="' . $widths[$i] . '%"' : '') . '>' . self::e($x) . '</th>';
+        $num = array_flip(Report::numberColumns($rows));
+        foreach ($headers as $i => $x) $h .= '<th' . (isset($widths[$i]) ? ' width="' . $widths[$i] . '%"' : '') . (isset($num[$i]) ? ' style="text-align:right"' : '') . '>' . self::e($x) . '</th>';
         $h .= '</tr></thead><tbody>';
         foreach ($rows as $n => $row) {
             $h .= '<tr' . ($n % 2 ? ' class="z"' : '') . '>';

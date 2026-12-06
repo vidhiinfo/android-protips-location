@@ -51,4 +51,12 @@ class Report
     }
 
     public static function isNumber($v): bool { return is_int($v) || is_float($v); }
+
+    /** Columns whose values are numbers (right-aligned), judged on the first rows: their headings are right-aligned too, so a number sits under its own heading. */
+    public static function numberColumns(array $rows): array
+    {
+        $cols = [];
+        foreach (array_slice($rows, 0, 20) as $row) foreach ((array) $row as $ci => $v) if ($v !== null && $v !== '') $cols[$ci] ??= self::isNumber($v);
+        return array_keys(array_filter($cols));
+    }
 }

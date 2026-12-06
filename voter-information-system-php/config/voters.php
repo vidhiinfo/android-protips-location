@@ -169,7 +169,8 @@ return [
         'short_name' => env('BRAND_SHORT_NAME', ''),           // under the phone app icon (about 12 letters)
         'owner' => env('BRAND_OWNER', ''),                     // company that owns the solution: "Powered by ..." and the copyright line
         // assembly = one or more assembly constituencies; loksabha = a Lok Sabha seat with its assembly segments
-        // (own login page colour, "Lok Sabha" badge, headline and "Assembly segment" wording)
+        // (own login page colour, "Lok Sabha" badge, headline and "Assembly segment" wording);
+        // mcd = municipal wards (MCD election 2027): Ward No is the key, "Ward" wording everywhere, no Lok Sabha / assembly screens
         'level' => env('BRAND_LEVEL', 'assembly'),
         'constituency' => env('BRAND_CONSTITUENCY', ''),       // e.g. "New Delhi (PC 4)", shown in the login badge
         'app_icon' => '',   // icon of the home-screen app ("Add to Home screen"), uploaded in Admin > Settings; empty = standard icon

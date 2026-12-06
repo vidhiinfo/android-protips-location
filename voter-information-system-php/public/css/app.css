@@ -82,6 +82,8 @@ a.house-link:hover { border-bottom-style: solid; }
   background: radial-gradient(1200px 600px at 10% 0%, #1f9a8a 0%, rgba(31,154,138,0) 60%),
               linear-gradient(135deg, #073b3a 0%, #0b5a55 55%, #11786f 100%);
 }
+.login-banner-mcd { background: linear-gradient(135deg, #1d3a8a 0%, #2456c7 55%, #0f7a6b 100%); }
+.login-banner-mcd .login-level-tag { color: #10276a; background: #ffd23f; }
 .login-banner-ls::after { background: radial-gradient(circle, rgba(255,214,102,.30), rgba(255,214,102,0) 65%); }
 .login-level { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .login-level-tag { display: inline-flex; align-items: center; gap: .4rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;

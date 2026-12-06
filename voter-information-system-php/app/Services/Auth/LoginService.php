@@ -33,6 +33,11 @@ class LoginService
             $this->audit->log('LOGIN_FAILED', 'USER', null, 'AssemblyNotAllowed', $username);
             return 'assembly';
         }
+        // MCD ward site: "All Wards" is for the super admin only; everyone else works in one ward
+        if ($assembly === null && !\App\Support\Level::mayUseAllWards($user['roles'])) {
+            $this->audit->log('LOGIN_FAILED', 'USER', null, 'AllWardsNotAllowed', $username);
+            return 'allwards';
+        }
         $payload = [
             'username' => $user['username'],
             'full_name' => $user['full_name'],

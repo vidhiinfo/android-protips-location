@@ -16,6 +16,7 @@ class SettingsController extends Controller
         $rows = DB::table('app_settings')->get()->keyBy('name');
         $items = [];
         foreach (Settings::SPEC as $name => [$group, $key, $type, $rule]) {
+            if (\App\Support\Level::fixedSetting($name)) continue;
             $items[$group][$name] = ['type' => $type, 'rule' => $rule, 'value' => config($key), 'default' => Settings::envDefault($name),
                 'set' => isset($rows[$name]), 'by' => $rows[$name]->updated_by ?? null, 'at' => isset($rows[$name]) ? substr((string) $rows[$name]->updated_at, 0, 16) : null];
         }
@@ -36,6 +37,7 @@ class SettingsController extends Controller
     {
         $changed = [];
         foreach (Settings::SPEC as $name => [$group, $key, $type, $rule]) {
+            if (\App\Support\Level::fixedSetting($name)) continue;
             if ($r->input('reset') === $name) { Settings::forget($name); if ($type === 'file') \App\Support\AppFiles::forget($name); $changed[] = "$name reset"; continue; }
             if ($type === 'file') {
                 if (!$r->hasFile("upload.$name")) continue;

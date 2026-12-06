@@ -4,6 +4,8 @@ The PHP version of the Voter Information System. It has the same screens, the sa
 
 **To put it online, follow [docs/SHARED-HOSTING.md](docs/SHARED-HOSTING.md).**
 
+**Ward-based site for the MCD Election 2027** (Ward No as the key, 250 Delhi wards, All Wards for the super admin only): see [docs/MCD-WARD-SITE.md](docs/MCD-WARD-SITE.md).
+
 ## Features
 
 * **Voters**: search across English and local-language names, father/husband name, EPIC, mobile, house no. and address. Filters by assembly, booth, gender, age, district, village/ward and mobile. Sortable columns, paging, add / edit / delete, voter slip.

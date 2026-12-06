@@ -147,7 +147,10 @@ class ExcelImporter
      */
     public function eachRow(string $path, ?int $onlyAssembly, ?int $defaultAssembly, callable $onRow, array &$errors): bool
     {
-        $headerMap = self::ALIASES; $genders = []; $relations = []; $yes = ['yes' => 1, 'y' => 1, '1' => 1, 'true' => 1, 'deleted' => 1, 'd' => 1, 'del' => 1];
+        $mcd = \App\Support\Level::mcd();
+        $headerMap = self::ALIASES; $genders = [];
+        // MCD ward site: the Ward is the key; an "AC" / "Assembly" column on a ward roll is not
+        if ($mcd) foreach (['assembly', 'assemblyno', 'acno', 'ac', 'vidhansabha'] as $k) unset($headerMap[$k]); $relations = []; $yes = ['yes' => 1, 'y' => 1, '1' => 1, 'true' => 1, 'deleted' => 1, 'd' => 1, 'del' => 1];
         $keys = self::fieldKeys();
         foreach (array_keys(Lang::languages()) as $code) {
             foreach ($keys as $key => $field) $headerMap[self::headerKey(Lang::get($key, [], $code))] = $field;
@@ -190,6 +193,12 @@ class ExcelImporter
             foreach (['age', 'assembly_no', 'booth_no', 'serial_no', 'ward_no'] as $n) {
                 $v = Text::asciiDigits($data[$n] ?? '');
                 $data[$n] = is_numeric($v) ? (int) $v : null;
+            }
+            if ($mcd) {
+                // "Ward" / "Ward No" columns carry the key: the ward number is the constituency number of an MCD site
+                $data['assembly_no'] ??= $data['ward_no'];
+                $data['ward_no'] = null;
+                if (preg_match('/^ward\s*\d+$/i', (string) ($data['village_ward'] ?? ''))) $data['village_ward'] = null;
             }
             // first / middle / last name columns: build the full names when the sheet has none (the split columns themselves are computed by the database)
             $join = fn (string $p) => trim(preg_replace('/\s+/u', ' ', implode(' ', [$data["_{$p}first"] ?? '', $data["_{$p}middle"] ?? '', $data["_{$p}last"] ?? ''])));

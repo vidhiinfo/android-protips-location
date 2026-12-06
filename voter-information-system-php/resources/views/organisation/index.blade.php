@@ -7,7 +7,7 @@
         <div class="me-auto"><h4 class="mb-0"><i class="bi bi-diagram-3"></i> {{ t('org.title') }}</h4><div class="small text-muted">{{ t('org.intro') }}</div></div>
         <a class="btn btn-sm btn-primary" href="{{ url('/workers/new') }}"><i class="bi bi-plus-lg"></i> {{ t('worker.add') }}</a>
     </div>
-    @unless($me->scoped())
+    @unless($me->scoped() || \App\Support\Level::mcd())
     <div class="card mb-3"><div class="card-body py-2">
         <span class="fw-semibold"><i class="bi bi-bank2"></i> {{ role_label('LS_INCHARGE') }}:</span>
         @forelse($heads as $h)<a href="{{ url('/workers/' . $h->id) }}" class="ms-1">{{ $h->name }}</a>@if($h->mobile) <span class="small text-muted">{{ $h->mobile }}</span>@endif{{ !$loop->last ? ',' : '' }}

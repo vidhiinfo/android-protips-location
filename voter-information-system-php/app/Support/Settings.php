@@ -48,7 +48,7 @@ class Settings
         'app_name_local'          => ['display', 'voters.branding.app_name_local', 'text', 100],
         'short_name'              => ['display', 'voters.branding.short_name', 'text', 20],
         'owner'                   => ['display', 'voters.branding.owner', 'text', 100],
-        'site_level'              => ['display', 'voters.branding.level', 'enum', ['assembly', 'loksabha']],
+        'site_level'              => ['display', 'voters.branding.level', 'enum', ['assembly', 'loksabha', 'mcd']],
         'constituency'            => ['display', 'voters.branding.constituency', 'text', 100],
         'organisation'            => ['display', 'voters.branding.organisation', 'text', 150],
         'rep_photo'               => ['display', 'voters.branding.rep_photo', 'image', null],

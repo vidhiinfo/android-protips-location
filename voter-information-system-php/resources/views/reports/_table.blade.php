@@ -2,7 +2,8 @@
 @if($report->truncated() && empty($autoprint))<div class="alert alert-warning py-2 small">{{ t('report.truncated', \App\Services\Reports\Report::DISPLAY_LIMIT, count($report->rows)) }}</div>@endif
 <div class="table-responsive bg-white border rounded"><table class="table table-sm table-striped table-hover mb-0">
     @php($pdfCol = $report->rowPdf && empty($autoprint))
-    <thead class="table-light"><tr>@foreach($report->headers as $h)<th>{{ $h }}</th>@endforeach @if($pdfCol)<th></th>@endif</tr></thead>
+    @php($numCols = array_flip(\App\Services\Reports\Report::numberColumns($report->rows)))
+    <thead class="table-light"><tr>@foreach($report->headers as $hi => $h)<th class="{{ isset($numCols[$hi]) ? 'text-end' : '' }}">{{ $h }}</th>@endforeach @if($pdfCol)<th></th>@endif</tr></thead>
     <tbody>
     @forelse(!empty($autoprint) ? $report->rows : $report->displayRows() as $ri => $row)
         <tr>@foreach($row as $ci => $cell)@php($href = empty($autoprint) ? $report->link($ri, $ci) : null)<td class="{{ \App\Services\Reports\Report::isNumber($cell) ? 'text-end' : '' }}" dir="auto">@if($href && (!is_numeric($cell) || $cell > 0))<a href="{{ $href }}" title="{{ t('nav.voterList') }}">{{ \App\Services\Reports\Report::fmt($cell) }}</a>@else{{ \App\Services\Reports\Report::fmt($cell) }}@endif</td>@endforeach

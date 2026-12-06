@@ -68,6 +68,8 @@ class AdminController extends Controller
             if ($isNew && AppUser::whereRaw('lower(username) = ?', [mb_strtolower((string) $data['username'])])->exists()) $val->errors()->add('username', t('validation.duplicate'));
             if (($isNew || $pass !== '') && strlen($pass) < 8) $val->errors()->add('global', t('validation.password'));
             if ($roles->isEmpty()) $val->errors()->add('global', t('admin.error.noRole'));
+            // MCD ward site: only a super admin (Administrator role) may be left without a ward
+            if (empty($data['assembly_no']) && $roles->isNotEmpty() && !\App\Support\Level::mayUseAllWards($roles->pluck('code')->all())) $val->errors()->add('assembly_no', t('admin.error.wardRequired'));
             // access area: needs an assembly; a serial range needs exactly one booth and from <= to
             $hasArea = ($data['scope_wards'] ?? null) || ($data['scope_booths'] ?? null) || ($data['scope_serial_from'] ?? null) || ($data['scope_serial_to'] ?? null);
             if ($hasArea && empty($data['assembly_no'])) $val->errors()->add('scope_wards', t('area.needsAssembly'));

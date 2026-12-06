@@ -17,8 +17,9 @@
                     <span><b>{{ $r->name }}</b> <code class="small">{{ $r->code }}</code><span class="d-block small text-muted">{{ $r->description }}</span></span></label></div>@endforeach
             </div><div class="form-text">{{ t('admin.rolesHelp') }}</div></div>
             <div class="col-md-6"><label class="form-label">{{ t('admin.assignedAssembly') }}</label>
-                <select name="assembly_no" class="form-select" data-area-assembly><option value="">{{ t('login.allAssemblies') }}</option>
+                <select name="assembly_no" class="form-select @if(isset($errors) && $errors->first('assembly_no')) is-invalid @endif" data-area-assembly><option value="">{{ t('login.allAssemblies') }}</option>
                     @foreach($assemblyList as $a)<option value="{{ $a->assembly_no }}" @selected($a->assembly_no == $item->assembly_no)>{{ $a->assembly_no }} - {{ $a->name }}</option>@endforeach</select>
+                @if(isset($errors) && $errors->first('assembly_no'))<div class="invalid-feedback d-block">{{ $errors->first('assembly_no') }}</div>@endif
                 <div class="form-text">{{ t('admin.assignedAssemblyHelp') }}</div></div>
             <div class="col-12"><div class="border rounded p-3 bg-light">
                 <div class="fw-semibold mb-1"><i class="bi bi-bounding-box"></i> {{ t('area.title') }}</div>
