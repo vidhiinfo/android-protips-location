@@ -67,9 +67,12 @@ figures are entered (Results > Entry, or a Form 20 style import) for a ward, the
 
 **Booth-wise (SEC Delhi Form 17)** is loaded ward by ward as the scanned result sheets are read. Every ward loaded
 adds up booth by booth to its official total for every candidate, and to SEC's counting-round summary round by round.
-Loaded so far: Moti Nagar assembly (AC 25) wards 89 Karam Pura (61 polling stations incl. 54A, 12 postal), 90 Moti
+Loaded so far:
+Moti Nagar assembly (AC 25) wards 89 Karam Pura (61 polling stations incl. 54A, 12 postal), 90 Moti
 Nagar (51, 3 postal) and 91 Ramesh Nagar (55, 13 postal; booths 56 onward appear as one row "56+" because the last
-page of SEC's Form 17 for that ward is missing, so only their combined counting-round total is known). Postal ballots
+page of SEC's Form 17 for that ward is missing, so only their combined counting-round total is known).
+Madipur assembly (AC 26): wards 92 Punjabi Bagh (56 polling stations, 48 postal), 93 Madipur (50, 55 postal)
+and 94 Raghubir Nagar (57, 26 postal), each matching the totals rows of its Form 17. Postal ballots
 and combined rows are shown under the booth table and are not counted as polling stations. These rows are kept in
 `seat_booth_results`, apart from `booth_results` (figures entered against the current roll's booths).
 
