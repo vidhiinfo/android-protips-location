@@ -7,6 +7,7 @@ use App\Models\Booth;
 use App\Models\BoothResult;
 use App\Models\Candidate;
 use App\Models\Election;
+use App\Models\SeatBoothResult;
 use App\Models\SeatPoll;
 use App\Models\SeatTotal;
 use App\Models\Voter;
@@ -41,6 +42,13 @@ class ResultService
             $perCand = SeatTotal::where('election_id', $e->id)->where('assembly_no', $assemblyNo)->pluck('votes', 'candidate_id')->map(fn ($v) => (int) $v)->all();
             if ($perCand) $official = SeatPoll::where('election_id', $e->id)->where('assembly_no', $assemblyNo)->first() ?? new SeatPoll();
         }
+        $officialBooths = [];   // [seq => [label, kind, note, [candidate_id => votes]]]
+        if ($official) {
+            foreach (SeatBoothResult::where('election_id', $e->id)->where('assembly_no', $assemblyNo)->orderBy('seq')->get() as $r) {
+                $officialBooths[$r->seq] ??= ['label' => $r->booth_label, 'kind' => $r->kind, 'note' => $r->note, 'votes' => []];
+                $officialBooths[$r->seq]['votes'][$r->candidate_id] = $r->votes;
+            }
+        }
         ksort($perBooth);
         $total = array_sum($perCand);
         $sorted = $cands->sortByDesc(fn ($c) => $perCand[$c->id] ?? 0)->values();
@@ -58,6 +66,15 @@ class ResultService
             $booths[] = ['booth_no' => $no, 'booth_name' => $boothNames[$no] ?? '', 'votes' => $perBooth[$no], 'total' => array_sum($votes),
                 'leader' => $leaderId ? $byId[$leaderId] ?? null : null];
         }
+        $extra = [];   // postal ballots and booths counted together: part of the result, not polling stations
+        foreach ($officialBooths as $ob) {
+            $votes = $ob['votes'];
+            arsort($votes);
+            $leaderId = array_key_first($votes);
+            $row = ['booth_no' => $ob['label'], 'booth_name' => $ob['note'] ?? '', 'votes' => $ob['votes'], 'total' => array_sum($ob['votes']),
+                'leader' => $leaderId ? $byId[$leaderId] ?? null : null, 'kind' => $ob['kind']];
+            if ($ob['kind'] === 'booth') $booths[] = $row; else $extra[] = $row;
+        }
         $boothsTotal = $wardBooths !== null ? count($wardBooths)
             : ($boothNames ? count($boothNames) : Voter::where('assembly_no', $assemblyNo)->distinct()->count('booth_no'));
         $electors = Voter::where('assembly_no', $assemblyNo)->when($ward !== null, fn ($q) => $q->where('ward_no', $ward))->count();
@@ -66,7 +83,8 @@ class ResultService
         return [
             'election' => $e, 'assembly_no' => $assemblyNo, 'ward_no' => $ward, 'assembly_name' => Assembly::where('assembly_no', $assemblyNo)->value('name') ?? '',
             'totals' => $totals, 'total_votes' => $total, 'electors' => $electors, 'booths' => $booths,
-            'booths_reported' => count($perBooth), 'booths_total' => $boothsTotal,
+            'booths_extra' => $extra,
+            'booths_reported' => $officialBooths ? count($booths) : count($perBooth), 'booths_total' => $officialBooths ? count($booths) : $boothsTotal,
             'winner' => $winner, 'runner_up' => $runner,
             'margin' => $winner ? $winner['votes'] - ($runner['votes'] ?? 0) : 0,
             'turnout' => $electors ? 100 * $total / $electors : 0,

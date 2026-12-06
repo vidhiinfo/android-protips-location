@@ -33,7 +33,7 @@
                 <td><div class="d-flex align-items-center gap-2"><div class="vote-bar flex-fill"><span style="width:{{ $tt['share'] }}%;background:{{ $tt['candidate']->partyColor() }}"></span></div>
                     <span class="small">{{ number_format($tt['share'], 2) }}</span></div></td></tr>
         @endforeach</tbody></table></div></div>
-    @if($c['official'])<p class="small text-muted"><i class="bi bi-info-circle"></i> {{ t('result.officialNote') }}@if($c['official']->source) ({{ $c['official']->source }})@endif</p>@endif
+    @if($c['official'])<p class="small text-muted"><i class="bi bi-info-circle"></i> {{ $c['booths'] ? t('result.officialBoothNote') : t('result.officialNote') }}@if($c['official']->source) ({{ $c['official']->source }})@endif</p>@endif
     <h5>{{ t('result.boothWise') }}</h5>
     <div class="table-responsive bg-white border rounded mb-4"><table class="table table-sm table-striped mb-0">
         <thead class="table-light"><tr><th>{{ t('col.boothNo') }}</th><th>{{ t('col.boothName') }}</th>
@@ -47,6 +47,11 @@
         @empty
             <tr><td colspan="20" class="text-center text-muted py-3">{{ t('result.noBooths') }}</td></tr>
         @endforelse
+        @foreach($c['booths_extra'] ?? [] as $b)
+            <tr class="table-light"><td>{{ $b['kind'] === 'postal' ? t('result.postal') : $b['booth_no'] }}</td><td class="small">{{ $b['kind'] === 'postal' ? '' : $b['booth_name'] }}</td>
+                @foreach($c['totals'] as $tt)<td class="text-end">{{ $b['votes'][$tt['candidate']->id] ?? '' }}</td>@endforeach
+                <td class="text-end fw-semibold">{{ $b['total'] }}</td><td>{{ $b['leader']?->partyShort() }}</td></tr>
+        @endforeach
         </tbody></table></div>
 </div>
 @endsection

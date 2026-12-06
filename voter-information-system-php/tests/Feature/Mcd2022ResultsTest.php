@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\{BoothResult, Candidate, Election, SeatPoll, SeatTotal};
+use App\Models\{BoothResult, Candidate, Election, SeatBoothResult, SeatPoll, SeatTotal};
 use App\Services\Results\ResultService;
 use App\Support\Level;
 use Database\Seeders\{Mcd2022ResultsSeeder, McdDemoSeeder};
@@ -34,6 +34,9 @@ class Mcd2022ResultsTest extends TestCase
             $this->assertSame($w['valid'], array_sum(array_column($w['candidates'], 'votes')), "ward {$w['ward_no']}");
             $this->assertSame('NOTA', end($w['candidates'])['party']);
             $this->assertSame(range(1, count($w['candidates'])), array_column($w['candidates'], 'ballot_no'));
+            foreach ($w['candidates'] as $i => $c) {
+                if (isset($w['booths'])) $this->assertSame($c['votes'], array_sum(array_map(fn ($b) => $b['votes'][$i], $w['booths'])), "ward {$w['ward_no']} booth-wise");
+            }
         }
     }
 
@@ -81,5 +84,34 @@ class Mcd2022ResultsTest extends TestCase
         $c = app(ResultService::class)->contest($e, 90);
         $this->assertNull($c['official']);
         $this->assertSame(7, $c['total_votes']);
+    }
+
+    public function test_moti_nagar_wards_booth_wise_from_form_17(): void
+    {
+        $e = $this->election();
+        $svc = app(ResultService::class);
+        foreach ([89 => [61, 12], 90 => [51, 3], 91 => [55, 13]] as $ward => [$booths, $postal]) {
+            $c = $svc->contest($e, $ward);
+            $this->assertCount($booths, $c['booths'], "ward $ward polling stations");
+            $this->assertSame([$booths, $booths], [$c['booths_reported'], $c['booths_total']]);
+            $all = array_merge($c['booths'], $c['booths_extra']);
+            $this->assertSame($c['total_votes'], array_sum(array_column($all, 'total')), "ward $ward booth rows add up to the official total");
+            foreach ($c['totals'] as $t) $this->assertSame($t['votes'], array_sum(array_map(fn ($b) => $b['votes'][$t['candidate']->id] ?? 0, $all)));
+            $post = array_values(array_filter($c['booths_extra'], fn ($b) => $b['kind'] === 'postal'));
+            $this->assertSame($postal, $post[0]['total']);
+        }
+        $c = $svc->contest($e, 89);
+        $this->assertContains('54A', array_column($c['booths'], 'booth_no'));
+        $b1 = $c['booths'][0];
+        $this->assertSame(['1', 423], [$b1['booth_no'], $b1['total']]);
+        $this->assertSame('AAP', $b1['leader']->partyShort());   // booth 1: RAKESH JOSHI (AAP) 205, RAJEEV GIROTRA (BJP) 185
+        $this->assertSame(['56+'], array_column(array_filter($svc->contest($e, 91)['booths_extra'], fn ($b) => $b['kind'] === 'combined'), 'booth_no'));
+        $this->assertSame([], $svc->contest($e, 1)['booths'], 'wards not read yet keep ward totals only');
+        $this->post('/login', ['username' => 'admin', 'password' => 'admin@123', 'assemblyNo' => 90])->assertRedirect();
+        $html = $this->get("/results/contest?electionId={$e->id}&assemblyNo=90")->assertOk()->getContent();
+        $this->assertStringContainsString('Postal ballots', $html);
+        $this->assertStringContainsString('booth-wise figures from the official result sheets', $html);
+        (new Mcd2022ResultsSeeder())->run();
+        $this->assertSame((62 * 5) + (52 * 6) + (57 * 8), SeatBoothResult::where('election_id', $e->id)->count(), 'reload replaces, not duplicates');
     }
 }

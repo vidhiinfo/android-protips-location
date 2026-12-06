@@ -2182,5 +2182,7 @@
 "settings.h.first_voter_whatsapp": "Typed in for the worker when they press WhatsApp in Reports > First-time voters. {name} {age} {booth} {from}; {link} is the link to the voter's own greeting letter (valid for the days set under Birthday letter link).",
 "result.official": "Official result",
 "result.rejectedVotes": "Rejected",
-"result.officialNote": "Ward / seat totals from the official return of election; booth-wise figures not loaded"
+"result.officialNote": "Ward / seat totals from the official return of election; booth-wise figures not loaded",
+"result.postal": "Postal ballots",
+"result.officialBoothNote": "Ward / seat totals and booth-wise figures from the official result sheets"
 }

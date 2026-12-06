@@ -65,6 +65,14 @@ or `php artisan migrate && php artisan db:seed --class=Mcd2022ResultsSeeder` (da
 These are ward totals: Results > Contest shows "Official result" instead of booths reported. When booth-wise
 figures are entered (Results > Entry, or a Form 20 style import) for a ward, they take its place.
 
+**Booth-wise (SEC Delhi Form 17)** is loaded ward by ward as the scanned result sheets are read. Every ward loaded
+adds up booth by booth to its official total for every candidate, and to SEC's counting-round summary round by round.
+Loaded so far: Moti Nagar assembly (AC 25) wards 89 Karam Pura (61 polling stations incl. 54A, 12 postal), 90 Moti
+Nagar (51, 3 postal) and 91 Ramesh Nagar (55, 13 postal; booths 56 onward appear as one row "56+" because the last
+page of SEC's Form 17 for that ward is missing, so only their combined counting-round total is known). Postal ballots
+and combined rows are shown under the booth table and are not counted as polling stations. These rows are kept in
+`seat_booth_results`, apart from `booth_results` (figures entered against the current roll's booths).
+
 Notes kept with the data (`seat_polls.note`): ward 27 (the sheet's valid figure includes 8 rejected postal ballots);
 wards 62 and 63 (SEC's Form 18 file for them is ward 61's sheet, so totals are from the Form 17 result sheet);
 wards 132 and 165 (two candidates with the same name, matched by ballot order and the declared winner);
