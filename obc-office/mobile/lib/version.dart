@@ -1,6 +1,6 @@
 /// Keep in step with `version:` in pubspec.yaml. Used to tell users when the
 /// office has uploaded a newer app (Administration → Mobile App on the portal).
-const kAppVersion = '1.1.0';
+const kAppVersion = '1.2.0';
 
 /// True when [latest] (e.g. "1.2.0") is newer than [current].
 bool isNewerVersion(String? latest, [String current = kAppVersion]) {
