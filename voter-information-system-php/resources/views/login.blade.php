@@ -55,7 +55,8 @@
             <ul class="login-points list-unstyled d-none d-lg-block mb-0">
                 <li><i class="bi bi-translate"></i> <span>{{ t('login.banner.point1') }}</span></li>
                 <li><i class="bi bi-bar-chart-line"></i> <span>{{ t('login.banner.point2') }}</span></li>
-                @if(config('voters.messaging.enabled', true))<li><i class="bi bi-chat-dots"></i> <span>{{ t('login.banner.point3') }}</span></li>@endif
+                @if($mcd)<li><i class="bi bi-trophy"></i> <span>{{ t('login.mcd.point3') }}</span></li>
+                @elseif(config('voters.messaging.enabled', true))<li><i class="bi bi-chat-dots"></i> <span>{{ t('login.banner.point3') }}</span></li>@endif
             </ul>
             @endif
         </div>

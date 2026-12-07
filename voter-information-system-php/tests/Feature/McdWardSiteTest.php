@@ -48,6 +48,8 @@ class McdWardSiteTest extends TestCase
         $this->assertStringContainsString('MCD Election', $html);
         $this->assertMatchesRegularExpression('#<b>250</b>\s*Wards#', $html);
         $this->assertStringContainsString('delhi-skyline.svg', $html);
+        $this->assertStringContainsString('MCD 2022 results built in', $html);
+        $this->assertStringNotContainsString('WhatsApp', $html);
         $this->assertStringContainsString('>Ward</label>', $html);
         $this->assertStringContainsString('All Wards', $html);
         $this->assertStringContainsString('90 - Moti Nagar', $html);
