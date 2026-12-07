@@ -90,5 +90,10 @@
 "settings.h.label_state": "Printed before the pincode, e.g. दिल्ली. Empty = the state in Masters > Wards.",
 "login.level.wards": "{0} wards",
 "login.error.allWards": "\"All Wards\" is for the super admin only. Choose your ward.",
-"admin.error.wardRequired": "Choose the ward: only a super admin (Administrator role) can work on All Wards."
+"admin.error.wardRequired": "Choose the ward: only a super admin (Administrator role) can work on All Wards.",
+"login.mcd.kicker": "MCD Election",
+"login.mcd.sub": "Municipal Corporation of Delhi · Ward-wise",
+"login.mcd.wards": "Wards",
+"login.mcd.zones": "Zones",
+"login.mcd.delhi": "Delhi"
 }

@@ -3,7 +3,7 @@
 <head>@include('layouts.head', ['title' => t('login.title')])</head>
 @php($ls = config('voters.branding.level') === 'loksabha')
 @php($mcd = \App\Support\Level::mcd())
-<body class="login-page">
+<body class="login-page{{ $mcd ? ' login-mcd' : '' }}">
 <div class="container-fluid p-0"><div class="row g-0 min-vh-100">
     <div class="col-lg-7 login-banner {{ $ls ? 'login-banner-ls' : ($mcd ? 'login-banner-mcd' : '') }} d-flex flex-column">
         <div class="login-banner-inner flex-grow-1 d-flex flex-column justify-content-center">
@@ -20,11 +20,24 @@
                 @if($branding['organisation'])<span class="login-rep-name">{{ $branding['organisation'] }}</span>@endif
             </div>
             @endif
-            @if($ls || $mcd || config('voters.branding.constituency'))
+            @if($ls || config('voters.branding.constituency'))
             <div class="login-level mb-3"><span class="login-level-tag"><i class="bi bi-{{ $ls ? 'bank2' : ($mcd ? 'buildings' : 'building') }}"></i> {{ t($ls ? 'login.level.loksabha' : 'login.level.assembly') }}</span>
                 @if(config('voters.branding.constituency'))<span class="login-level-name">{{ config('voters.branding.constituency') }}</span>@endif
                 @if($ls && count($loginAssemblies))<span class="login-level-count">{{ t('login.level.segments', count($loginAssemblies)) }}</span>@endif
                 @if($mcd && count($loginAssemblies))<span class="login-level-count">{{ t('login.level.wards', count($loginAssemblies)) }}</span>@endif</div>
+            @endif
+            @if($mcd)
+            {{-- MCD ward site: election title, Delhi at dusk --}}
+            <div class="mcd-hero mb-3">
+                <span class="mcd-kicker">{{ t('login.mcd.kicker') }}</span>
+                <span class="mcd-year">2027</span>
+                <span class="mcd-sub">{{ t('login.mcd.sub') }}</span>
+            </div>
+            <div class="mcd-stats mb-4">
+                <span class="mcd-stat"><b>{{ count($loginAssemblies) ?: 250 }}</b> {{ t('login.mcd.wards') }}</span>
+                <span class="mcd-stat"><b>12</b> {{ t('login.mcd.zones') }}</span>
+                <span class="mcd-stat"><i class="bi bi-geo-alt-fill"></i> {{ t('login.mcd.delhi') }}</span>
+            </div>
             @endif
             <h1 class="login-title">{{ t($ls ? 'login.banner.titleLs' : 'login.banner.title') }}</h1>
             <p class="login-tagline">{{ t($ls ? 'login.banner.taglineLs' : 'login.banner.tagline') }}</p>
@@ -38,7 +51,7 @@
                 @endforeach
             </div>
             @else
-            <img class="login-illustration d-none d-lg-block" src="{{ asset(ltrim($branding['banner_image'], '/')) }}" alt="" aria-hidden="true">
+            @unless($mcd)<img class="login-illustration d-none d-lg-block" src="{{ asset(ltrim($branding['banner_image'], '/')) }}" alt="" aria-hidden="true">@endunless
             <ul class="login-points list-unstyled d-none d-lg-block mb-0">
                 <li><i class="bi bi-translate"></i> <span>{{ t('login.banner.point1') }}</span></li>
                 <li><i class="bi bi-bar-chart-line"></i> <span>{{ t('login.banner.point2') }}</span></li>
@@ -46,6 +59,7 @@
             </ul>
             @endif
         </div>
+        @if($mcd)<img class="mcd-skyline" src="{{ asset('images/delhi-skyline.svg') }}" alt="" aria-hidden="true">@endif
         <div class="login-stripe" aria-hidden="true"><span></span><span></span><span></span></div>
     </div>
     <div class="col-lg-5 d-flex flex-column login-form-col">
@@ -53,6 +67,7 @@
         <div class="flex-grow-1 d-flex align-items-center justify-content-center px-3 pb-5">
             <div class="login-card w-100">
                 @if($branding['logo'])<img src="{{ asset(ltrim($branding['logo'], '/')) }}" alt="" class="login-logo mb-3">@endif
+                @if($mcd)<span class="mcd-form-tag mb-3"><i class="bi bi-check2-square"></i> {{ t('login.mcd.kicker') }} 2027</span>@endif
                 <h2 class="h3 mb-1">{{ t('login.welcome') }}</h2>
                 <p class="text-muted mb-4">{{ t('login.subtitle') }}</p>
                 <div class="alert alert-danger py-2 d-none" data-cookie-warning><i class="bi bi-exclamation-octagon"></i> {{ t('login.cookies') }}</div>

@@ -82,8 +82,36 @@ a.house-link:hover { border-bottom-style: solid; }
   background: radial-gradient(1200px 600px at 10% 0%, #1f9a8a 0%, rgba(31,154,138,0) 60%),
               linear-gradient(135deg, #073b3a 0%, #0b5a55 55%, #11786f 100%);
 }
-.login-banner-mcd { background: linear-gradient(135deg, #1d3a8a 0%, #2456c7 55%, #0f7a6b 100%); }
-.login-banner-mcd .login-level-tag { color: #10276a; background: #ffd23f; }
+/* MCD ward site: "MCD Election 2027", Delhi at dusk (maroon sky, saffron glow, monuments skyline) */
+.login-banner-mcd {
+  background: radial-gradient(900px 420px at 55% 100%, rgba(255,140,66,.55) 0%, rgba(255,140,66,0) 70%),
+              linear-gradient(180deg, #3b0a17 0%, #6d1426 45%, #a3292f 78%, #d9622b 100%);
+}
+.login-banner-mcd::after { display: none; }
+.login-banner-mcd .login-banner-inner { padding-bottom: clamp(9rem, 18vw, 13rem); }
+.login-banner-mcd .login-level-tag { color: #4a0e1e; background: #ffb703; }
+.mcd-hero { display: flex; flex-direction: column; line-height: 1; }
+.mcd-kicker { font-weight: 800; letter-spacing: .32em; text-transform: uppercase; font-size: clamp(.95rem, 1.4vw, 1.2rem); color: #ffd6a0; }
+.mcd-year { font-weight: 900; font-size: clamp(4rem, 9vw, 7.5rem); letter-spacing: -.02em; margin: .1rem 0 .2rem;
+  background: linear-gradient(180deg, #fff3d6 0%, #ffc04d 55%, #ff8a1f 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 6px 18px rgba(0,0,0,.25)); }
+.mcd-sub { font-size: clamp(.95rem, 1.3vw, 1.1rem); font-weight: 600; opacity: .9; }
+.mcd-stats { display: flex; flex-wrap: wrap; gap: .5rem; }
+.mcd-stat { display: inline-flex; align-items: center; gap: .4rem; padding: .35rem .85rem; border-radius: 999px; font-size: .9rem;
+  background: rgba(255,255,255,.12); border: 1px solid rgba(255,214,160,.35); }
+.mcd-stat b { color: #ffc04d; font-size: 1.05rem; }
+.login-banner-mcd .login-title { font-size: clamp(1.35rem, 2.1vw, 2rem); }
+.login-banner-mcd .login-points i { background: rgba(255,183,3,.18); color: #ffc04d; }
+.mcd-skyline { position: absolute; left: 0; right: 0; bottom: 6px; width: 100%; height: clamp(150px, 22vw, 260px); object-fit: cover;
+  object-position: bottom; pointer-events: none; z-index: 0; }
+.login-mcd, .login-mcd .login-form-col { background: #fbf6f0; }
+.mcd-form-tag { display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .75rem; border-radius: 999px; font-size: .8rem; font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase; color: #8c1d2c; background: #fde7d3; border: 1px solid #f6c9a4; }
+.login-mcd .login-btn { background: #8c1d2c; border-color: #8c1d2c; box-shadow: 0 .5rem 1rem rgba(140,29,44,.28); }
+.login-mcd .login-btn:hover, .login-mcd .login-btn:focus { background: #6d1426; border-color: #6d1426; }
+.login-mcd .form-control:focus, .login-mcd .form-select:focus { border-color: #d9622b; box-shadow: 0 0 0 .25rem rgba(217,98,43,.2); }
+.login-mcd .login-form-col a { color: #8c1d2c; }
+@media (max-width: 991.98px) { .login-banner-mcd .login-banner-inner { padding-bottom: 8rem; } }
 .login-banner-ls::after { background: radial-gradient(circle, rgba(255,214,102,.30), rgba(255,214,102,0) 65%); }
 .login-level { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .login-level-tag { display: inline-flex; align-items: center; gap: .4rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;

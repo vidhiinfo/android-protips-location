@@ -45,8 +45,9 @@ class McdWardSiteTest extends TestCase
     {
         $html = html_entity_decode($this->get('/login')->assertOk()->getContent());
         $this->assertStringContainsString('login-banner-mcd', $html);
-        $this->assertStringContainsString('MCD Ward', $html);
-        $this->assertStringContainsString('250 wards', $html);
+        $this->assertStringContainsString('MCD Election', $html);
+        $this->assertMatchesRegularExpression('#<b>250</b>\s*Wards#', $html);
+        $this->assertStringContainsString('delhi-skyline.svg', $html);
         $this->assertStringContainsString('>Ward</label>', $html);
         $this->assertStringContainsString('All Wards', $html);
         $this->assertStringContainsString('90 - Moti Nagar', $html);
