@@ -90,7 +90,7 @@ class Mcd2022ResultsTest extends TestCase
     {
         $e = $this->election();
         $svc = app(ResultService::class);
-        foreach ([89 => [61, 12], 90 => [51, 3], 91 => [55, 13], 92 => [56, 48], 93 => [50, 55], 94 => [57, 26], 95 => [61, 11], 96 => [58, 18], 97 => [47, 12]] as $ward => [$booths, $postal]) {
+        foreach ([85 => [55, 5], 86 => [46, 16], 87 => [46, 12], 88 => [42, 1], 89 => [61, 12], 90 => [51, 3], 91 => [55, 13], 92 => [56, 48], 93 => [50, 55], 94 => [57, 26], 95 => [61, 11], 96 => [58, 18], 97 => [47, 12]] as $ward => [$booths, $postal]) {
             $c = $svc->contest($e, $ward);
             $this->assertCount($booths, $c['booths'], "ward $ward polling stations");
             $this->assertSame([$booths, $booths], [$c['booths_reported'], $c['booths_total']]);
@@ -112,6 +112,6 @@ class Mcd2022ResultsTest extends TestCase
         $this->assertStringContainsString('Postal ballots', $html);
         $this->assertStringContainsString('booth-wise figures from the official result sheets', $html);
         (new Mcd2022ResultsSeeder())->run();
-        $this->assertSame((62 * 5) + (52 * 6) + (57 * 8) + (57 * 5) + (51 * 8) + (58 * 4) + (62 * 8) + (59 * 5) + (48 * 7), SeatBoothResult::where('election_id', $e->id)->count(), 'reload replaces, not duplicates');
+        $this->assertSame((56 * 6) + (47 * 6) + (47 * 4) + (43 * 5) + (62 * 5) + (52 * 6) + (57 * 8) + (57 * 5) + (51 * 8) + (58 * 4) + (62 * 8) + (59 * 5) + (48 * 7), SeatBoothResult::where('election_id', $e->id)->count(), 'reload replaces, not duplicates');
     }
 }

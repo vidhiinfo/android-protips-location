@@ -68,6 +68,9 @@ figures are entered (Results > Entry, or a Form 20 style import) for a ward, the
 **Booth-wise (SEC Delhi Form 17)** is loaded ward by ward as the scanned result sheets are read. Every ward loaded
 adds up booth by booth to its official total for every candidate, and to SEC's counting-round summary round by round.
 Loaded so far:
+Patel Nagar assembly (AC 24): wards 85 West Patel Nagar (55 polling stations, 5 postal), 86 East Patel Nagar
+(46, 16 postal), 87 Ranjeet Nagar (46, 12 postal) and 88 Baljeet Nagar (42, 1 postal), each matching the totals rows
+of its Form 17.
 Moti Nagar assembly (AC 25) wards 89 Karam Pura (61 polling stations incl. 54A, 12 postal), 90 Moti
 Nagar (51, 3 postal) and 91 Ramesh Nagar (55, 13 postal; booths 56 onward appear as one row "56+" because the last
 page of SEC's Form 17 for that ward is missing, so only their combined counting-round total is known).

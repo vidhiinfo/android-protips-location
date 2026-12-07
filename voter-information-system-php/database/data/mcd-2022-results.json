@@ -5470,7 +5470,738 @@
      "symbol": "",
      "votes": 274
     }
-   ]
+   ],
+   "booths": [
+    {
+     "booth": "1",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      12,
+      236,
+      75,
+      359,
+      4,
+      9
+     ]
+    },
+    {
+     "booth": "2",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      22,
+      288,
+      47,
+      365,
+      39,
+      3
+     ]
+    },
+    {
+     "booth": "3",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      41,
+      201,
+      48,
+      252,
+      33,
+      6
+     ]
+    },
+    {
+     "booth": "4",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      4,
+      161,
+      25,
+      246,
+      7,
+      3
+     ]
+    },
+    {
+     "booth": "5",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      17,
+      157,
+      17,
+      250,
+      20,
+      4
+     ]
+    },
+    {
+     "booth": "6",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      32,
+      118,
+      34,
+      301,
+      20,
+      1
+     ]
+    },
+    {
+     "booth": "7",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      18,
+      248,
+      40,
+      295,
+      15,
+      3
+     ]
+    },
+    {
+     "booth": "8",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      9,
+      157,
+      14,
+      162,
+      9,
+      2
+     ]
+    },
+    {
+     "booth": "9",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      9,
+      178,
+      10,
+      183,
+      6,
+      1
+     ]
+    },
+    {
+     "booth": "10",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      5,
+      142,
+      58,
+      190,
+      2,
+      6
+     ]
+    },
+    {
+     "booth": "11",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      1,
+      154,
+      123,
+      236,
+      4,
+      3
+     ]
+    },
+    {
+     "booth": "12",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      4,
+      193,
+      87,
+      253,
+      1,
+      7
+     ]
+    },
+    {
+     "booth": "13",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      3,
+      150,
+      85,
+      121,
+      1,
+      2
+     ]
+    },
+    {
+     "booth": "14",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      0,
+      282,
+      45,
+      216,
+      11,
+      6
+     ]
+    },
+    {
+     "booth": "15",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      1,
+      314,
+      53,
+      280,
+      36,
+      9
+     ]
+    },
+    {
+     "booth": "16",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      1,
+      268,
+      83,
+      319,
+      3,
+      8
+     ]
+    },
+    {
+     "booth": "17",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      8,
+      159,
+      51,
+      153,
+      1,
+      8
+     ]
+    },
+    {
+     "booth": "18",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      2,
+      157,
+      68,
+      171,
+      2,
+      5
+     ]
+    },
+    {
+     "booth": "19",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      3,
+      169,
+      58,
+      163,
+      3,
+      10
+     ]
+    },
+    {
+     "booth": "20",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      0,
+      75,
+      31,
+      90,
+      4,
+      0
+     ]
+    },
+    {
+     "booth": "21",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      3,
+      152,
+      85,
+      238,
+      0,
+      1
+     ]
+    },
+    {
+     "booth": "22",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      10,
+      99,
+      133,
+      317,
+      2,
+      7
+     ]
+    },
+    {
+     "booth": "23",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      12,
+      83,
+      163,
+      283,
+      2,
+      3
+     ]
+    },
+    {
+     "booth": "24",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      9,
+      84,
+      165,
+      331,
+      3,
+      3
+     ]
+    },
+    {
+     "booth": "25",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      7,
+      60,
+      98,
+      290,
+      5,
+      1
+     ]
+    },
+    {
+     "booth": "26",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      4,
+      61,
+      70,
+      175,
+      2,
+      3
+     ]
+    },
+    {
+     "booth": "27",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      2,
+      296,
+      20,
+      299,
+      9,
+      12
+     ]
+    },
+    {
+     "booth": "28",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      4,
+      244,
+      26,
+      335,
+      12,
+      3
+     ]
+    },
+    {
+     "booth": "29",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      12,
+      233,
+      25,
+      307,
+      22,
+      3
+     ]
+    },
+    {
+     "booth": "30",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      10,
+      181,
+      20,
+      278,
+      14,
+      8
+     ]
+    },
+    {
+     "booth": "31",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      13,
+      231,
+      29,
+      346,
+      15,
+      3
+     ]
+    },
+    {
+     "booth": "32",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      11,
+      175,
+      24,
+      218,
+      22,
+      8
+     ]
+    },
+    {
+     "booth": "33",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      10,
+      234,
+      26,
+      249,
+      25,
+      6
+     ]
+    },
+    {
+     "booth": "34",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      14,
+      151,
+      11,
+      181,
+      19,
+      4
+     ]
+    },
+    {
+     "booth": "35",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      5,
+      232,
+      16,
+      274,
+      14,
+      5
+     ]
+    },
+    {
+     "booth": "36",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      42,
+      148,
+      23,
+      555,
+      48,
+      4
+     ]
+    },
+    {
+     "booth": "37",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      20,
+      131,
+      30,
+      391,
+      54,
+      4
+     ]
+    },
+    {
+     "booth": "38",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      25,
+      189,
+      27,
+      383,
+      69,
+      8
+     ]
+    },
+    {
+     "booth": "39",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      18,
+      182,
+      13,
+      450,
+      54,
+      3
+     ]
+    },
+    {
+     "booth": "40",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      19,
+      170,
+      25,
+      382,
+      48,
+      5
+     ]
+    },
+    {
+     "booth": "41",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      24,
+      203,
+      31,
+      371,
+      41,
+      3
+     ]
+    },
+    {
+     "booth": "42",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      33,
+      191,
+      24,
+      488,
+      44,
+      7
+     ]
+    },
+    {
+     "booth": "43",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      11,
+      260,
+      31,
+      302,
+      29,
+      7
+     ]
+    },
+    {
+     "booth": "44",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      6,
+      285,
+      43,
+      387,
+      17,
+      6
+     ]
+    },
+    {
+     "booth": "45",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      13,
+      192,
+      100,
+      401,
+      4,
+      10
+     ]
+    },
+    {
+     "booth": "46",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      11,
+      248,
+      58,
+      282,
+      5,
+      5
+     ]
+    },
+    {
+     "booth": "47",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      6,
+      164,
+      26,
+      237,
+      1,
+      4
+     ]
+    },
+    {
+     "booth": "48",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      3,
+      289,
+      33,
+      388,
+      3,
+      8
+     ]
+    },
+    {
+     "booth": "49",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      7,
+      212,
+      45,
+      420,
+      1,
+      10
+     ]
+    },
+    {
+     "booth": "50",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      11,
+      288,
+      49,
+      381,
+      5,
+      9
+     ]
+    },
+    {
+     "booth": "51",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      9,
+      293,
+      72,
+      382,
+      1,
+      4
+     ]
+    },
+    {
+     "booth": "52",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      10,
+      284,
+      71,
+      281,
+      3,
+      3
+     ]
+    },
+    {
+     "booth": "53",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      10,
+      167,
+      14,
+      140,
+      0,
+      3
+     ]
+    },
+    {
+     "booth": "54",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      4,
+      131,
+      28,
+      268,
+      2,
+      4
+     ]
+    },
+    {
+     "booth": "55",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      3,
+      114,
+      26,
+      166,
+      0,
+      1
+     ]
+    },
+    {
+     "booth": "Postal",
+     "kind": "postal",
+     "note": null,
+     "votes": [
+      0,
+      2,
+      1,
+      1,
+      1,
+      0
+     ]
+    }
+   ],
+   "booth_source": "SEC Delhi Form 17 (result sheet) and its counting-round summary"
   },
   {
    "ward_no": 86,
@@ -5529,7 +6260,621 @@
      "symbol": "",
      "votes": 211
     }
-   ]
+   ],
+   "booths": [
+    {
+     "booth": "1",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      180,
+      19,
+      323,
+      54,
+      1,
+      10
+     ]
+    },
+    {
+     "booth": "2",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      186,
+      44,
+      375,
+      18,
+      6,
+      6
+     ]
+    },
+    {
+     "booth": "3",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      239,
+      22,
+      282,
+      5,
+      1,
+      1
+     ]
+    },
+    {
+     "booth": "4",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      351,
+      14,
+      324,
+      7,
+      0,
+      2
+     ]
+    },
+    {
+     "booth": "5",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      203,
+      26,
+      204,
+      8,
+      7,
+      3
+     ]
+    },
+    {
+     "booth": "6",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      175,
+      8,
+      149,
+      3,
+      0,
+      1
+     ]
+    },
+    {
+     "booth": "7",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      119,
+      19,
+      184,
+      7,
+      1,
+      1
+     ]
+    },
+    {
+     "booth": "8",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      182,
+      26,
+      232,
+      8,
+      3,
+      1
+     ]
+    },
+    {
+     "booth": "9",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      203,
+      25,
+      284,
+      5,
+      21,
+      3
+     ]
+    },
+    {
+     "booth": "10",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      195,
+      14,
+      338,
+      3,
+      1,
+      4
+     ]
+    },
+    {
+     "booth": "11",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      159,
+      14,
+      289,
+      2,
+      1,
+      4
+     ]
+    },
+    {
+     "booth": "12",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      91,
+      7,
+      230,
+      4,
+      1,
+      4
+     ]
+    },
+    {
+     "booth": "13",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      100,
+      8,
+      137,
+      3,
+      0,
+      1
+     ]
+    },
+    {
+     "booth": "14",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      253,
+      25,
+      332,
+      4,
+      11,
+      9
+     ]
+    },
+    {
+     "booth": "15",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      193,
+      17,
+      344,
+      18,
+      0,
+      5
+     ]
+    },
+    {
+     "booth": "16",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      220,
+      33,
+      353,
+      7,
+      1,
+      2
+     ]
+    },
+    {
+     "booth": "17",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      263,
+      31,
+      295,
+      10,
+      4,
+      4
+     ]
+    },
+    {
+     "booth": "18",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      187,
+      20,
+      381,
+      17,
+      1,
+      4
+     ]
+    },
+    {
+     "booth": "19",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      193,
+      28,
+      322,
+      5,
+      0,
+      3
+     ]
+    },
+    {
+     "booth": "20",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      181,
+      25,
+      266,
+      4,
+      0,
+      9
+     ]
+    },
+    {
+     "booth": "21",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      156,
+      11,
+      143,
+      2,
+      0,
+      0
+     ]
+    },
+    {
+     "booth": "22",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      209,
+      10,
+      213,
+      1,
+      0,
+      4
+     ]
+    },
+    {
+     "booth": "23",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      97,
+      18,
+      82,
+      0,
+      0,
+      4
+     ]
+    },
+    {
+     "booth": "24",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      386,
+      23,
+      249,
+      3,
+      0,
+      7
+     ]
+    },
+    {
+     "booth": "25",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      313,
+      13,
+      282,
+      0,
+      0,
+      13
+     ]
+    },
+    {
+     "booth": "26",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      324,
+      13,
+      253,
+      0,
+      0,
+      6
+     ]
+    },
+    {
+     "booth": "27",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      340,
+      19,
+      327,
+      3,
+      1,
+      4
+     ]
+    },
+    {
+     "booth": "28",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      342,
+      10,
+      201,
+      0,
+      2,
+      5
+     ]
+    },
+    {
+     "booth": "29",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      366,
+      16,
+      247,
+      1,
+      1,
+      9
+     ]
+    },
+    {
+     "booth": "30",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      224,
+      14,
+      155,
+      0,
+      1,
+      5
+     ]
+    },
+    {
+     "booth": "31",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      203,
+      8,
+      109,
+      1,
+      0,
+      3
+     ]
+    },
+    {
+     "booth": "32",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      222,
+      14,
+      132,
+      2,
+      0,
+      7
+     ]
+    },
+    {
+     "booth": "33",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      312,
+      22,
+      215,
+      0,
+      1,
+      5
+     ]
+    },
+    {
+     "booth": "34",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      213,
+      19,
+      137,
+      0,
+      0,
+      2
+     ]
+    },
+    {
+     "booth": "35",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      119,
+      15,
+      70,
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "booth": "36",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      129,
+      6,
+      105,
+      1,
+      0,
+      4
+     ]
+    },
+    {
+     "booth": "37",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      163,
+      16,
+      97,
+      0,
+      1,
+      5
+     ]
+    },
+    {
+     "booth": "38",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      287,
+      19,
+      204,
+      2,
+      1,
+      10
+     ]
+    },
+    {
+     "booth": "39",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      168,
+      11,
+      132,
+      3,
+      0,
+      2
+     ]
+    },
+    {
+     "booth": "40",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      221,
+      16,
+      138,
+      1,
+      0,
+      9
+     ]
+    },
+    {
+     "booth": "41",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      256,
+      19,
+      168,
+      0,
+      0,
+      15
+     ]
+    },
+    {
+     "booth": "42",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      218,
+      15,
+      129,
+      1,
+      1,
+      2
+     ]
+    },
+    {
+     "booth": "43",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      123,
+      8,
+      86,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "booth": "44",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      167,
+      22,
+      130,
+      1,
+      0,
+      2
+     ]
+    },
+    {
+     "booth": "45",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      196,
+      24,
+      188,
+      0,
+      1,
+      9
+     ]
+    },
+    {
+     "booth": "46",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      83,
+      25,
+      145,
+      0,
+      0,
+      2
+     ]
+    },
+    {
+     "booth": "Postal",
+     "kind": "postal",
+     "note": null,
+     "votes": [
+      8,
+      2,
+      6,
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "booth_source": "SEC Delhi Form 17 (result sheet) and its counting-round summary"
   },
   {
    "ward_no": 87,
@@ -5572,7 +6917,527 @@
      "symbol": "",
      "votes": 178
     }
-   ]
+   ],
+   "booths": [
+    {
+     "booth": "1",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      208,
+      7,
+      373,
+      1
+     ]
+    },
+    {
+     "booth": "2",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      212,
+      33,
+      329,
+      6
+     ]
+    },
+    {
+     "booth": "3",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      178,
+      13,
+      314,
+      6
+     ]
+    },
+    {
+     "booth": "4",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      190,
+      8,
+      238,
+      1
+     ]
+    },
+    {
+     "booth": "5",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      193,
+      14,
+      282,
+      6
+     ]
+    },
+    {
+     "booth": "6",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      146,
+      18,
+      333,
+      5
+     ]
+    },
+    {
+     "booth": "7",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      141,
+      12,
+      281,
+      2
+     ]
+    },
+    {
+     "booth": "8",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      216,
+      15,
+      365,
+      6
+     ]
+    },
+    {
+     "booth": "9",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      147,
+      32,
+      350,
+      2
+     ]
+    },
+    {
+     "booth": "10",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      202,
+      53,
+      370,
+      3
+     ]
+    },
+    {
+     "booth": "11",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      136,
+      36,
+      311,
+      4
+     ]
+    },
+    {
+     "booth": "12",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      89,
+      13,
+      349,
+      3
+     ]
+    },
+    {
+     "booth": "13",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      110,
+      21,
+      490,
+      0
+     ]
+    },
+    {
+     "booth": "14",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      190,
+      19,
+      238,
+      1
+     ]
+    },
+    {
+     "booth": "15",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      79,
+      11,
+      239,
+      5
+     ]
+    },
+    {
+     "booth": "16",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      93,
+      14,
+      342,
+      1
+     ]
+    },
+    {
+     "booth": "17",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      87,
+      15,
+      696,
+      1
+     ]
+    },
+    {
+     "booth": "18",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      24,
+      17,
+      455,
+      2
+     ]
+    },
+    {
+     "booth": "19",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      129,
+      26,
+      417,
+      5
+     ]
+    },
+    {
+     "booth": "20",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      70,
+      8,
+      211,
+      1
+     ]
+    },
+    {
+     "booth": "21",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      7,
+      23,
+      906,
+      1
+     ]
+    },
+    {
+     "booth": "22",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      99,
+      29,
+      295,
+      1
+     ]
+    },
+    {
+     "booth": "23",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      126,
+      22,
+      265,
+      8
+     ]
+    },
+    {
+     "booth": "24",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      51,
+      19,
+      125,
+      1
+     ]
+    },
+    {
+     "booth": "25",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      168,
+      14,
+      307,
+      6
+     ]
+    },
+    {
+     "booth": "26",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      179,
+      20,
+      244,
+      7
+     ]
+    },
+    {
+     "booth": "27",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      280,
+      50,
+      385,
+      6
+     ]
+    },
+    {
+     "booth": "28",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      149,
+      40,
+      164,
+      5
+     ]
+    },
+    {
+     "booth": "29",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      210,
+      12,
+      267,
+      4
+     ]
+    },
+    {
+     "booth": "30",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      366,
+      21,
+      186,
+      5
+     ]
+    },
+    {
+     "booth": "31",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      214,
+      13,
+      234,
+      1
+     ]
+    },
+    {
+     "booth": "32",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      192,
+      7,
+      185,
+      2
+     ]
+    },
+    {
+     "booth": "33",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      133,
+      20,
+      229,
+      0
+     ]
+    },
+    {
+     "booth": "34",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      289,
+      15,
+      253,
+      11
+     ]
+    },
+    {
+     "booth": "35",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      208,
+      10,
+      283,
+      6
+     ]
+    },
+    {
+     "booth": "36",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      184,
+      30,
+      352,
+      4
+     ]
+    },
+    {
+     "booth": "37",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      337,
+      24,
+      281,
+      5
+     ]
+    },
+    {
+     "booth": "38",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      146,
+      22,
+      381,
+      2
+     ]
+    },
+    {
+     "booth": "39",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      224,
+      14,
+      367,
+      5
+     ]
+    },
+    {
+     "booth": "40",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      213,
+      12,
+      334,
+      8
+     ]
+    },
+    {
+     "booth": "41",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      161,
+      21,
+      387,
+      6
+     ]
+    },
+    {
+     "booth": "42",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      141,
+      11,
+      202,
+      1
+     ]
+    },
+    {
+     "booth": "43",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      301,
+      11,
+      252,
+      11
+     ]
+    },
+    {
+     "booth": "44",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      215,
+      13,
+      336,
+      4
+     ]
+    },
+    {
+     "booth": "45",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      326,
+      9,
+      331,
+      0
+     ]
+    },
+    {
+     "booth": "46",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      228,
+      21,
+      218,
+      7
+     ]
+    },
+    {
+     "booth": "Postal",
+     "kind": "postal",
+     "note": null,
+     "votes": [
+      5,
+      2,
+      5,
+      0
+     ]
+    }
+   ],
+   "booth_source": "SEC Delhi Form 17 (result sheet) and its counting-round summary"
   },
   {
    "ward_no": 88,
@@ -5623,7 +7488,526 @@
      "symbol": "",
      "votes": 162
     }
-   ]
+   ],
+   "booths": [
+    {
+     "booth": "1",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      9,
+      69,
+      104,
+      2,
+      2
+     ]
+    },
+    {
+     "booth": "2",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      9,
+      123,
+      250,
+      12,
+      0
+     ]
+    },
+    {
+     "booth": "3",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      12,
+      162,
+      274,
+      10,
+      11
+     ]
+    },
+    {
+     "booth": "4",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      36,
+      191,
+      352,
+      20,
+      4
+     ]
+    },
+    {
+     "booth": "5",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      13,
+      178,
+      184,
+      8,
+      1
+     ]
+    },
+    {
+     "booth": "6",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      15,
+      232,
+      287,
+      20,
+      6
+     ]
+    },
+    {
+     "booth": "7",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      13,
+      124,
+      163,
+      16,
+      1
+     ]
+    },
+    {
+     "booth": "8",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      11,
+      222,
+      278,
+      13,
+      2
+     ]
+    },
+    {
+     "booth": "9",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      40,
+      207,
+      390,
+      6,
+      6
+     ]
+    },
+    {
+     "booth": "10",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      8,
+      181,
+      241,
+      7,
+      5
+     ]
+    },
+    {
+     "booth": "11",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      12,
+      175,
+      271,
+      2,
+      4
+     ]
+    },
+    {
+     "booth": "12",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      7,
+      194,
+      356,
+      2,
+      3
+     ]
+    },
+    {
+     "booth": "13",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      7,
+      100,
+      138,
+      3,
+      3
+     ]
+    },
+    {
+     "booth": "14",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      20,
+      169,
+      226,
+      10,
+      3
+     ]
+    },
+    {
+     "booth": "15",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      13,
+      267,
+      261,
+      6,
+      4
+     ]
+    },
+    {
+     "booth": "16",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      22,
+      182,
+      187,
+      2,
+      4
+     ]
+    },
+    {
+     "booth": "17",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      18,
+      273,
+      284,
+      2,
+      8
+     ]
+    },
+    {
+     "booth": "18",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      11,
+      196,
+      167,
+      1,
+      2
+     ]
+    },
+    {
+     "booth": "19",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      23,
+      256,
+      351,
+      4,
+      5
+     ]
+    },
+    {
+     "booth": "20",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      19,
+      183,
+      260,
+      0,
+      8
+     ]
+    },
+    {
+     "booth": "21",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      34,
+      148,
+      232,
+      3,
+      6
+     ]
+    },
+    {
+     "booth": "22",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      25,
+      118,
+      188,
+      3,
+      4
+     ]
+    },
+    {
+     "booth": "23",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      15,
+      125,
+      211,
+      2,
+      5
+     ]
+    },
+    {
+     "booth": "24",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      19,
+      118,
+      205,
+      0,
+      1
+     ]
+    },
+    {
+     "booth": "25",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      19,
+      65,
+      183,
+      1,
+      3
+     ]
+    },
+    {
+     "booth": "26",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      30,
+      103,
+      207,
+      1,
+      1
+     ]
+    },
+    {
+     "booth": "27",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      27,
+      139,
+      206,
+      5,
+      4
+     ]
+    },
+    {
+     "booth": "28",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      14,
+      147,
+      209,
+      4,
+      1
+     ]
+    },
+    {
+     "booth": "29",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      27,
+      161,
+      218,
+      9,
+      2
+     ]
+    },
+    {
+     "booth": "30",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      28,
+      252,
+      419,
+      2,
+      7
+     ]
+    },
+    {
+     "booth": "31",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      34,
+      245,
+      331,
+      5,
+      3
+     ]
+    },
+    {
+     "booth": "32",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      12,
+      218,
+      280,
+      2,
+      5
+     ]
+    },
+    {
+     "booth": "33",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      20,
+      125,
+      188,
+      1,
+      4
+     ]
+    },
+    {
+     "booth": "34",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      20,
+      131,
+      207,
+      1,
+      3
+     ]
+    },
+    {
+     "booth": "35",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      15,
+      130,
+      211,
+      1,
+      3
+     ]
+    },
+    {
+     "booth": "36",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      28,
+      155,
+      317,
+      0,
+      5
+     ]
+    },
+    {
+     "booth": "37",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      60,
+      87,
+      351,
+      1,
+      4
+     ]
+    },
+    {
+     "booth": "38",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      38,
+      183,
+      395,
+      4,
+      4
+     ]
+    },
+    {
+     "booth": "39",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      26,
+      189,
+      305,
+      2,
+      4
+     ]
+    },
+    {
+     "booth": "40",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      12,
+      158,
+      171,
+      3,
+      4
+     ]
+    },
+    {
+     "booth": "41",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      21,
+      182,
+      228,
+      1,
+      2
+     ]
+    },
+    {
+     "booth": "42",
+     "kind": "booth",
+     "note": null,
+     "votes": [
+      31,
+      197,
+      366,
+      4,
+      5
+     ]
+    },
+    {
+     "booth": "Postal",
+     "kind": "postal",
+     "note": null,
+     "votes": [
+      0,
+      1,
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "booth_source": "SEC Delhi Form 17 (result sheet) and its counting-round summary"
   },
   {
    "ward_no": 89,
