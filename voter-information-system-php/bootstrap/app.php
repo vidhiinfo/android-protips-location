@@ -14,6 +14,13 @@ use Illuminate\Foundation\Configuration\Middleware;
     file_put_contents($env, $text, LOCK_EX);
 })(dirname(__DIR__) . '/.env');
 
+// Uploads through cPanel / FTP can drop empty folders: recreate the ones Laravel writes to.
+(function (string $base) {
+    foreach (['storage/framework/sessions', 'storage/framework/views', 'storage/framework/cache/data', 'storage/logs', 'storage/app/public', 'storage/app/private', 'bootstrap/cache'] as $dir) {
+        if (!is_dir("$base/$dir")) @mkdir("$base/$dir", 0755, true);
+    }
+})(dirname(__DIR__));
+
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
