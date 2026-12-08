@@ -77,6 +77,9 @@
             @if($plan['past']) {{ t('plan.swingText', sprintf('%+.1f', $plan['swing'])) }}@endif</div>
     </div>
 
+    @if(($plan['turnout_mismatch'] || $plan['mismatch_booths']) && $plan['turnout_in'] === null)
+    <div class="alert alert-warning py-2 small"><i class="bi bi-exclamation-triangle"></i> {{ t('plan.mismatch', $plan['mismatch_booths'], number_format($plan['fallback_turnout'], 0)) }}</div>
+    @endif
     @if($plan['surveyed_pct'] < \App\Services\Results\PlannerService::MIN_SURVEY)
     <div class="alert alert-info py-2 small"><i class="bi bi-info-circle"></i> {{ t('plan.lowSurvey', number_format($plan['surveyed_pct'], 0)) }}</div>
     @endif

@@ -60,6 +60,7 @@ class Settings
         'planner_our_party'       => ['planner', 'voters.planner.our_party', 'text', 20],
         'planner_safety_margin'   => ['planner', 'voters.planner.safety_margin', 'int', [0, 30]],
         'planner_supporter_turnout' => ['planner', 'voters.planner.supporter_turnout', 'int', [10, 100]],
+        'planner_default_turnout' => ['planner', 'voters.planner.default_turnout', 'int', [20, 95]],
     ];
 
     /** The value from .env / config files, before any screen setting (shown as the default on the page). */

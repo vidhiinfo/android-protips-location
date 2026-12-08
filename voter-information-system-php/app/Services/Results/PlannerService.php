@@ -27,6 +27,8 @@ class PlannerService
     /** Target share when there is no past result and none is typed in. */
     public const DEFAULT_TARGET = 40.0;
     private const MAX_TURNOUT = 95.0;
+    /** A turnout above this from last time's votes / today's electors means the booths do not match (renumbered, roll revised). */
+    private const PLAUSIBLE_TURNOUT = 90.0;
     /** Below this survey coverage (%) a booth's numbers rest mainly on last election's pattern. */
     public const MIN_SURVEY = 20.0;
 
@@ -102,6 +104,9 @@ class PlannerService
         $targetShare = max(1.0, min(95.0, $targetIn ?? $autoTarget));
         $swing = $seatPast ? $targetShare - $seatPast['share'] : 0.0;
         $seatTurnoutPast = null;
+        $turnoutMismatch = false;
+        $mismatchBooths = 0;
+        $fallbackTurnout = (float) config('voters.planner.default_turnout', self::DEFAULT_TURNOUT);
 
         // ---- survey and today's roll, per booth (only booths this login may see)
         $this->analytics->ward = $ward;
@@ -110,7 +115,10 @@ class PlannerService
         if ($seatPast && $electorsAll) {
             $pastElectorsSeen = 0; $pastVotesSeen = 0;
             foreach ($survey as $s) if (isset($boothPast[$s['b']])) { $pastElectorsSeen += $s['total']; $pastVotesSeen += $boothPast[$s['b']]['total']; }
-            if ($pastElectorsSeen) $seatTurnoutPast = min(self::MAX_TURNOUT, 100 * $pastVotesSeen / $pastElectorsSeen);
+            if ($pastElectorsSeen) $seatTurnoutPast = 100 * $pastVotesSeen / $pastElectorsSeen;
+            // more votes last time than electors on today's roll: booth numbers or the roll have changed since that election,
+            // so last time's votes cannot give a turnout; use the planner default instead (or the turnout typed in)
+            if ($seatTurnoutPast !== null && $seatTurnoutPast > self::PLAUSIBLE_TURNOUT) { $turnoutMismatch = true; $seatTurnoutPast = null; }
         }
         $names = Booth::where('assembly_no', $assemblyNo)->pluck('name', 'booth_no')->all();
 
@@ -122,7 +130,9 @@ class PlannerService
             $b = $s['b']; $E = $s['total'];
             if ($E <= 0) continue;
             $p = $boothPast[$b] ?? null;
-            $T = $turnoutIn ?? ($p && $p['total'] ? min(self::MAX_TURNOUT, 100 * $p['total'] / $E) : ($seatTurnoutPast ?? self::DEFAULT_TURNOUT));
+            $boothT = $p && $p['total'] ? 100 * $p['total'] / $E : null;
+            if ($boothT !== null && $boothT > self::PLAUSIBLE_TURNOUT) { $mismatchBooths++; $boothT = null; }   // the booth changed since then
+            $T = $turnoutIn ?? ($turnoutMismatch ? null : $boothT) ?? $seatTurnoutPast ?? $fallbackTurnout;
             $expected = (int) round($E * $T / 100);
             $bShare = $p ? max(0.0, min(95.0, $p['share'] + $swing)) : $targetShare;
             $target = (int) ceil($expected * $bShare / 100);
@@ -157,6 +167,7 @@ class PlannerService
             'on_track' => $sum['target'] > 0 && $seatGap === 0,
             'surveyed_pct' => $sum['electors'] ? 100 * $sum['surveyed'] / $sum['electors'] : 0.0,
             'turnout' => $sum['electors'] ? 100 * $sum['expected'] / $sum['electors'] : 0.0,
+            'turnout_mismatch' => $turnoutMismatch, 'mismatch_booths' => $mismatchBooths, 'fallback_turnout' => $fallbackTurnout,
         ];
     }
 }

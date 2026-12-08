@@ -146,6 +146,7 @@ return [
         'our_party' => env('PLANNER_OUR_PARTY', ''),            // party short name as in the results, e.g. INC; empty = last winner
         'safety_margin' => (int) env('PLANNER_SAFETY_MARGIN', 3), // points above the best rival's last share
         'supporter_turnout' => (int) env('PLANNER_SUPPORTER_TURNOUT', 80), // % of survey supporters expected to vote
+        'default_turnout' => 65,   // % used where last election's booth turnout is not known or does not fit today's roll
     ],
 
     'tasks' => [

@@ -61,16 +61,17 @@ class PlannerTest extends TestCase
         $this->assertEqualsWithDelta(100 * 80 / 232 + 3, $p['target_share'], 0.001);
         $this->assertFalse($p['past']['won']);
         $rows = collect($p['rows'])->keyBy('booth_no');
-        // booth 1: 72 votes last time from 100 electors -> 72% turnout; our share 40/72 + swing
+        // booth 2 had 160 votes for 100 electors on today's roll: the booths / roll changed since that election (e.g. a roll
+        // revision), so last time's votes give no turnout: every booth uses the default turnout (65%) and the plan says so
+        $this->assertTrue($p['turnout_mismatch']);
+        $this->assertSame(1, $p['mismatch_booths']);
         $swing = $p['target_share'] - 100 * 60 / 232;
         $b1 = $rows[1];
-        $this->assertSame(72, $b1['expected']);
-        $this->assertSame((int) ceil(72 * (100 * 40 / 72 + $swing) / 100), $b1['target']);
-        $this->assertSame((int) round(40 * 0.8 + 20 * 0.72 * (40 / 72)), $b1['projected']);
-        $this->assertSame('swing', $b1['status']);   // gap 9, neutral + not surveyed can give more
-        // booth 2: 160 votes from 100 electors is capped at 95% turnout; few supporters, gap bigger than neutral + not surveyed -> tough
+        $this->assertSame(65, $b1['expected']);
+        $this->assertSame((int) ceil(65 * (100 * 40 / 72 + $swing) / 100), $b1['target']);
+        $this->assertSame((int) round(40 * 0.8 + 20 * 0.65 * (40 / 72)), $b1['projected']);
         $b2 = $rows[2];
-        $this->assertSame(95, $b2['expected']);
+        $this->assertSame(65, $b2['expected']);
         $this->assertSame('tough', $b2['status']);
         $this->assertGreaterThan($b2['reachable'], $b2['gap']);
         $this->assertSame($rows->sum('target'), $p['sum']['target']);
@@ -83,6 +84,11 @@ class PlannerTest extends TestCase
         $none = app(PlannerService::class)->plan(77, null, null);
         $this->assertNull($none['past']);
         $this->assertEqualsWithDelta(PlannerService::DEFAULT_TARGET, $none['target_share'], 0.001);
+        // last time's votes that fit today's roll give each booth its own turnout (booth 1: 72 of 100)
+        BoothResult::where('booth_no', 2)->update(['votes' => 20]);
+        $fit = app(PlannerService::class)->plan(77, $e, 'AAA', ['margin' => 3, 'supporter' => 80]);
+        $this->assertFalse($fit['turnout_mismatch']);
+        $this->assertSame(72, collect($fit['rows'])->firstWhere('booth_no', 1)['expected']);
     }
 
     public function test_planner_page_exports_and_settings(): void

@@ -2178,5 +2178,9 @@
 "settings.s.first_voter_letter": "First-time voter letter: text",
 "settings.h.first_voter_letter": "The greeting. Leave a blank line between paragraphs. {name} {age} {booth} {assembly} are filled in for each voter. Printed on the letterhead when one is uploaded (Birthday letter: letterhead), with the same sender line.",
 "settings.s.first_voter_whatsapp": "First-time voter WhatsApp message",
-"settings.h.first_voter_whatsapp": "Typed in for the worker when they press WhatsApp in Reports > First-time voters. {name} {age} {booth} {from}; {link} is the link to the voter's own greeting letter (valid for the days set under Birthday letter link)."
+"settings.h.first_voter_whatsapp": "Typed in for the worker when they press WhatsApp in Reports > First-time voters. {name} {age} {booth} {from}; {link} is the link to the voter's own greeting letter (valid for the days set under Birthday letter link).",
+"plan.mismatch": "Last election's votes are more than today's electors in {0} booths: the booth numbers or the voter roll have changed since that election, so booth-wise targets from it are only approximate. Turnout is taken as {1}% (Admin > Settings > Default turnout); type the real turnout in Turnout % (Moti Nagar 2025: about 59%).",
+"settings.s.planner_default_turnout": "Default turnout",
+"settings.h.planner_default_turnout": "Used where last election's booth turnout is not known or does not fit today's roll (renumbered booths, revised roll).",
+"settings.u.planner_default_turnout": "%"
 }
