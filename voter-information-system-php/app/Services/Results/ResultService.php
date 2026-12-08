@@ -71,7 +71,9 @@ class ResultService
             'winner' => $winner, 'runner_up' => $runner,
             'margin' => $winner ? $winner['votes'] - ($runner['votes'] ?? 0) : 0,
             'turnout' => $electors ? 100 * $total / $electors : 0,
-            'complete' => $boothsTotal > 0 && count($perBooth) >= $boothsTotal,
+            // final when every booth has reported, or for an election of an earlier year that has results (booth counts of
+            // today's roll can differ from that election's after a roll revision / renumbering)
+            'complete' => ($boothsTotal > 0 && count($perBooth) >= $boothsTotal) || (count($perBooth) > 0 && (int) $e->election_year < (int) date('Y')),
         ];
     }
 
