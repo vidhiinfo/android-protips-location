@@ -2182,5 +2182,15 @@
 "plan.mismatch": "Last election's votes are more than today's electors in {0} booths: the booth numbers or the voter roll have changed since that election, so booth-wise targets from it are only approximate. Turnout is taken as {1}% (Admin > Settings > Default turnout); type the real turnout in Turnout % (Moti Nagar 2025: about 59%).",
 "settings.s.planner_default_turnout": "Default turnout",
 "settings.h.planner_default_turnout": "Used where last election's booth turnout is not known or does not fit today's roll (renumbered booths, revised roll).",
-"settings.u.planner_default_turnout": "%"
+"settings.u.planner_default_turnout": "%",
+"result.main3": "Main 3 parties",
+"result.allCands": "All candidates",
+"result.totalBooths": "Total booths",
+"result.wonN": "won {0}",
+"result.tied": "tied {0}",
+"result.diff": "Difference of votes",
+"result.partyWon": "{0} won",
+"result.tie": "Tie",
+"result.turnoutRollChangedShort": "voter roll changed since",
+"result.turnoutRollChanged": "Votes of that election compared with today's roll give over 90%: the roll was revised (e.g. SIR) or booths renumbered since, so turnout cannot be worked out here."
 }

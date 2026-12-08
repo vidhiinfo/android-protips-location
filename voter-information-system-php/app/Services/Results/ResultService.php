@@ -44,12 +44,21 @@ class ResultService
         $boothNames = Booth::where('assembly_no', $assemblyNo)->pluck('name', 'booth_no')->all();
         $byId = $cands->keyBy('id');
         $booths = [];
+        $isNota = fn ($c) => $c && (strtoupper((string) $c->name) === 'NOTA' || strtoupper((string) $c->partyShort()) === 'NOTA');
+        $wins = [];
         foreach ($perBooth as $no => $votes) {
             arsort($votes);
-            $leaderId = array_key_first($votes);
+            // leader and runner-up among the candidates (NOTA is never the winner of a booth)
+            $real = array_filter($votes, fn ($v, $id) => !$isNota($byId[$id] ?? null), ARRAY_FILTER_USE_BOTH);
+            $ids = array_keys($real);
+            $leaderId = $ids[0] ?? null;
+            $margin = $leaderId !== null ? $real[$leaderId] - (isset($ids[1]) ? $real[$ids[1]] : 0) : 0;
+            $leader = $leaderId ? $byId[$leaderId] ?? null : null;
+            if ($leader && $margin > 0) { $k = $leader->partyShort(); $wins[$k] = ($wins[$k] ?? 0) + 1; }
             $booths[] = ['booth_no' => $no, 'booth_name' => $boothNames[$no] ?? '', 'votes' => $perBooth[$no], 'total' => array_sum($votes),
-                'leader' => $leaderId ? $byId[$leaderId] ?? null : null];
+                'leader' => $margin > 0 ? $leader : null, 'margin' => $margin, 'runner_up' => isset($ids[1]) ? $byId[$ids[1]] ?? null : null];
         }
+        arsort($wins);
         $boothsTotal = $wardBooths !== null ? count($wardBooths)
             : ($boothNames ? count($boothNames) : Voter::where('assembly_no', $assemblyNo)->distinct()->count('booth_no'));
         $electors = Voter::where('assembly_no', $assemblyNo)->when($ward !== null, fn ($q) => $q->where('ward_no', $ward))->count();
@@ -57,7 +66,7 @@ class ResultService
         $runner = count($totals) > 1 && $total ? $totals[1] : null;
         return [
             'election' => $e, 'assembly_no' => $assemblyNo, 'ward_no' => $ward, 'assembly_name' => Assembly::where('assembly_no', $assemblyNo)->value('name') ?? '',
-            'totals' => $totals, 'total_votes' => $total, 'electors' => $electors, 'booths' => $booths,
+            'totals' => $totals, 'total_votes' => $total, 'electors' => $electors, 'booths' => $booths, 'booth_wins' => $wins,
             'booths_reported' => count($perBooth), 'booths_total' => $boothsTotal,
             'winner' => $winner, 'runner_up' => $runner,
             'margin' => $winner ? $winner['votes'] - ($runner['votes'] ?? 0) : 0,

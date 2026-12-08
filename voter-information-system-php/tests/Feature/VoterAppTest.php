@@ -314,6 +314,14 @@ class VoterAppTest extends TestCase
         $this->post('/results/entry', ['electionId' => $e->id, 'assemblyNo' => 45, 'boothNo' => 12, 'votes' => $votes])->assertRedirect();
         $this->assertSame(100, (int) \App\Models\BoothResult::where('booth_no', 12)->where('assembly_no', 45)->where('candidate_id', $cands[0])->value('votes'));
         $this->get("/results/contest?electionId={$e->id}&assemblyNo=45")->assertOk()->assertSee('JVP');
+        // party-wise polling summary: booths won per party, difference of votes per booth, main 3 parties / all, other assemblies
+        $c = app(\App\Services\Results\ResultService::class)->contest($e, 45, null);
+        $b12 = collect($c['booths'])->firstWhere('booth_no', 12);
+        $this->assertSame(10, $b12['margin']);   // 100 - 90
+        $this->assertSame(count($c['booths']), array_sum($c['booth_wins']) + collect($c['booths'])->whereNull('leader')->count());
+        $page = $this->get("/results/contest?electionId={$e->id}&assemblyNo=45")->assertOk()->assertSee(t('result.diff'))->assertSee(t('result.totalBooths'))->assertSee(t('result.main3'));
+        $page->assertSee(t('result.partyWon', $b12['leader']->partyShort()));
+        $this->get("/results/contest?electionId={$e->id}&assemblyNo=45&cols=all")->assertOk()->assertSee(t('result.allCands'));
         $this->get('/results')->assertOk()->assertSee('Kolkata Port');
     }
 

@@ -2182,5 +2182,15 @@
 "plan.mismatch": "{0} बूथों में पिछले चुनाव के वोट आज के मतदाताओं से अधिक हैं: उस चुनाव के बाद बूथ नंबर या मतदाता सूची बदली है, इसलिए उससे बने बूथवार लक्ष्य अनुमानित हैं। मतदान {1}% माना गया है (एडमिन > सेटिंग्स > डिफ़ॉल्ट मतदान); असली मतदान मतदान % में लिखें (मोती नगर 2025: लगभग 59%)।",
 "settings.s.planner_default_turnout": "डिफ़ॉल्ट मतदान",
 "settings.h.planner_default_turnout": "जहाँ पिछले चुनाव का बूथ मतदान पता न हो या आज की सूची से मेल न खाए (बूथ नंबर बदले, सूची संशोधित)।",
-"settings.u.planner_default_turnout": "%"
+"settings.u.planner_default_turnout": "%",
+"result.main3": "मुख्य 3 दल",
+"result.allCands": "सभी उम्मीदवार",
+"result.totalBooths": "कुल बूथ",
+"result.wonN": "जीते {0}",
+"result.tied": "बराबर {0}",
+"result.diff": "वोटों का अंतर",
+"result.partyWon": "{0} जीता",
+"result.tie": "बराबर",
+"result.turnoutRollChangedShort": "तब से मतदाता सूची बदली",
+"result.turnoutRollChanged": "उस चुनाव के वोट आज की सूची से 90% से अधिक हैं: सूची संशोधित हुई (जैसे SIR) या बूथ नंबर बदले, इसलिए मतदान % यहाँ नहीं निकाला जा सकता।"
 }

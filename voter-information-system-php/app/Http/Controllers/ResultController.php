@@ -40,7 +40,11 @@ class ResultController extends Controller
         $a = $this->user()->restrict($r->query('assemblyNo'));
         abort_if($a === null, 404);
         $w = $this->ward($r);
-        return view('results.contest', $this->common($e) + ['c' => $this->results->contest($e, $a, $w), 'wards' => app(VoterService::class)->wards($a), 'wardNo' => $w]);
+        // assemblies with candidates in this election, to switch between them on the page (a scoped login sees only its own)
+        $seats = $this->user()->scoped() ? [] : \App\Models\Candidate::where('election_id', $e->id)->distinct()->orderBy('assembly_no')->pluck('assembly_no')->all();
+        $seatNames = \App\Models\Assembly::whereIn('assembly_no', $seats ?: [0])->pluck('name', 'assembly_no')->all();
+        return view('results.contest', $this->common($e) + ['c' => $this->results->contest($e, $a, $w), 'wards' => app(VoterService::class)->wards($a), 'wardNo' => $w,
+            'seats' => $seats, 'seatNames' => $seatNames]);
     }
 
     public function exportContest(Request $r, string $format, ExcelExporter $x, PdfExporter $p)
