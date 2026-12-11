@@ -132,6 +132,8 @@ return [
     ],
     'org' => [
         'mandals_from_wards' => false,   // Admin > Settings: each ward is a mandal (Delhi sites, where the roll gives the ward)
+        // Starting list put into empty Caste / Sub Caste masters: a file in db/ (e.g. caste-masters-delhi.sql) or "none" for empty masters
+        'caste_default_list' => env('CASTE_DEFAULT_LIST', 'caste-masters-delhi.sql'),
     ],
     'tools' => [
         // Smart tools (Admin > Settings > Smart tools); these only set the server default
@@ -163,6 +165,7 @@ return [
     'branding' => [
         'banner_image' => env('BRAND_BANNER', '/images/login-banner.svg'),
         'organisation' => env('BRAND_ORGANISATION', ''),
+        'organisation_local' => env('BRAND_ORGANISATION_LOCAL', ''),   // the same line for screens not in English (e.g. Hindi); empty = the line above
         'logo' => env('BRAND_LOGO', ''),
         // product name on the login page, menu bar, page titles and the installed phone app (empty = "Voter Information System")
         'app_name' => env('BRAND_APP_NAME', ''),
@@ -172,7 +175,13 @@ return [
         // assembly = one or more assembly constituencies; loksabha = a Lok Sabha seat with its assembly segments
         // (own login page colour, "Lok Sabha" badge, headline and "Assembly segment" wording)
         'level' => env('BRAND_LEVEL', 'assembly'),
-        'constituency' => env('BRAND_CONSTITUENCY', ''),       // e.g. "New Delhi (PC 4)", shown in the login badge
+        'constituency' => env('BRAND_CONSTITUENCY', ''),
+        // Login page look (all changeable in Admin > Settings): colour theme and an own headline / tagline
+        'login_theme' => env('BRAND_LOGIN_THEME', 'auto'),            // auto (blue; teal for Lok Sabha) | blue | teal | saffron | maroon | green
+        'login_title' => env('BRAND_LOGIN_TITLE', ''),                // empty = the standard headline
+        'login_title_local' => env('BRAND_LOGIN_TITLE_LOCAL', ''),    // shown when the screen language is not English
+        'login_tagline' => env('BRAND_LOGIN_TAGLINE', ''),
+        'login_tagline_local' => env('BRAND_LOGIN_TAGLINE_LOCAL', ''),       // e.g. "New Delhi (PC 4)", shown in the login badge
         'app_icon' => '',   // icon of the home-screen app ("Add to Home screen"), uploaded in Admin > Settings; empty = standard icon
         'rep_photo' => env('BRAND_REP_PHOTO', ''),              // photo of the MP / MLA in a circle on the login page (uploaded in Admin > Settings)
     ],

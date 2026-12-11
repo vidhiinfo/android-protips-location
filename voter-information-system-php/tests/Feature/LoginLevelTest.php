@@ -67,4 +67,39 @@ class LoginLevelTest extends TestCase
             ->assertRedirect()->assertSessionHas('error');
         @unlink(public_path($path));
     }
+
+    public function test_own_login_theme_headline_and_tagline(): void
+    {
+        $this->assertStringContainsString('login-theme-blue', $this->get('/login')->getContent(), 'automatic: blue for an assembly site');
+        $this->post('/login', ['username' => 'admin', 'password' => 'admin@123']);
+        $this->post('/admin/settings', ['s' => ['site_level' => 'loksabha', 'login_theme' => 'saffron',
+            'login_title' => 'Raipur Lok Sabha: every booth, every voter', 'login_title_local' => 'रायपुर लोकसभा: हर बूथ, हर मतदाता',
+            'login_tagline' => 'Nine segments in one place', 'login_tagline_local' => 'नौ विधानसभा क्षेत्र, एक जगह',
+            'organisation' => 'Shri Brijmohan Agrawal, Member of Parliament, Raipur Lok Sabha', 'organisation_local' => 'श्री बृजमोहन अग्रवाल, सांसद, रायपुर लोकसभा']])->assertRedirect();
+        $this->post('/admin/settings', ['s' => ['login_theme' => 'purple']]);   // not a theme: ignored
+        $this->post('/logout');
+        \App\Support\Settings::applyToConfig();
+        $html = html_entity_decode($this->get('/login?lang=en')->assertOk()->getContent());
+        $this->assertStringContainsString('login-theme-saffron', $html);
+        $this->assertStringContainsString('Raipur Lok Sabha: every booth, every voter', $html);
+        $this->assertStringContainsString('Nine segments in one place', $html);
+        $this->assertStringNotContainsString(t('login.banner.titleLs'), $html);
+        $hi = html_entity_decode($this->get('/login?lang=hi')->assertOk()->getContent());
+        $this->assertStringContainsString('रायपुर लोकसभा: हर बूथ, हर मतदाता', $hi);
+        $this->assertStringContainsString('नौ विधानसभा क्षेत्र, एक जगह', $hi);
+        $this->assertStringContainsString('श्री बृजमोहन अग्रवाल, सांसद, रायपुर लोकसभा', $hi);
+        $this->assertStringContainsString('Shri Brijmohan Agrawal, Member of Parliament, Raipur Lok Sabha', $html);
+    }
+
+    public function test_caste_starting_list_can_be_switched_off(): void
+    {
+        \App\Models\SubCaste::query()->delete(); \App\Models\Caste::query()->delete();
+        config(['voters.org.caste_default_list' => 'none']);
+        $this->assertSame(0, \App\Models\Caste::seedDefaults());
+        $this->assertSame(0, \App\Models\Caste::count());
+        config(['voters.org.caste_default_list' => '../../.env']);   // only files in db/ are read
+        $this->assertSame(0, \App\Models\Caste::seedDefaults());
+        config(['voters.org.caste_default_list' => 'caste-masters-delhi.sql']);
+        $this->assertGreaterThan(0, \App\Models\Caste::seedDefaults());
+    }
 }

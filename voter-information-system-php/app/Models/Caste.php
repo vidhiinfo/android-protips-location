@@ -45,11 +45,13 @@ class Caste extends Model
         return $cache = $out;
     }
 
-    /** Fills empty Caste / Sub Caste masters with the Delhi list (db/caste-masters-delhi.sql). */
+    /** Fills empty Caste / Sub Caste masters with the starting list (CASTE_DEFAULT_LIST: a file in db/, default the Delhi list; "none" = leave empty). */
     public static function seedDefaults(): int
     {
         if (self::exists()) return 0;
-        $file = base_path('db/caste-masters-delhi.sql');
+        $name = basename((string) config('voters.org.caste_default_list', 'caste-masters-delhi.sql'));
+        if ($name === '' || $name === 'none') return 0;
+        $file = base_path('db/' . $name);
         if (!is_file($file)) return 0;
         $sql = file_get_contents($file);
         $q = "'((?:[^']|'')*)'";

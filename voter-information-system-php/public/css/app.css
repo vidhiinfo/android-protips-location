@@ -83,6 +83,17 @@ a.house-link:hover { border-bottom-style: solid; }
               linear-gradient(135deg, #073b3a 0%, #0b5a55 55%, #11786f 100%);
 }
 .login-banner-ls::after { background: radial-gradient(circle, rgba(255,214,102,.30), rgba(255,214,102,0) 65%); }
+/* login page colour themes (Admin > Settings > Login page colour); blue and teal are the standard looks above */
+.login-banner.login-theme-blue { background: radial-gradient(1200px 600px at 10% 0%, #2a6fd6 0%, rgba(42,111,214,0) 60%), linear-gradient(135deg, #0b2e6b 0%, #133f8f 55%, #1b56b8 100%); }
+.login-banner.login-theme-teal { background: radial-gradient(1200px 600px at 10% 0%, #1f9a8a 0%, rgba(31,154,138,0) 60%), linear-gradient(135deg, #073b3a 0%, #0b5a55 55%, #11786f 100%); }
+.login-banner.login-theme-saffron { background: radial-gradient(1100px 600px at 12% 0%, #f39c33 0%, rgba(243,156,51,0) 60%), linear-gradient(135deg, #6e1f0c 0%, #9c3510 50%, #c8551a 100%); }
+.login-banner.login-theme-saffron::after { background: radial-gradient(circle, rgba(255,226,140,.32), rgba(255,226,140,0) 65%); }
+.login-banner.login-theme-saffron .login-level-tag { color: #5a1a08; background: #ffe08a; }
+.login-banner.login-theme-saffron .login-feature-icon { background: rgba(255,224,138,.22); color: #ffe08a; }
+.login-banner.login-theme-maroon { background: radial-gradient(1100px 600px at 12% 0%, #b03a5b 0%, rgba(176,58,91,0) 60%), linear-gradient(135deg, #3d0a1c 0%, #6a1430 55%, #8c1f42 100%); }
+.login-banner.login-theme-maroon .login-level-tag { color: #3d0a1c; background: #f7c873; }
+.login-banner.login-theme-green { background: radial-gradient(1100px 600px at 12% 0%, #3fae5a 0%, rgba(63,174,90,0) 60%), linear-gradient(135deg, #0c3b1d 0%, #14592c 55%, #1d7a3c 100%); }
+.login-banner.login-theme-green .login-level-tag { color: #0c3b1d; background: #ffd666; }
 .login-level { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .login-level-tag { display: inline-flex; align-items: center; gap: .4rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
   font-size: .8rem; padding: .3rem .7rem; border-radius: 999px; background: #fff; color: #0b2e6b; }

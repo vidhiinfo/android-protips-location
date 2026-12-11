@@ -35,7 +35,7 @@ class Defaults
             $this->role('VIEWER', 'Viewer', 'Search, view, reports, export and print', Permission::VIEWER);
             if (config('voters.security.user_source') !== 'external') $this->firstAdmin();
             $this->grantAdded();
-            if (Schema::hasTable('castes')) \App\Models\Caste::seedDefaults();   // empty caste masters: Delhi list
+            if (Schema::hasTable('castes')) \App\Models\Caste::seedDefaults();   // empty caste masters: starting list (CASTE_DEFAULT_LIST)
             \App\Models\Festival::seedDefaults();   // empty festival list: the starting list
         });
         Cache::forever(self::VERSION, true);
