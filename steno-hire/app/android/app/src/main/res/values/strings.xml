@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">StenoHire</string>
+    <string name="title_activity_main">StenoHire</string>
+    <string name="package_name">in.stenohire.app</string>
+    <string name="custom_url_scheme">in.stenohire.app</string>
+</resources>

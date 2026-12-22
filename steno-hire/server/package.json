@@ -1,0 +1,23 @@
+{
+  "name": "steno-hire-server",
+  "version": "1.0.0",
+  "description": "REST API for StenoHire: hire qualified stenographers by gender, state and area",
+  "type": "module",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "start": "node --no-warnings src/index.js",
+    "dev": "node --no-warnings --watch src/index.js",
+    "seed": "node --no-warnings src/seed.js",
+    "test": "node --no-warnings --test --test-concurrency=1 test/*.test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mysql2": "^3.27.0"
+  }
+}
