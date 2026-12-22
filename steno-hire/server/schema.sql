@@ -8,13 +8,15 @@
 CREATE TABLE IF NOT EXISTS users (
   id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   role          ENUM('employer','steno','admin') NOT NULL,
-  name          VARCHAR(120) NOT NULL,
-  email         VARCHAR(190) NOT NULL,
-  phone         VARCHAR(20) NULL,
-  password_hash VARCHAR(100) NOT NULL,
-  organisation  VARCHAR(200) NULL,
-  created_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  UNIQUE KEY uq_users_email (email)
+  name           VARCHAR(120) NOT NULL,
+  email          VARCHAR(190) NULL COMMENT 'optional for accounts created with mobile OTP',
+  phone          VARCHAR(16) NULL COMMENT 'E.164, e.g. +919876543210',
+  phone_verified TINYINT(1) NOT NULL DEFAULT 0,
+  password_hash  VARCHAR(100) NULL COMMENT 'NULL for OTP-only accounts',
+  organisation   VARCHAR(200) NULL,
+  created_at     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_users_email (email),
+  UNIQUE KEY uq_users_phone (phone)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS steno_profiles (
@@ -73,4 +75,18 @@ CREATE TABLE IF NOT EXISTS reviews (
   CONSTRAINT fk_rev_request FOREIGN KEY (request_id) REFERENCES hire_requests(id) ON DELETE CASCADE,
   CONSTRAINT fk_rev_employer FOREIGN KEY (employer_id) REFERENCES users(id) ON DELETE CASCADE,
   CONSTRAINT fk_rev_steno FOREIGN KEY (steno_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- One-time codes for mobile login. Only an HMAC of the code is stored.
+CREATE TABLE IF NOT EXISTS otp_codes (
+  id         INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  phone      VARCHAR(16) NOT NULL,
+  code_hash  CHAR(64) NOT NULL,
+  ip         VARCHAR(45) NULL,
+  attempts   TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  consumed   TINYINT(1) NOT NULL DEFAULT 0,
+  expires_at DATETIME NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_otp_phone (phone, created_at),
+  KEY idx_otp_ip (ip, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

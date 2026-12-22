@@ -20,6 +20,8 @@ steno-hire/
 | **Stenographer** | Sign up with a profile: gender, location, shorthand/typing speed, languages, qualifications, experience, expected salary, availability. Accept or decline job offers with a reply. |
 | **Admin** | Dashboard with counts by gender and state. Verify stenographers' qualifications, which adds a ✔ Verified badge. |
 
+**Login:** everyone signs up with a mobile number verified by a 6-digit SMS code (OTP), and logs in the same way. Adding an email and password is optional and gives a second way to log in.
+
 **Privacy:** a stenographer's phone and email are hidden until they accept an employer's request. After that, both sides see each other's contact details.
 
 All 36 states and union territories of India are built in. Districts/areas are typed by stenographers, and the search's area list shows the areas that have stenographers in the chosen state, with counts.
@@ -55,7 +57,30 @@ MySQL 8 accepts logins only over TLS or a local socket. Set **one** of these:
 - Managed MySQL (AWS RDS, Azure, DigitalOcean): `DB_SSL=true`, plus `DB_SSL_CA=/path/ca.pem` if your provider gives you a CA file
 
 Sample accounts after `npm run seed` (password `password123` for all of them):
-`admin@stenohire.test`, `employer@stenohire.test`, `priya.sharma@stenohire.test`
+`admin@stenohire.test`, `employer@stenohire.test`, `priya.sharma@stenohire.test`.
+For OTP login try employer `9811111111` or stenographer Priya Sharma `9876543210`.
+
+### Mobile OTP (SMS)
+
+Pick an SMS provider with `SMS_PROVIDER`:
+
+| Value | Use | Settings |
+|---|---|---|
+| `console` | Development. The code is printed in the server log and shown on screen; no SMS is sent. Refused when `NODE_ENV=production`. | none |
+| `msg91` | India. Register a DLT template whose text contains `##otp##`, e.g. "##otp## is your StenoHire login code. It expires in 5 minutes." | `MSG91_AUTH_KEY`, `MSG91_TEMPLATE_ID`, `MSG91_OTP_VAR` (default `otp`) |
+| `twilio` | Other countries, or India with DLT done through Twilio. | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` |
+
+Built-in protections:
+- Codes are 6 digits and expire after 5 minutes. Each new code cancels the previous one, and a code works only once.
+- 5 wrong tries use a code up.
+- Each number waits 60 seconds between codes and gets at most 5 per hour. Each IP address gets at most 20 per hour (set `TRUST_PROXY` behind nginx or a load balancer).
+- Only a keyed hash of each code is stored, and codes are deleted after a day.
+- The "send code" reply is the same whether or not the number has an account.
+- Changing the number on an account needs an OTP sent to the new number.
+
+Numbers are stored as `+91XXXXXXXXXX`. Users may type `98765 43210`, `098765-43210` or `+91 98765 43210`.
+
+Upgrading a database created by an earlier version is automatic on start. Existing numbers are converted to `+91…` and marked unverified until their owner logs in with OTP once.
 
 Tests run against a separate `stenohire_test` database, which they empty first:
 
@@ -110,7 +135,9 @@ After any UI change, run `npm run cap:sync` so both native projects get the new 
 | Method | Path | Who |
 |---|---|---|
 | GET | `/api/meta`, `/api/meta/areas?state=` | anyone |
-| POST | `/api/auth/register`, `/api/auth/login` | anyone |
+| POST | `/api/auth/otp/send` `{phone}` | anyone |
+| POST | `/api/auth/otp/verify` `{phone, code, purpose}`: logs in, or returns a `phoneToken` for a new number | anyone |
+| POST | `/api/auth/register` (needs `phoneToken`), `/api/auth/login` (email + password) | anyone |
 | GET/PUT | `/api/me` | logged in |
 | GET | `/api/stenos?gender=&state=&district=&language=&qualification=&availability=&minShorthand=&minExperience=&maxSalary=&verified=1&q=&sort=&page=` | anyone |
 | GET | `/api/stenos/:id` | anyone (contact only after acceptance) |
@@ -125,4 +152,5 @@ After any UI change, run `npm run cap:sync` so both native projects get the new 
 
 - Set a long random `JWT_SECRET` and `NODE_ENV=production`. The server refuses to start in production without it.
 - Create your own admin account. Remove the seeded sample accounts, or don't run `npm run seed` in production. To make a user an admin: `UPDATE users SET role='admin' WHERE email='you@example.com';`
-- Not built yet, and usually wanted next: OTP verification of mobile numbers, certificate uploads for verification, password reset by email/SMS, and push notifications for new job offers.
+- Set `SMS_PROVIDER` to `msg91` or `twilio` with real credentials, or mobile login stays off.
+- Not built yet, and usually wanted next: certificate uploads for verification, password reset by email/SMS, and push notifications for new job offers.

@@ -49,4 +49,32 @@ export async function migrate() {
   const sql = fs.readFileSync(path.resolve(import.meta.dirname, '../schema.sql'), 'utf8');
   const statements = sql.replace(/^--.*$/gm, '').split(';').map((s) => s.trim()).filter(Boolean);
   for (const s of statements) await pool.query(s);
+  await upgrade();
+}
+
+// Brings databases created by earlier versions up to the current schema.
+async function upgrade() {
+  const col = async (table, name) => one(
+    'SELECT IS_NULLABLE AS nullable, CHARACTER_MAXIMUM_LENGTH AS len FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?',
+    [table, name]);
+  const hasIndex = async (table, name) => !!(await one(
+    'SELECT 1 FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ? LIMIT 1', [table, name]));
+
+  if (!(await col('users', 'phone_verified'))) {
+    await pool.query('ALTER TABLE users ADD COLUMN phone_verified TINYINT(1) NOT NULL DEFAULT 0 AFTER phone');
+  }
+  if ((await col('users', 'email')).nullable === 'NO') await pool.query('ALTER TABLE users MODIFY email VARCHAR(190) NULL');
+  if ((await col('users', 'password_hash')).nullable === 'NO') await pool.query('ALTER TABLE users MODIFY password_hash VARCHAR(100) NULL');
+  if (!(await hasIndex('users', 'uq_users_phone'))) {
+    // Store Indian 10-digit numbers in E.164 form, then make phone unique.
+    await pool.query(`UPDATE users SET phone = CONCAT('+91', RIGHT(REGEXP_REPLACE(phone, '[^0-9]', ''), 10))
+      WHERE phone IS NOT NULL AND REGEXP_REPLACE(phone, '[^0-9]', '') REGEXP '^(0|91)?[6-9][0-9]{9}$'`);
+    const dup = await one('SELECT phone FROM users WHERE phone IS NOT NULL GROUP BY phone HAVING COUNT(*) > 1 LIMIT 1');
+    const long = await one('SELECT phone FROM users WHERE CHAR_LENGTH(phone) > 16 LIMIT 1');
+    if (dup || long) {
+      console.warn(`Not adding unique index on users.phone: ${dup ? `${dup.phone} is used by more than one account` : `${long.phone} is longer than 16 characters`}. Fix it and restart.`);
+    } else {
+      await pool.query('ALTER TABLE users MODIFY phone VARCHAR(16) NULL, ADD UNIQUE KEY uq_users_phone (phone)');
+    }
+  }
 }

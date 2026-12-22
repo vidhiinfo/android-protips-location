@@ -8,13 +8,13 @@ const hash = bcrypt.hashSync('password123', 10);
 const addUser = async (role, name, email, phone, organisation = null) => {
   const existing = await one('SELECT id FROM users WHERE email = ?', [email]);
   if (existing) return existing.id;
-  return (await run('INSERT INTO users (role, name, email, phone, password_hash, organisation) VALUES (?,?,?,?,?,?)',
+  return (await run('INSERT INTO users (role, name, email, phone, phone_verified, password_hash, organisation) VALUES (?,?,?,?,1,?,?)',
     [role, name, email, phone, hash, organisation])).insertId;
 };
 
-await addUser('admin', 'Portal Admin', 'admin@stenohire.test', '9000000000');
-await addUser('employer', 'Anil Mehta', 'employer@stenohire.test', '9811111111', 'Mehta & Associates, Advocates');
-await addUser('employer', 'District Court Office', 'court@stenohire.test', '9822222222', 'District Court, Ludhiana');
+await addUser('admin', 'Portal Admin', 'admin@stenohire.test', '+919000000000');
+await addUser('employer', 'Anil Mehta', 'employer@stenohire.test', '+919811111111', 'Mehta & Associates, Advocates');
+await addUser('employer', 'District Court Office', 'court@stenohire.test', '+919822222222', 'District Court, Ludhiana');
 
 const stenos = [
   ['Priya Sharma', 'female', 'Punjab', 'Ludhiana', 'Ludhiana', ['English', 'Hindi'], ['SSC Stenographer Grade C', 'Graduate'], 120, 45, 6, 'full-time', 28000, 1],
@@ -37,7 +37,7 @@ const stenos = [
 
 for (const [i, [name, gender, state, district, city, langs, quals, sh, ty, exp, avail, sal, ver]] of stenos.entries()) {
   const email = name.toLowerCase().replace(/[^a-z]+/g, '.') + '@stenohire.test';
-  const id = await addUser('steno', name, email, `98${String(76543210 + i).padStart(8, '0')}`);
+  const id = await addUser('steno', name, email, `+9198${76543210 + i}`);
   const about = `${exp} years of experience in dictation, transcription and office correspondence. Comfortable with ${langs.join(' and ')} shorthand.`;
   await run(`INSERT IGNORE INTO steno_profiles (user_id, gender, state, district, city, languages, qualifications,
     shorthand_wpm, typing_wpm, experience_years, availability, expected_salary, about, verified) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
@@ -47,3 +47,4 @@ await pool.end();
 
 console.log('Seeded. All sample accounts use the password: password123');
 console.log('  admin@stenohire.test   employer@stenohire.test   priya.sharma@stenohire.test');
+console.log('  Mobile OTP login: employer 9811111111, Priya Sharma 9876543210 (code appears in the server log with SMS_PROVIDER=console)');

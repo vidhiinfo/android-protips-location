@@ -4,6 +4,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { one, all, run, tx } from './db.js';
 import { STATES, GENDERS, AVAILABILITY, LANGUAGES, QUALIFICATIONS } from './constants.js';
+import { sendOtp, verifyOtp, normalizePhone, maskPhone, OtpError } from './otp.js';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'dev-only-change-me';
 if (!process.env.JWT_SECRET && process.env.NODE_ENV === 'production') {
@@ -11,6 +12,8 @@ if (!process.env.JWT_SECRET && process.env.NODE_ENV === 'production') {
 }
 
 export const app = express();
+// Behind nginx / a load balancer set TRUST_PROXY (e.g. 1) so rate limits see the real client IP.
+if (process.env.TRUST_PROXY) app.set('trust proxy', /^\d+$/.test(process.env.TRUST_PROXY) ? Number(process.env.TRUST_PROXY) : process.env.TRUST_PROXY);
 app.use(cors({ origin: process.env.CORS_ORIGIN?.split(',') ?? true }));
 app.use(express.json({ limit: '200kb' }));
 
@@ -26,7 +29,21 @@ const arr = (v) => (Array.isArray(v) ? v.map(String).map((s) => s.trim()).filter
 const json = (v) => (typeof v === 'string' ? JSON.parse(v) : v ?? []);
 
 const sign = (user) => jwt.sign({ sub: user.id, role: user.role }, JWT_SECRET, { expiresIn: '30d' });
-const USER_COLS = 'id, role, name, email, phone, organisation';
+const USER_COLS = 'id, role, name, email, phone, phone_verified AS phoneVerified, organisation';
+const getUser = async (id, conn) => {
+  const u = await one(`SELECT ${USER_COLS} FROM users WHERE id = ?`, [id], conn);
+  return u && { ...u, phoneVerified: !!u.phoneVerified };
+};
+
+// Proof that the holder received an OTP on `phone`; used to sign up or change number.
+const signPhoneToken = (phone) => jwt.sign({ typ: 'phone', phone }, JWT_SECRET, { expiresIn: '30m' });
+function readPhoneToken(token) {
+  try {
+    const p = jwt.verify(String(token || ''), JWT_SECRET);
+    if (p.typ === 'phone' && p.phone) return p.phone;
+  } catch { /* fall through */ }
+  throw bad('Mobile verification expired. Please verify your number again.');
+}
 
 function auth(required = true) {
   return async (req, _res, next) => {
@@ -34,9 +51,13 @@ function auth(required = true) {
     const token = h.startsWith('Bearer ') ? h.slice(7) : null;
     if (!token) return required ? next(new HttpError(401, 'Login required')) : next();
     let sub;
-    try { ({ sub } = jwt.verify(token, JWT_SECRET)); } catch { return next(new HttpError(401, 'Session expired, please log in again')); }
     try {
-      const user = await one(`SELECT ${USER_COLS} FROM users WHERE id = ?`, [sub]);
+      const p = jwt.verify(token, JWT_SECRET);
+      if (p.typ) throw new Error('not a session token');
+      sub = p.sub;
+    } catch { return next(new HttpError(401, 'Session expired, please log in again')); }
+    try {
+      const user = await getUser(sub);
       if (!user) return next(new HttpError(401, 'Session expired, please log in again'));
       req.user = user;
       next();
@@ -64,6 +85,7 @@ function shapeSteno(row, { withContact = false } = {}) {
     about: row.about,
     isAvailable: !!row.is_available,
     verified: !!row.verified,
+    phoneVerified: !!row.phone_verified,
     rating: { avg: row.rating_avg ?? null, count: Number(row.rating_count ?? 0) },
   };
   if (withContact) out.contact = { email: row.email, phone: row.phone };
@@ -116,7 +138,7 @@ function upsertProfile(userId, p, conn) {
 }
 
 const STENO_SELECT = `
-  SELECT sp.*, u.name, u.email, u.phone, rv.rating_avg, rv.rating_count
+  SELECT sp.*, u.name, u.email, u.phone, u.phone_verified, rv.rating_avg, rv.rating_count
   FROM steno_profiles sp
   JOIN users u ON u.id = sp.user_id
   LEFT JOIN (SELECT steno_id, ROUND(AVG(rating),1) AS rating_avg, COUNT(*) AS rating_count FROM reviews GROUP BY steno_id) rv
@@ -141,45 +163,84 @@ app.get('/api/meta/areas', async (req, res) => {
 });
 
 // ---------- auth ----------
+const otpFail = (e) => {
+  if (e instanceof OtpError) {
+    const err = new HttpError(e.status, e.message);
+    if (e.retryAfter) err.retryAfter = e.retryAfter;
+    throw err;
+  }
+  throw e;
+};
+function phoneFrom(body) {
+  const phone = normalizePhone(body?.phone);
+  if (!phone) throw bad('Enter a valid 10-digit mobile number');
+  return phone;
+}
+
+// Step 1: send a 6-digit code by SMS. Same answer whether or not the number has an account.
+app.post('/api/auth/otp/send', async (req, res) => {
+  const phone = phoneFrom(req.body);
+  const out = await sendOtp(phone, req.ip).catch(otpFail);
+  res.json({ ok: true, phone, masked: maskPhone(phone), ...out });
+});
+
+// Step 2: check the code. purpose 'login' (default) logs in if the number has an account;
+// otherwise, or with purpose 'verify', returns a phoneToken to finish sign-up or change number.
+app.post('/api/auth/otp/verify', async (req, res) => {
+  const phone = phoneFrom(req.body);
+  await verifyOtp(phone, req.body?.code).catch(otpFail);
+  const existing = await one('SELECT id FROM users WHERE phone = ?', [phone]);
+  if (existing && req.body?.purpose !== 'verify') {
+    await run('UPDATE users SET phone_verified = 1 WHERE id = ?', [existing.id]);
+    const user = await getUser(existing.id);
+    return res.json({ token: sign(user), user });
+  }
+  res.json({ newUser: !existing, phone, phoneToken: signPhoneToken(phone) });
+});
+
+function dupError(e) {
+  if (e.code === 'ER_DUP_ENTRY') {
+    throw new HttpError(409, /phone/.test(e.message)
+      ? 'This mobile number already has an account. Log in with OTP instead.'
+      : 'An account with this email already exists');
+  }
+  throw e;
+}
+
 app.post('/api/auth/register', async (req, res) => {
   const b = req.body || {};
   const roleName = str(b.role);
   const name = str(b.name);
-  const email = str(b.email)?.toLowerCase();
-  const phone = str(b.phone) || null;
-  const password = typeof b.password === 'string' ? b.password : '';
+  const email = str(b.email)?.toLowerCase() || null;
+  const password = typeof b.password === 'string' && b.password ? b.password : null;
   if (!['employer', 'steno'].includes(roleName)) throw bad('Choose whether you are hiring or a stenographer');
   if (!name || name.length > 120) throw bad('Name is required');
-  if (!email || email.length > 190 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw bad('A valid email is required');
-  if (phone && !/^[+\d][\d\s-]{6,16}$/.test(phone)) throw bad('Invalid phone number');
-  if (password.length < 8) throw bad('Password must be at least 8 characters');
+  const phone = readPhoneToken(b.phoneToken); // every account has an OTP-verified mobile number
+  if (email && (email.length > 190 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))) throw bad('Enter a valid email or leave it empty');
+  if (password && !email) throw bad('Add an email to log in with a password, or leave the password empty');
+  if (password && password.length < 8) throw bad('Password must be at least 8 characters');
 
   const profile = roleName === 'steno' ? validateProfile(b.profile || {}) : null;
-  const passwordHash = await bcrypt.hash(password, 10);
-  let id;
-  try {
-    id = await tx(async (conn) => {
-      const { insertId } = await run(
-        'INSERT INTO users (role, name, email, phone, password_hash, organisation) VALUES (?,?,?,?,?,?)',
-        [roleName, name, email, phone, passwordHash, str(b.organisation)], conn);
-      if (profile) await upsertProfile(insertId, profile, conn);
-      return insertId;
-    });
-  } catch (e) {
-    if (e.code === 'ER_DUP_ENTRY') throw new HttpError(409, 'An account with this email already exists');
-    throw e;
-  }
-  const user = await one(`SELECT ${USER_COLS} FROM users WHERE id = ?`, [id]);
+  const passwordHash = password ? await bcrypt.hash(password, 10) : null;
+  const id = await tx(async (conn) => {
+    const { insertId } = await run(
+      'INSERT INTO users (role, name, email, phone, phone_verified, password_hash, organisation) VALUES (?,?,?,?,1,?,?)',
+      [roleName, name, email, phone, passwordHash, str(b.organisation)], conn);
+    if (profile) await upsertProfile(insertId, profile, conn);
+    return insertId;
+  }).catch(dupError);
+  const user = await getUser(id);
   res.status(201).json({ token: sign(user), user });
 });
 
 app.post('/api/auth/login', async (req, res) => {
   const email = str(req.body?.email)?.toLowerCase();
-  const row = email && await one('SELECT * FROM users WHERE email = ?', [email]);
-  if (!row || !(await bcrypt.compare(String(req.body?.password || ''), row.password_hash))) {
+  const row = email && await one('SELECT id, password_hash FROM users WHERE email = ?', [email]);
+  const password = String(req.body?.password || '');
+  if (!row?.password_hash || !(await bcrypt.compare(password, row.password_hash))) {
     throw new HttpError(401, 'Wrong email or password');
   }
-  const { password_hash, created_at, ...user } = row;
+  const user = await getUser(row.id);
   res.json({ token: sign(user), user });
 });
 
@@ -193,16 +254,21 @@ app.get('/api/me', auth(), async (req, res) => {
 });
 
 app.put('/api/me', auth(), async (req, res) => {
-  const name = str(req.body?.name) || req.user.name;
-  const phone = str(req.body?.phone) ?? req.user.phone;
-  const organisation = str(req.body?.organisation) ?? req.user.organisation;
-  if (phone && !/^[+\d][\d\s-]{6,16}$/.test(phone)) throw bad('Invalid phone number');
-  const profile = req.user.role === 'steno' && req.body?.profile ? validateProfile(req.body.profile) : null;
+  const b = req.body || {};
+  const name = str(b.name) || req.user.name;
+  const organisation = b.organisation === undefined ? req.user.organisation : str(b.organisation);
+  const email = b.email === undefined ? req.user.email : (str(b.email)?.toLowerCase() || null);
+  if (email && (email.length > 190 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))) throw bad('Enter a valid email or leave it empty');
+  // A new mobile number is accepted only with proof of an OTP sent to it.
+  const phone = b.phoneToken ? readPhoneToken(b.phoneToken) : req.user.phone;
+  const phoneVerified = b.phoneToken ? 1 : req.user.phoneVerified ? 1 : 0;
+  const profile = req.user.role === 'steno' && b.profile ? validateProfile(b.profile) : null;
   await tx(async (conn) => {
-    await run('UPDATE users SET name = ?, phone = ?, organisation = ? WHERE id = ?', [name, phone || null, organisation, req.user.id], conn);
+    await run('UPDATE users SET name = ?, email = ?, phone = ?, phone_verified = ?, organisation = ? WHERE id = ?',
+      [name, email, phone, phoneVerified, organisation, req.user.id], conn);
     if (profile) await upsertProfile(req.user.id, profile, conn);
-  });
-  res.json({ ok: true });
+  }).catch(dupError);
+  res.json({ ok: true, user: await getUser(req.user.id) });
 });
 
 // ---------- steno search ----------
@@ -385,5 +451,6 @@ app.use('/api', (_req, _res, next) => next(new HttpError(404, 'Not found')));
 app.use((err, _req, res, _next) => {
   const status = err.status || (err.type === 'entity.parse.failed' ? 400 : 500);
   if (status === 500) console.error(err);
-  res.status(status).json({ error: status === 500 ? 'Something went wrong' : err.message });
+  if (err.retryAfter) res.set('Retry-After', String(err.retryAfter));
+  res.status(status).json({ error: status === 500 ? 'Something went wrong' : err.message, ...(err.retryAfter ? { retryAfter: err.retryAfter } : {}) });
 });

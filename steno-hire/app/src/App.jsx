@@ -22,7 +22,7 @@ export default function App() {
   const links = [
     { to: '/', label: 'Find Stenos', icon: '🔍', end: true },
     ...(user ? [{ to: '/requests', label: user.role === 'steno' ? 'Job Offers' : 'Requests', icon: '📨' }] : []),
-    ...(user?.role === 'steno' ? [{ to: '/profile', label: 'My Profile', icon: '👤' }] : []),
+    ...(user ? [{ to: '/profile', label: user.role === 'steno' ? 'My Profile' : 'Account', icon: '👤' }] : []),
     ...(user?.role === 'admin' ? [{ to: '/admin', label: 'Admin', icon: '🛡️' }] : []),
   ];
 
@@ -54,7 +54,7 @@ export default function App() {
           <Route path="/stenos/:id" element={<StenoDetail />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
-          <Route path="/profile" element={<Protected roles={['steno']}><Profile /></Protected>} />
+          <Route path="/profile" element={<Protected><Profile /></Protected>} />
           <Route path="/requests" element={<Protected><Requests /></Protected>} />
           <Route path="/admin" element={<Protected roles={['admin']}><Admin /></Protected>} />
           <Route path="*" element={<Navigate to="/" replace />} />
