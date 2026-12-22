@@ -5,6 +5,7 @@ import jwt from 'jsonwebtoken';
 import { one, all, run, tx } from './db.js';
 import { STATES, GENDERS, AVAILABILITY, LANGUAGES, QUALIFICATIONS } from './constants.js';
 import { sendOtp, verifyOtp, normalizePhone, maskPhone, OtpError } from './otp.js';
+import * as ai from './ai.js';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'dev-only-change-me';
 if (!process.env.JWT_SECRET && process.env.NODE_ENV === 'production') {
@@ -151,7 +152,7 @@ app.get('/api/health', async (_req, res) => {
 });
 
 app.get('/api/meta', (_req, res) => {
-  res.json({ states: STATES, genders: GENDERS, languages: LANGUAGES, availability: AVAILABILITY, qualifications: QUALIFICATIONS });
+  res.json({ states: STATES, genders: GENDERS, languages: LANGUAGES, availability: AVAILABILITY, qualifications: QUALIFICATIONS, ai: ai.aiReady() });
 });
 
 app.get('/api/meta/areas', async (req, res) => {
@@ -272,8 +273,8 @@ app.put('/api/me', auth(), async (req, res) => {
 });
 
 // ---------- steno search ----------
-app.get('/api/stenos', auth(false), async (req, res) => {
-  const q = req.query;
+// Builds the WHERE clause shared by the search page and AI matching.
+function stenoFilters(q) {
   const where = ['sp.is_available = 1'];
   const params = [];
   const add = (sql, ...v) => { where.push(sql); params.push(...v); };
@@ -289,7 +290,18 @@ app.get('/api/stenos', auth(false), async (req, res) => {
   if (int(q.minExperience)) add('sp.experience_years >= ?', int(q.minExperience));
   if (int(q.maxSalary)) add('(sp.expected_salary IS NULL OR sp.expected_salary <= ?)', int(q.maxSalary));
   if (q.verified === '1' || q.verified === 'true') where.push('sp.verified = 1');
-  if (q.q) add('(u.name LIKE ? OR sp.about LIKE ? OR sp.city LIKE ?)', ...Array(3).fill(`%${str(q.q)}%`));
+  if (q.q) {
+    // Every word must appear in the name, about text, city or district.
+    for (const w of str(q.q).split(/\s+/).filter(Boolean).slice(0, 6)) {
+      add('(u.name LIKE ? OR sp.about LIKE ? OR sp.city LIKE ? OR sp.district LIKE ?)', ...Array(4).fill(`%${w}%`));
+    }
+  }
+  return { whereSql: `WHERE ${where.join(' AND ')}`, params };
+}
+
+app.get('/api/stenos', auth(false), async (req, res) => {
+  const q = req.query;
+  const { whereSql, params } = stenoFilters(q);
 
   const sorts = {
     speed: 'sp.shorthand_wpm DESC',
@@ -301,7 +313,6 @@ app.get('/api/stenos', auth(false), async (req, res) => {
   const order = sorts[q.sort] || 'sp.verified DESC, sp.shorthand_wpm DESC';
   const pageSize = Math.min(Math.max(int(q.pageSize, 20) || 20, 1), 50);
   const page = Math.max(int(q.page, 1) || 1, 1);
-  const whereSql = `WHERE ${where.join(' AND ')}`;
 
   const { n: total } = await one(`SELECT COUNT(*) AS n FROM steno_profiles sp JOIN users u ON u.id = sp.user_id ${whereSql}`, params);
   const rows = await all(`${STENO_SELECT} ${whereSql} ORDER BY ${order}, sp.user_id LIMIT ? OFFSET ?`,
@@ -417,6 +428,66 @@ app.post('/api/requests/:id/review', auth(), role('employer'), async (req, res) 
     [r.id, req.user.id, r.steno_id, rating, str(req.body?.comment)]);
   const s = await one('SELECT ROUND(AVG(rating),1) AS avg, COUNT(*) AS count FROM reviews WHERE steno_id = ?', [r.steno_id]);
   res.json({ avg: s.avg, count: s.count });
+});
+
+// ---------- AI (Claude) ----------
+const AI_LIMIT = Number(process.env.AI_LIMIT_PER_HOUR) || 30;
+
+// Checks the feature is on and the user is under their hourly limit, then records the use.
+async function aiGate(req, feature) {
+  if (!ai.aiReady()) throw new HttpError(503, 'AI features are not switched on for this site');
+  const { n } = await one('SELECT COUNT(*) AS n FROM ai_usage WHERE user_id = ? AND created_at > NOW() - INTERVAL 1 HOUR', [req.user.id]);
+  if (n >= AI_LIMIT) throw new HttpError(429, `You have used the AI assistant ${AI_LIMIT} times this hour. Please try again later.`);
+  await run('INSERT INTO ai_usage (user_id, feature) VALUES (?, ?)', [req.user.id, feature]);
+}
+const aiFail = (e) => { throw e instanceof ai.AiError ? new HttpError(e.status, e.message) : e; };
+const text = (v, max, label) => {
+  const t = str(v);
+  if (!t) throw bad(`Please describe ${label}`);
+  if (t.length > max) throw bad(`Please keep it under ${max} characters`);
+  return t;
+};
+
+// Plain-language search: returns filters for the normal search page.
+app.post('/api/ai/search', auth(), async (req, res) => {
+  const query = text(req.body?.query, 500, 'who you are looking for');
+  await aiGate(req, 'search');
+  const rows = await all('SELECT state, district FROM steno_profiles WHERE is_available = 1 GROUP BY state, district ORDER BY state, district');
+  const knownAreas = {};
+  for (const r of rows) (knownAreas[r.state] ||= []).push(r.district);
+  res.json(await ai.smartSearch(query, knownAreas).catch(aiFail));
+});
+
+// Ranks available stenographers (optionally pre-filtered) against a job description.
+app.post('/api/ai/match', auth(), role('employer', 'admin'), async (req, res) => {
+  const jobDescription = text(req.body?.jobDescription, 3000, 'the job');
+  await aiGate(req, 'match');
+  const { whereSql, params } = stenoFilters(req.body?.filters || {});
+  const rows = await all(`${STENO_SELECT} ${whereSql} ORDER BY sp.verified DESC, sp.shorthand_wpm DESC, sp.user_id LIMIT 40`, params);
+  if (!rows.length) return res.json({ matches: [], summary: 'No available stenographers match these filters. Try a wider area.' });
+  const byId = new Map(rows.map((r) => [r.user_id, shapeSteno(r)]));
+  const out = await ai.matchCandidates(jobDescription, [...byId.values()]).catch(aiFail);
+  res.json({ summary: out.summary, considered: rows.length, matches: out.matches.map((m) => ({ ...m, steno: byId.get(m.id) })) });
+});
+
+// Drafts the "About" text for a stenographer. Uses the unsaved form values when sent.
+app.post('/api/ai/about', auth(), role('steno'), async (req, res) => {
+  const notes = str(req.body?.notes) || '';
+  if (notes.length > 1500) throw bad('Please keep your notes under 1500 characters');
+  const saved = await one(`${STENO_SELECT} WHERE sp.user_id = ?`, [req.user.id]);
+  const profile = req.body?.profile ? { ...validateProfile(req.body.profile), about: str(req.body.profile.about) } : saved && shapeSteno(saved);
+  if (!profile) throw bad('Fill in your profile first');
+  await aiGate(req, 'about');
+  res.json(await ai.writeAbout(profile, notes).catch(aiFail));
+});
+
+// Drafts a hire request to one stenographer from the employer's rough notes.
+app.post('/api/ai/request-draft', auth(), role('employer'), async (req, res) => {
+  const notes = text(req.body?.notes, 1500, 'the job');
+  const row = await one(`${STENO_SELECT} WHERE sp.user_id = ?`, [int(req.body?.stenoId)]);
+  if (!row) throw new HttpError(404, 'Stenographer not found');
+  await aiGate(req, 'request');
+  res.json(await ai.draftRequest({ steno: shapeSteno(row), employer: req.user, notes }).catch(aiFail));
 });
 
 // ---------- admin ----------

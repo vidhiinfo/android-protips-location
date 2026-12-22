@@ -3,11 +3,13 @@ import { useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { useSession } from '../session.jsx';
 import { Field, Select, Chips, StenoCard, Alert } from '../components/ui.jsx';
+import AiSearch from '../components/AiSearch.jsx';
+import { Link } from 'react-router-dom';
 
 const KEYS = ['gender', 'state', 'district', 'language', 'qualification', 'availability', 'minShorthand', 'minExperience', 'maxSalary', 'verified', 'q', 'sort', 'page'];
 
 export default function Search() {
-  const { meta } = useSession();
+  const { meta, user } = useSession();
   const [params, setParams] = useSearchParams();
   const f = Object.fromEntries(KEYS.map((k) => [k, params.get(k) || '']));
   const [areas, setAreas] = useState([]);
@@ -44,6 +46,7 @@ export default function Search() {
           <input name="q" defaultValue={f.q} placeholder="Search by name, city or skill" aria-label="Search" />
           <button className="btn">Search</button>
         </form>
+        <AiSearch onFilters={(filters) => setParams(Object.fromEntries(Object.entries(filters).filter(([, v]) => v != null && v !== '').map(([k, v]) => [k, String(v)])), { replace: true })} />
       </section>
 
       <div className="search-layout">
@@ -85,6 +88,9 @@ export default function Search() {
           <div className="row between toolbar">
             <button className="btn ghost sm only-mobile" onClick={() => setShowFilters(true)}>⚙ Filters</button>
             <span className="muted">{data ? `${data.total} stenographer${data.total === 1 ? '' : 's'} found` : 'Loading…'}</span>
+            {meta?.ai && user?.role === 'employer' && data?.total > 0 && (
+              <Link className="btn ghost sm" to={`/match?${params.toString()}`}>✨ Rank for my job</Link>
+            )}
             <Select value={f.sort} onChange={(v) => set({ sort: v })} aria-label="Sort"
               options={[['', 'Best match'], ['speed', 'Fastest shorthand'], ['experience', 'Most experienced'], ['rating', 'Top rated'], ['salary', 'Lowest salary'], ['recent', 'Recently updated']]} />
           </div>

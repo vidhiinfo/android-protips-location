@@ -20,6 +20,12 @@ steno-hire/
 | **Stenographer** | Sign up with a profile: gender, location, shorthand/typing speed, languages, qualifications, experience, expected salary, availability. Accept or decline job offers with a reply. |
 | **Admin** | Dashboard with counts by gender and state. Verify stenographers' qualifications, which adds a ✔ Verified badge. |
 
+**AI features (Claude):**
+- **Describe who you need:** employers type a request in English, Hindi or Hinglish ("ludhiana mein female steno chahiye, hindi 100 wpm, 30k tak") and the search filters are filled in for them.
+- **AI Match:** employers describe the job, and the AI reads up to 40 available profiles (within their filters) and ranks the best 10 with a fit score, reasons and concerns. It's told to use gender only when the job description asks for it, and never names, religion or caste. Names and contact details are never sent to the AI.
+- **Write my profile:** stenographers get an "About" text drafted from their profile and a few notes, in any language.
+- **Draft a hire request:** employers jot rough notes and get a job title, job type and polite message filled into the hire form.
+
 **Login:** everyone signs up with a mobile number verified by a 6-digit SMS code (OTP), and logs in the same way. Adding an email and password is optional and gives a second way to log in.
 
 **Privacy:** a stenographer's phone and email are hidden until they accept an employer's request. After that, both sides see each other's contact details.
@@ -59,6 +65,16 @@ MySQL 8 accepts logins only over TLS or a local socket. Set **one** of these:
 Sample accounts after `npm run seed` (password `password123` for all of them):
 `admin@stenohire.test`, `employer@stenohire.test`, `priya.sharma@stenohire.test`.
 For OTP login try employer `9811111111` or stenographer Priya Sharma `9876543210`.
+
+### AI features
+
+Set `ANTHROPIC_API_KEY` in `server/.env`. Create a key in the Claude Console (https://platform.claude.com, Settings > API keys). Without a key the AI buttons are hidden and the rest of the site works as before.
+
+- **Model:** `claude-opus-5-6` by default (`AI_MODEL` changes it). This model needs your Anthropic organisation to allow 30-day data retention; under zero data retention, set `AI_MODEL=claude-opus-5-5`.
+- **Fallbacks:** requests use the API's server-side fallbacks, so if the model declines a request another model answers it in the same call.
+- **Answers are structured:** every answer comes back as JSON that must match a fixed schema, and the server checks it again (for example, only real stenographer IDs and real areas are used).
+- **Cost control:** each logged-in user gets at most `AI_LIMIT_PER_HOUR` AI requests per hour (default 30). AI features need a login. Simple requests run at low effort, and AI Match at medium.
+- **Safety:** text written by users (profiles, job notes) is passed to the model as data and the prompts tell it not to follow instructions inside it.
 
 ### Mobile OTP (SMS)
 
@@ -145,6 +161,10 @@ After any UI change, run `npm run cap:sync` so both native projects get the new 
 | GET | `/api/requests` | employer / steno |
 | PATCH | `/api/requests/:id` `{status, reply}` | steno: accept/decline; employer: cancel/hired |
 | POST | `/api/requests/:id/review` `{rating, comment}` | employer, after hired |
+| POST | `/api/ai/search` `{query}` | logged in |
+| POST | `/api/ai/match` `{jobDescription, filters}` | employer, admin |
+| POST | `/api/ai/about` `{notes, profile}` | steno |
+| POST | `/api/ai/request-draft` `{stenoId, notes}` | employer |
 | GET | `/api/admin/stats`, `/api/admin/stenos?verified=0` | admin |
 | PATCH | `/api/admin/stenos/:id` `{verified}` | admin |
 

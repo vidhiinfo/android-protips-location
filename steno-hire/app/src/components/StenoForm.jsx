@@ -1,5 +1,6 @@
 import { Field, Select, Chips } from './ui.jsx';
 import { useSession } from '../session.jsx';
+import AiDraft from './AiDraft.jsx';
 
 export const emptyProfile = {
   gender: '', state: '', district: '', city: '', languages: [], qualifications: [],
@@ -8,7 +9,7 @@ export const emptyProfile = {
 
 // Profile fields shared by sign-up and "My Profile".
 export default function StenoForm({ value, onChange }) {
-  const { meta } = useSession();
+  const { meta, user } = useSession();
   if (!meta) return <p className="muted">Loading…</p>;
   const set = (k) => (v) => onChange({ ...value, [k]: v });
   const num = (k) => (e) => set(k)(e.target.value);
@@ -28,7 +29,13 @@ export default function StenoForm({ value, onChange }) {
       </Field>
       <div className="span2"><Field label="Shorthand languages *"><Chips multi options={meta.languages} value={value.languages} onChange={set('languages')} /></Field></div>
       <div className="span2"><Field label="Qualifications" hint="An admin checks your certificates before your profile shows the Verified badge."><Chips multi options={meta.qualifications} value={value.qualifications} onChange={set('qualifications')} /></Field></div>
-      <div className="span2"><Field label="About you"><textarea rows="3" maxLength="2000" value={value.about || ''} onChange={(e) => set('about')(e.target.value)} placeholder="Courts, offices or departments you have worked with, special skills…" /></Field></div>
+      <div className="span2"><Field label="About you"><textarea rows="4" maxLength="2000" value={value.about || ''} onChange={(e) => set('about')(e.target.value)} placeholder="Courts, offices or departments you have worked with, special skills…" /></Field>
+        {meta.ai && user?.role === 'steno' && (
+          <AiDraft endpoint="/ai/about" label={value.about ? '✨ Improve with AI' : '✨ Write with AI'}
+            placeholder="Optional: a few words about your work, in English or Hindi (e.g. 5 saal district court me judgment dictation)"
+            build={(notes) => ({ notes, profile: value })} onResult={(r) => set('about')(r.about)} />
+        )}
+      </div>
     </div>
   );
 }

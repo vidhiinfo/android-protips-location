@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { api, cap, inr } from '../api.js';
 import { useSession } from '../session.jsx';
 import { Avatar, Stars, Field, Select, Alert } from '../components/ui.jsx';
+import AiDraft from '../components/AiDraft.jsx';
 
 export default function StenoDetail() {
   const { id } = useParams();
@@ -82,12 +83,18 @@ export default function StenoDetail() {
             ) : (
               <form onSubmit={submit} className="stack">
                 {s.myRequest && <p className="muted small">Your last request: {s.myRequest.status}.</p>}
+                {meta?.ai && (
+                  <AiDraft endpoint="/ai/request-draft" label="✨ Draft with AI"
+                    placeholder="Rough notes, any language: e.g. court steno chahiye, Mon-Sat 10-5, Ludhiana, 30k, join next week"
+                    build={(notes) => ({ stenoId: Number(id), notes })}
+                    onResult={(r) => setForm((f) => ({ ...f, jobTitle: r.jobTitle, jobType: r.jobType, message: r.message }))} />
+                )}
                 <Field label="Job title *"><input required value={form.jobTitle} onChange={set('jobTitle')} placeholder="e.g. Court Stenographer" /></Field>
                 <Field label="Job type"><Select value={form.jobType} onChange={(v) => setForm({ ...form, jobType: v })} options={meta?.availability || []} /></Field>
                 <Field label="Work location"><input value={form.location} onChange={set('location')} placeholder={s.district} /></Field>
                 <Field label="Offered salary (₹ / month)"><input type="number" min="0" value={form.offeredSalary} onChange={set('offeredSalary')} /></Field>
                 <Field label="Start date"><input type="date" value={form.startDate} onChange={set('startDate')} /></Field>
-                <Field label="Message"><textarea rows="3" value={form.message} onChange={set('message')} placeholder="Working hours, dictation type, etc." /></Field>
+                <Field label="Message"><textarea rows="5" value={form.message} onChange={set('message')} placeholder="Working hours, dictation type, etc." /></Field>
                 <Alert>{error}</Alert>
                 <button className="btn block" disabled={busy || !s.isAvailable}>{busy ? 'Sending…' : 'Send hire request'}</button>
               </form>

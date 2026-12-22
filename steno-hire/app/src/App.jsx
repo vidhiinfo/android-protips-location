@@ -7,6 +7,7 @@ import Register from './pages/Register.jsx';
 import Profile from './pages/Profile.jsx';
 import Requests from './pages/Requests.jsx';
 import Admin from './pages/Admin.jsx';
+import Match from './pages/Match.jsx';
 
 function Protected({ roles, children }) {
   const { user, ready } = useSession();
@@ -17,10 +18,11 @@ function Protected({ roles, children }) {
 }
 
 export default function App() {
-  const { user, signOut, ready } = useSession();
+  const { user, signOut, ready, meta } = useSession();
   const nav = useNavigate();
   const links = [
     { to: '/', label: 'Find Stenos', icon: '🔍', end: true },
+    ...(user?.role === 'employer' && meta?.ai ? [{ to: '/match', label: 'AI Match', icon: '✨' }] : []),
     ...(user ? [{ to: '/requests', label: user.role === 'steno' ? 'Job Offers' : 'Requests', icon: '📨' }] : []),
     ...(user ? [{ to: '/profile', label: user.role === 'steno' ? 'My Profile' : 'Account', icon: '👤' }] : []),
     ...(user?.role === 'admin' ? [{ to: '/admin', label: 'Admin', icon: '🛡️' }] : []),
@@ -56,6 +58,7 @@ export default function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/profile" element={<Protected><Profile /></Protected>} />
           <Route path="/requests" element={<Protected><Requests /></Protected>} />
+          <Route path="/match" element={<Protected roles={['employer', 'admin']}><Match /></Protected>} />
           <Route path="/admin" element={<Protected roles={['admin']}><Admin /></Protected>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

@@ -90,3 +90,13 @@ CREATE TABLE IF NOT EXISTS otp_codes (
   KEY idx_otp_phone (phone, created_at),
   KEY idx_otp_ip (ip, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- One row per AI request, for the per-user hourly limit.
+CREATE TABLE IF NOT EXISTS ai_usage (
+  id         INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id    INT UNSIGNED NOT NULL,
+  feature    VARCHAR(30) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_ai_user (user_id, created_at),
+  CONSTRAINT fk_ai_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
