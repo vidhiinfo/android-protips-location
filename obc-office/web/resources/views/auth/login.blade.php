@@ -6,6 +6,9 @@
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#f57c00">
     <title>Sign in · {{ setting('org_name') }}</title>
+    <link rel="icon" href="{{ asset('favicon.ico') }}?v=2" sizes="any">
+    <link rel="icon" type="image/png" href="{{ asset('images/icon-192.png') }}?v=2">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}?v=2">
     @vite(['resources/css/app.css'])
     <style>
         :root { --color-brand: {{ setting('theme_color', '#ea580c') }}; --bhagwa: #ff9933; --bhagwa-deep: #e65100; --kesar: #ffb347; --hara: #138808; }
@@ -56,18 +59,7 @@
     $appLink = setting('app_public') && setting('app_apk_path') ? route('app.public') : null;
     $initial = mb_substr(trim(str_replace(['श्री', 'Shri', 'Shri.'], '', (string) setting('leader_name'))), 0, 1);
 
-    // OBC highlights shown one after another (editable in Settings → Branding).
-    $highlights = collect(preg_split('/\r\n|\r|\n/', (string) setting('login_highlights')))->map('trim')->filter()
-        ->map(fn ($l) => array_map('trim', explode('|', $l, 2)) + [1 => ''])->values();
-    if ($highlights->isEmpty()) {
-        $highlights = collect([
-            ['संवैधानिक दर्जा', 'राष्ट्रीय पिछड़ा वर्ग आयोग को संवैधानिक दर्जा — 102वाँ संविधान संशोधन, 2018'],
-            ['राज्यों का अधिकार', 'राज्यों को अपनी OBC सूची बनाने का अधिकार — 105वाँ संविधान संशोधन, 2021'],
-            ['चिकित्सा शिक्षा', 'मेडिकल प्रवेश (NEET) के अखिल भारतीय कोटे में 27% OBC आरक्षण, 2021'],
-            ['पीएम विश्वकर्मा', 'पारंपरिक कारीगरों व शिल्पकारों के सम्मान और सहायता की योजना, 2023'],
-            ['सामाजिक न्याय', 'सबका साथ, सबका विकास, सबका विश्वास, सबका प्रयास'],
-        ]);
-    }
+    $highlights = collect(login_highlights());
     $embers = collect(range(1, 18))->map(fn ($i) => [
         'left' => ($i * 37) % 100, 'size' => 4 + ($i * 7) % 9, 'dur' => 9 + ($i * 5) % 11, 'delay' => -(($i * 3) % 14),
     ]);

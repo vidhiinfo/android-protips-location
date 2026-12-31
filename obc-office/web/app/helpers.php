@@ -67,6 +67,10 @@ if (! function_exists('branding_image_url')) {
     {
         $path = setting(['leader' => 'leader_photo_path', 'login-bg' => 'login_bg_path'][$type] ?? 'logo_path');
 
+        if (! $path && $type === 'logo') {
+            return asset('images/bjp-logo.png').'?v=1'; // built-in BJP logo when none is uploaded
+        }
+
         return $path ? route('branding.image', $type).'?v='.substr(md5((string) $path), 0, 8) : null;
     }
 }
@@ -134,5 +138,22 @@ if (! function_exists('wa_link')) {
         }
 
         return 'https://wa.me/'.$digits.($text !== '' ? '?text='.rawurlencode($text) : '');
+    }
+}
+
+if (! function_exists('login_highlights')) {
+    /** OBC highlights for the login screens (Settings → Branding, one per line, "Title | detail"); built-in list when blank. */
+    function login_highlights(): array
+    {
+        $lines = collect(preg_split('/\r\n|\r|\n/', (string) setting('login_highlights')))->map('trim')->filter()
+            ->map(fn ($l) => array_map('trim', explode('|', $l, 2)) + [1 => ''])->values()->all();
+
+        return $lines ?: [
+            ['संवैधानिक दर्जा', 'राष्ट्रीय पिछड़ा वर्ग आयोग को संवैधानिक दर्जा — 102वाँ संविधान संशोधन, 2018'],
+            ['राज्यों का अधिकार', 'राज्यों को अपनी OBC सूची बनाने का अधिकार — 105वाँ संविधान संशोधन, 2021'],
+            ['चिकित्सा शिक्षा', 'मेडिकल प्रवेश (NEET) के अखिल भारतीय कोटे में 27% OBC आरक्षण, 2021'],
+            ['पीएम विश्वकर्मा', 'पारंपरिक कारीगरों व शिल्पकारों के सम्मान और सहायता की योजना, 2023'],
+            ['सामाजिक न्याय', 'सबका साथ, सबका विकास, सबका विश्वास, सबका प्रयास'],
+        ];
     }
 }

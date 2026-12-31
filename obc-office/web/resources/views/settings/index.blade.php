@@ -23,9 +23,9 @@
             <div><label class="label">Theme colour</label><div class="flex gap-2"><input type="color" name="theme_color" value="{{ old('theme_color', setting('theme_color')) }}" class="h-9 w-14 rounded border border-slate-300"><span class="pt-2 text-xs text-slate-500">Used across web and mobile apps</span></div></div>
             <div><label class="label">Footer text</label><input name="footer_text" value="{{ old('footer_text', setting('footer_text')) }}" class="input"></div>
             <div class="sm:col-span-2 lg:col-span-3 flex items-center gap-4">
-                @if (setting('logo_path'))<img src="{{ branding_image_url('logo') }}" class="h-14 w-14 rounded-full bg-white object-contain ring-1 ring-slate-200" alt="">@endif
+                <img src="{{ branding_image_url('logo') }}" class="h-14 w-14 rounded-full bg-white object-contain ring-1 ring-slate-200" alt="">
                 <div><label class="label">Logo (PNG/JPG, square)</label><input type="file" name="logo" accept="image/*" class="input"></div>
-                @if (setting('logo_path'))<label class="flex items-center gap-1 pt-5 text-sm"><input type="checkbox" name="remove_logo" value="1"> Remove logo</label>@endif
+                @if (setting('logo_path'))<label class="flex items-center gap-1 pt-5 text-sm"><input type="checkbox" name="remove_logo" value="1"> Remove uploaded logo (use the built-in BJP logo)</label>@endif
             </div>
         </div>
     </div>

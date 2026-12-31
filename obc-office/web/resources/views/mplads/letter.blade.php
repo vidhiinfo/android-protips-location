@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
+    <link rel="icon" href="{{ asset('favicon.ico') }}?v=2" sizes="any">
     <meta charset="utf-8">
     <title>{{ $c->letter_no ?: 'Letter' }} — {{ $c->subject }}</title>
     @vite(['resources/css/app.css'])

@@ -6,6 +6,9 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex, nofollow">
     <title>{{ isset($pageTitle) ? $pageTitle.' · ' : '' }}{{ setting('org_short_name') ?: setting('org_name') }}</title>
+    <link rel="icon" href="{{ asset('favicon.ico') }}?v=2" sizes="any">
+    <link rel="icon" type="image/png" href="{{ asset('images/icon-192.png') }}?v=2">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}?v=2">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>:root { --color-brand: {{ setting('theme_color', '#ea580c') }}; }</style>
 </head>
@@ -19,7 +22,7 @@
 
 <aside id="sidebar" class="no-print fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-slate-900 transition lg:translate-x-0">
     <a href="{{ route('dashboard') }}" class="flex items-center gap-3 border-b border-white/10 px-4 py-4">
-        @if (setting('logo_path'))
+        @if (branding_image_url('logo'))
             <img src="{{ branding_image_url('logo') }}" alt="" class="h-10 w-10 rounded-full bg-white object-contain">
         @else
             <span class="flex h-10 w-10 items-center justify-center rounded-full bg-brand text-lg font-bold text-white">{{ mb_substr(setting('org_short_name') ?: setting('org_name'), 0, 1) }}</span>

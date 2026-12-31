@@ -83,44 +83,57 @@ class MoreScreen extends StatelessWidget {
     final s = context.watch<Session>();
     final u = s.user!;
     return Scaffold(
-      appBar: AppBar(title: Text(s.orgName)),
-      body: ListView(children: [
-        ListTile(
-          leading: CircleAvatar(child: Text((u['name'] as String).substring(0, 1))),
-          title: Text(u['name'] as String, style: const TextStyle(fontWeight: FontWeight.w600)),
-          subtitle: Text('${u['role_label']} · ${u['jurisdiction']}'),
-        ),
-        if (isNewerVersion(s.branding['app_version'] as String?) && (s.branding['app_page_url'] ?? s.branding['app_download_url']) != null)
-          ListTile(
-            leading: Icon(Icons.system_update, color: Theme.of(context).colorScheme.primary),
-            title: Text('Update available: version ${s.branding['app_version']}'),
-            subtitle: const Text('Tap to download and install'),
-            onTap: () => launchUrl(Uri.parse((s.branding['app_page_url'] ?? s.branding['app_download_url']) as String), mode: LaunchMode.externalApplication),
+      appBar: AppBar(
+        leading: Padding(
+          padding: const EdgeInsets.all(8),
+          child: CircleAvatar(
+            backgroundColor: Colors.white,
+            child: Padding(padding: const EdgeInsets.all(2), child: Image.asset('assets/images/bjp-logo.png')),
           ),
-        const Divider(),
-        ...modules.map((m) => ListTile(
+        ),
+        title: Text(s.orgName),
+      ),
+      body: ListView(
+        children: [
+          ListTile(
+            leading: CircleAvatar(child: Text((u['name'] as String).substring(0, 1))),
+            title: Text(u['name'] as String, style: const TextStyle(fontWeight: FontWeight.w600)),
+            subtitle: Text('${u['role_label']} · ${u['jurisdiction']}'),
+          ),
+          if (isNewerVersion(s.branding['app_version'] as String?) && (s.branding['app_page_url'] ?? s.branding['app_download_url']) != null)
+            ListTile(
+              leading: Icon(Icons.system_update, color: Theme.of(context).colorScheme.primary),
+              title: Text('Update available: version ${s.branding['app_version']}'),
+              subtitle: const Text('Tap to download and install'),
+              onTap: () => launchUrl(Uri.parse((s.branding['app_page_url'] ?? s.branding['app_download_url']) as String), mode: LaunchMode.externalApplication),
+            ),
+          const Divider(),
+          ...modules.map(
+            (m) => ListTile(
               leading: Icon(m.icon),
               title: Text(m.label),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => m.builder())),
-            )),
-        const Divider(),
-        ListTile(
-          leading: const Icon(Icons.sync),
-          title: const Text('Refresh settings & lists'),
-          subtitle: const Text('After the office changes dropdowns or permissions'),
-          onTap: () async {
-            await s.refreshMeta();
-            if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Updated')));
-          },
-        ),
-        ListTile(leading: const Icon(Icons.info_outline), title: const Text('App version'), trailing: Text(kAppVersion)),
-        ListTile(
-          leading: const Icon(Icons.logout, color: Colors.red),
-          title: const Text('Sign out', style: TextStyle(color: Colors.red)),
-          onTap: () => s.logout(),
-        ),
-      ]),
+            ),
+          ),
+          const Divider(),
+          ListTile(
+            leading: const Icon(Icons.sync),
+            title: const Text('Refresh settings & lists'),
+            subtitle: const Text('After the office changes dropdowns or permissions'),
+            onTap: () async {
+              await s.refreshMeta();
+              if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Updated')));
+            },
+          ),
+          ListTile(leading: const Icon(Icons.info_outline), title: const Text('App version'), trailing: Text(kAppVersion)),
+          ListTile(
+            leading: const Icon(Icons.logout, color: Colors.red),
+            title: const Text('Sign out', style: TextStyle(color: Colors.red)),
+            onTap: () => s.logout(),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="icon" href="{{ asset('favicon.ico') }}?v=2" sizes="any">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
@@ -22,7 +23,8 @@
         <div class="mt-4 text-sm font-medium text-white/80">{{ setting('org_name') }}</div>
     </div>
     <div class="p-6 text-center">
-        <h1 class="text-lg font-semibold text-slate-900">📱 Office mobile app</h1>
+        <img src="{{ branding_image_url('logo') }}" alt="" class="mx-auto mb-2 h-16 w-16 rounded-full bg-white object-contain shadow">
+        <h1 class="text-lg font-semibold text-slate-900">Office mobile app</h1>
         @if ($hasApk)
             <p class="mt-1 text-sm text-slate-500">Android · version {{ $version }} · {{ $sizeMb }} MB</p>
             <a href="{{ $downloadUrl }}" class="btn-primary mt-5 w-full py-3 text-base">⬇ Download for Android</a>
