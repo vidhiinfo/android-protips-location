@@ -53,6 +53,7 @@
                     @if (! $u->isNational())<input type="hidden" name="state_id" value="{{ $u->state_id }}">@endif
                 </div>
                 <div><label class="label">District</label><select name="district_id" id="r_district" class="input" data-districts='@json($districtJson)' data-value="{{ $u->district_id }}" data-placeholder="State-level event"></select></div>
+                <div><label class="label">Block / Mandal</label><select name="block_id" class="input" data-block-select="#r_district" data-url="{{ url('districts/__ID__/blocks') }}" data-placeholder="District-level event"><option value="">District-level event</option></select></div>
                 <div><label class="label">Event date *</label><input type="date" name="event_date" value="{{ today()->format('Y-m-d') }}" class="input" required></div>
                 <div><label class="label">Venue</label><input name="venue" class="input"></div>
                 <div><label class="label">Attendance</label><input type="number" min="0" name="attendance" class="input"></div>

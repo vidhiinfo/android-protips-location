@@ -41,7 +41,9 @@
         <div class="card-h">More</div>
         <div class="card-b grid gap-4 sm:grid-cols-2">
             <div><label class="label">Keywords / tags (help search)</label><div class="flex gap-2"><input id="f-keywords" name="keywords" value="{{ old('keywords', $question->keywords) }}" class="input" placeholder="किसान, MSP, OBC आरक्षण…">@include('partials.voice-btn', ['target' => '#f-keywords'])</div></div>
-            <div><label class="label">State concerned</label><select name="state_id" class="input">{!! $sel($states, old('state_id', $question->state_id)) !!}</select></div>
+            @include('members._geo-filters', ['stateValue' => old('state_id', $question->state_id), 'districtValue' => old('district_id', $question->district_id),
+                'blockValue' => old('block_id', $question->block_id), 'withBlock' => true, 'blockPlaceholder' => '—',
+                'labelPrefix' => 'Concerns — ', 'districtId' => 'pq_district', 'lockToUser' => false, 'allLabel' => '—', 'districtPlaceholder' => '—', 'states' => null, 'districtsByState' => null])
             <div><label class="label">Video link (Sansad TV / YouTube)</label><input type="url" name="video_url" value="{{ old('video_url', $question->video_url) }}" class="input" placeholder="https://"></div>
             <div><label class="label">Attachments (notice, answer PDF, photos)</label><input type="file" name="documents[]" multiple accept=".pdf,.doc,.docx,image/*" class="input">
                 @if ($question->exists && $question->documents->isNotEmpty())<p class="mt-1 text-xs text-slate-500">{{ $question->documents->count() }} file(s) already attached</p>@endif</div>

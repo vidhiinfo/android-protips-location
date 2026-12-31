@@ -12,7 +12,13 @@
             <label class="label">Search</label>
             <input name="q" value="{{ request('q') }}" class="input" placeholder="Search…">
         </div>
+        @php $geoTypes = collect($fields)->map(fn ($x) => $x['type'] ?? '')->filter(fn ($t) => in_array($t, ['state', 'district', 'block'], true)); @endphp
+        @if ($geoTypes->contains('state'))
+            @include('members._geo-filters', ['withBlock' => $geoTypes->contains('block'), 'lockToUser' => false, 'states' => null, 'districtsByState' => null,
+                'districtId' => 'cf_district', 'blockPlaceholder' => 'All blocks', 'districtPlaceholder' => $geoTypes->contains('district') ? 'All districts' : 'All districts'])
+        @endif
         @foreach ($filters as $fname)
+            @continue(in_array($fields[$fname]['type'] ?? '', ['state', 'district', 'block'], true))
             <div>
                 <label class="label">{{ $fields[$fname]['label'] }}</label>
                 <select name="{{ $fname }}" class="input" data-autosubmit>

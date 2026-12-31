@@ -34,6 +34,8 @@ class ContactController extends SimpleCrudController
             'mobile' => ['label' => 'Mobile', 'type' => 'tel', 'rules' => 'nullable|string|max:15', 'list' => true],
             'email' => ['label' => 'Email', 'type' => 'email', 'rules' => 'nullable|email|max:150'],
             'state_id' => ['label' => 'State', 'type' => 'state', 'rules' => 'nullable', 'list' => true],
+            'district_id' => ['label' => 'District', 'type' => 'district', 'rules' => 'nullable', 'list' => true],
+            'block_id' => ['label' => 'Block / Mandal', 'type' => 'block', 'rules' => 'nullable'],
             'dob' => ['label' => 'Date of birth', 'type' => 'date', 'rules' => 'nullable|date'],
             'anniversary' => ['label' => 'Anniversary', 'type' => 'date', 'rules' => 'nullable|date'],
             'last_met' => ['label' => 'Last met', 'type' => 'date', 'rules' => 'nullable|date', 'list' => true],

@@ -36,6 +36,7 @@
         <select name="category" class="input"><option value="">All</option>@foreach ($categories as $k => $l)<option value="{{ $k }}" @selected(request('category') === $k)>{{ $l }}</option>@endforeach</select></div>
     <div class="col-span-2"><label class="label">Department</label>
         <select name="department_id" class="input"><option value="">All</option>@foreach ($departments as $d)<option value="{{ $d->id }}" @selected(request('department_id') == $d->id)>{{ $d->name }}</option>@endforeach</select></div>
+    @include('members._geo-filters', ['withBlock' => true, 'states' => null, 'districtsByState' => null, 'districtId' => 'mf_district', 'blockPlaceholder' => 'All blocks'])
     <label class="flex items-end gap-2 pb-2 text-sm"><input type="checkbox" name="overdue" value="1" @checked(request('overdue'))> Reply overdue</label>
     <div class="col-span-2 flex items-end gap-2 md:col-span-4 xl:col-span-8">
         <button class="btn-primary">Apply</button><a href="{{ route('mplads.index') }}" class="btn-secondary">Reset</a>

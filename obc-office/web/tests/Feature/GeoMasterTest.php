@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Block;
+use App\Models\Designation;
 use App\Models\District;
 use App\Models\Lookup;
 use App\Models\Member;
@@ -37,7 +38,7 @@ class GeoMasterTest extends OfficeTestCase
         $this->actingAs($this->admin());
         $this->getJson("/districts/{$this->lucknow->id}/blocks")->assertOk()->assertExactJson([[$b->id, 'Sarojini Nagar']]);
 
-        $base = ['designation_id' => \App\Models\Designation::where('level', 'mandal')->value('id'), 'type' => 'bearer', 'name' => 'Ram Lal', 'level' => 'mandal', 'state_id' => $this->up->id, 'district_id' => $this->lucknow->id, 'mobile' => '9811111111', 'consent' => 1];
+        $base = ['designation_id' => Designation::where('level', 'mandal')->value('id'), 'type' => 'bearer', 'name' => 'Ram Lal', 'level' => 'mandal', 'state_id' => $this->up->id, 'district_id' => $this->lucknow->id, 'mobile' => '9811111111', 'consent' => 1];
         $this->post('/members', $base + ['block_id' => $other->id])->assertSessionHasErrors('block_id');
         $this->post('/members', $base + ['block_id' => $b->id])->assertSessionHasNoErrors();
         $m = Member::firstWhere('name', 'Ram Lal');

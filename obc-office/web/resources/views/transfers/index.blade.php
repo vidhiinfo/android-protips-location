@@ -21,6 +21,8 @@
     <div><label class="label">Status</label><select name="status" class="input"><option value="">All</option>@foreach ($statuses as $k => $l)<option value="{{ $k }}" @selected(request('status') === $k)>{{ $l }}</option>@endforeach</select></div>
     <div><label class="label">Reason</label><select name="reason" class="input"><option value="">All</option>@foreach ($reasons as $k => $l)<option value="{{ $k }}" @selected(request('reason') === $k)>{{ $l }}</option>@endforeach</select></div>
     <div><label class="label">Service</label><select name="service_type" class="input"><option value="">All</option>@foreach ($services as $k => $l)<option value="{{ $k }}" @selected(request('service_type') === $k)>{{ $l }}</option>@endforeach</select></div>
+    @include('members._geo-filters', ['prefix' => 'current_', 'labelPrefix' => 'From: ', 'withBlock' => true, 'blockPlaceholder' => 'All blocks', 'states' => null, 'districtsByState' => null])
+    @include('members._geo-filters', ['prefix' => 'desired_', 'labelPrefix' => 'To: ', 'withBlock' => true, 'blockPlaceholder' => 'All blocks', 'lockToUser' => false, 'states' => null, 'districtsByState' => null])
     <div><label class="label">Department</label><select name="department_id" class="input"><option value="">All</option>@foreach ($departments as $d)<option value="{{ $d->id }}" @selected(request('department_id') == $d->id)>{{ $d->name }}</option>@endforeach</select></div>
     <div class="col-span-2 flex items-end gap-2 md:col-span-4 xl:col-span-6">
         <label class="mr-2 flex items-center gap-1.5 text-sm"><input type="checkbox" name="overdue" value="1" @checked(request('overdue'))> Reply overdue</label>

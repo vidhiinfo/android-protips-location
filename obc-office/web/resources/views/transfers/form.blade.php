@@ -3,7 +3,6 @@
 @section('content')
 @php
     $sel = function ($opts, $cur) { $h = '<option value="">—</option>'; foreach ($opts as $k => $l) { $h .= '<option value="'.e($k).'"'.((string) $cur === (string) $k ? ' selected' : '').'>'.e($l).'</option>'; } return $h; };
-    $districtOpts = $districts->mapWithKeys(fn ($d) => [$d->id => $d->name.($d->state ? ', '.$d->state->name : '')])->all();
 @endphp
 <form method="POST" enctype="multipart/form-data" action="{{ $tr->exists ? route('transfers.update', $tr) : route('transfers.store') }}" class="space-y-6">
     @csrf @if ($tr->exists) @method('PUT') @endif
@@ -35,10 +34,15 @@
     <div class="card">
         <div class="card-h">Posting</div>
         <div class="card-b grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div><label class="label">Current posting (office / place)</label><input name="current_posting" value="{{ old('current_posting', $tr->current_posting) }}" class="input"></div>
-            <div><label class="label">Current district</label><select name="current_district_id" class="input">{!! $sel($districtOpts, old('current_district_id', $tr->current_district_id)) !!}</select></div>
-            <div><label class="label">Wants to move to (office / place)</label><input name="desired_posting" value="{{ old('desired_posting', $tr->desired_posting) }}" class="input"></div>
-            <div><label class="label">Desired district</label><select name="desired_district_id" class="input">{!! $sel($districtOpts, old('desired_district_id', $tr->desired_district_id)) !!}</select></div>
+            <div class="text-sm font-semibold text-slate-700 sm:col-span-2 lg:col-span-4">Present posting</div>
+            @include('members._geo-filters', ['prefix' => 'current_', 'stateValue' => old('current_state_id', $tr->current_state_id), 'districtValue' => old('current_district_id', $tr->current_district_id),
+                'blockValue' => old('current_block_id', $tr->current_block_id), 'withBlock' => true, 'allLabel' => '—', 'districtPlaceholder' => '—', 'blockPlaceholder' => '—', 'states' => null, 'districtsByState' => null])
+            <div><label class="label">Office / school / place</label><input name="current_posting" value="{{ old('current_posting', $tr->current_posting) }}" class="input"></div>
+            <div class="border-t border-slate-100 pt-3 text-sm font-semibold text-slate-700 sm:col-span-2 lg:col-span-4">Wants to move to</div>
+            @include('members._geo-filters', ['prefix' => 'desired_', 'stateValue' => old('desired_state_id', $tr->desired_state_id), 'districtValue' => old('desired_district_id', $tr->desired_district_id),
+                'blockValue' => old('desired_block_id', $tr->desired_block_id), 'withBlock' => true, 'lockToUser' => false, 'allLabel' => '—', 'districtPlaceholder' => '—', 'blockPlaceholder' => '—', 'states' => null, 'districtsByState' => null])
+            <div><label class="label">Office / school / place</label><input name="desired_posting" value="{{ old('desired_posting', $tr->desired_posting) }}" class="input"></div>
+            <div class="border-t border-slate-100 sm:col-span-2 lg:col-span-4"></div>
             <div><label class="label">Reason</label><select name="reason" class="input">{!! $sel($reasons, old('reason', $tr->reason)) !!}</select></div>
             <div class="sm:col-span-2 lg:col-span-3"><label class="label">Reason details</label><textarea name="reason_details" rows="2" class="input">{{ old('reason_details', $tr->reason_details) }}</textarea></div>
             <div class="sm:col-span-2"><label class="label">Application / medical certificate etc. (PDF or photos)</label><input type="file" name="documents[]" multiple accept=".pdf,.doc,.docx,image/*" class="input"></div>

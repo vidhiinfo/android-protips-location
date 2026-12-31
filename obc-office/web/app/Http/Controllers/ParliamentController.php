@@ -7,6 +7,7 @@ use App\Models\Lookup;
 use App\Models\ParliamentDocument;
 use App\Models\ParliamentQuestion;
 use App\Models\State;
+use App\Support\Geo;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
@@ -28,7 +29,7 @@ class ParliamentController extends Controller implements HasMiddleware
     private function filtered(Request $request): Builder
     {
         $q = ParliamentQuestion::query()->search($request->query('q'));
-        foreach (['house', 'q_type', 'status', 'ministry', 'session_name', 'state_id'] as $f) {
+        foreach (['house', 'q_type', 'status', 'ministry', 'session_name', 'state_id', 'district_id', 'block_id'] as $f) {
             if ($request->filled($f)) {
                 $q->where($f, $request->query($f));
             }
@@ -166,11 +167,15 @@ class ParliamentController extends Controller implements HasMiddleware
             'status' => ['required', $in('parl_status')],
             'keywords' => 'nullable|string|max:255',
             'state_id' => 'nullable|exists:states,id',
+            'district_id' => 'nullable|integer|exists:districts,id',
+            'block_id' => 'nullable|integer|exists:blocks,id',
+            'district_id' => 'nullable|integer|exists:districts,id',
             'video_url' => 'nullable|url|max:255',
             'notes' => 'nullable|string|max:10000',
             'documents' => 'nullable|array|max:10',
             'documents.*' => ['file', 'max:'.((int) setting('biodata_max_file_mb', 10) * 1024), 'mimes:pdf,jpg,jpeg,png,webp,doc,docx'],
         ]);
+        $data = Geo::check($data);
         unset($data['documents']);
 
         return $data;

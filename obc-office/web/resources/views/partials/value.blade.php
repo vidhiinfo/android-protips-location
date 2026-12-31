@@ -6,7 +6,9 @@
     {{ fmt_date($v) }}
 @elseif ($type === 'datetime')
     {{ fmt_datetime($v) }}
-@elseif (in_array($type, ['state', 'user', 'select'], true))
+@elseif ($type === 'block')
+    {{ $v ? \App\Models\Block::whereKey($v)->value('name') : '' }}
+@elseif (in_array($type, ['state', 'district', 'user', 'select'], true))
     {{ $options[$name][$v] ?? '' }}
 @elseif ($type === 'tel' && $v)
     <a href="tel:{{ $v }}" class="text-brand hover:underline">{{ $v }}</a>

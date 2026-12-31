@@ -41,6 +41,7 @@
             <select name="year" class="input" data-autosubmit><option value="">All</option>@foreach ($years as $y)<option @selected(request('year') == $y)>{{ $y }}</option>@endforeach</select></div>
         <div><label class="label">Status</label>
             <select name="status" class="input" data-autosubmit><option value="">All</option>@foreach ($statuses as $k => $l)<option value="{{ $k }}" @selected(request('status') === $k)>{{ $l }}</option>@endforeach</select></div>
+        @include('members._geo-filters', ['withBlock' => true, 'blockPlaceholder' => 'All blocks', 'lockToUser' => false, 'states' => null, 'districtsByState' => null, 'districtId' => 'pqf_district'])
         <div><label class="label">House</label>
             <select name="house" class="input" data-autosubmit><option value="">Both</option>@foreach ($houses as $k => $l)<option value="{{ $k }}" @selected(request('house') === $k)>{{ $l }}</option>@endforeach</select></div>
     </div>

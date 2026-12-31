@@ -7,7 +7,7 @@
 @section('content')
 <form class="no-print mb-4 flex flex-wrap items-end gap-2">
     <div class="min-w-48 flex-1"><label class="label">Search</label><input name="q" value="{{ request('q') }}" class="input" placeholder="Tracking no., name, mobile, subject"></div>
-    @foreach (['status' => $statuses, 'category' => $categories, 'priority' => $priorities, 'state_id' => $states] as $f => $opts)
+    @foreach (['status' => $statuses, 'category' => $categories, 'priority' => $priorities] as $f => $opts)
         <div>
             <label class="label">{{ ucfirst(str_replace('_id', '', $f)) }}</label>
             <select name="{{ $f }}" class="input" data-autosubmit><option value="">All</option>
@@ -15,6 +15,7 @@
             </select>
         </div>
     @endforeach
+    @include('members._geo-filters', ['withBlock' => true, 'lockToUser' => false, 'states' => null, 'districtsByState' => null, 'districtId' => 'pf_district', 'blockPlaceholder' => 'All blocks'])
     <label class="flex items-center gap-1.5 pb-2 text-sm"><input type="checkbox" name="overdue" value="1" @checked(request('overdue')) data-autosubmit> Overdue only</label>
     <button class="btn-secondary">Filter</button>
 </form>

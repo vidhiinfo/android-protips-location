@@ -35,6 +35,8 @@ class GovDepartmentController extends SimpleCrudController
             'phone' => ['label' => 'Phone', 'type' => 'tel', 'rules' => 'nullable|string|max:30', 'list' => true],
             'email' => ['label' => 'Email', 'type' => 'email', 'rules' => 'nullable|email|max:150'],
             'state_id' => ['label' => 'State', 'type' => 'state', 'rules' => 'nullable', 'list' => true],
+            'district_id' => ['label' => 'District', 'type' => 'district', 'rules' => 'nullable', 'list' => true],
+            'block_id' => ['label' => 'Block / Mandal', 'type' => 'block', 'rules' => 'nullable'],
             'address' => ['label' => 'Address (printed on letters)', 'type' => 'textarea', 'rules' => 'nullable|string|max:1000'],
             'notes' => ['label' => 'Notes', 'type' => 'textarea', 'rules' => 'nullable|string|max:2000'],
         ];

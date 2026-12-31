@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ProgramReport extends Model
 {
-    protected $fillable = ['program_id', 'state_id', 'district_id', 'event_date', 'venue', 'attendance', 'summary'];
+    protected $fillable = ['program_id', 'state_id', 'district_id', 'block_id', 'event_date', 'venue', 'attendance', 'summary'];
 
     protected $casts = ['event_date' => 'date', 'photos' => 'array'];
 

@@ -12,7 +12,7 @@ class TransferRequest extends Model
     use SoftDeletes;
 
     protected $fillable = ['received_on', 'received_via', 'requested_by', 'requester_mobile', 'recommended_by', 'employee_name', 'employee_code',
-        'employee_post', 'employee_mobile', 'service_type', 'department_id', 'state_id', 'current_posting', 'current_district_id',
+        'employee_post', 'employee_mobile', 'service_type', 'department_id', 'state_id', 'current_state_id', 'current_block_id', 'desired_state_id', 'desired_block_id', 'current_posting', 'current_district_id',
         'desired_posting', 'desired_district_id', 'reason', 'reason_details', 'priority', 'status', 'outcome_on', 'outcome_notes'];
 
     protected $casts = ['received_on' => 'date', 'outcome_on' => 'date', 'extra' => 'array'];
@@ -61,13 +61,33 @@ class TransferRequest extends Model
         return $this->hasMany(TransferDocument::class, 'transfer_id')->whereNull('communication_id');
     }
 
+    public function currentBlock(): BelongsTo
+    {
+        return $this->belongsTo(Block::class, 'current_block_id');
+    }
+
+    public function desiredBlock(): BelongsTo
+    {
+        return $this->belongsTo(Block::class, 'desired_block_id');
+    }
+
+    public function currentState(): BelongsTo
+    {
+        return $this->belongsTo(State::class, 'current_state_id');
+    }
+
+    public function desiredState(): BelongsTo
+    {
+        return $this->belongsTo(State::class, 'desired_state_id');
+    }
+
     public function currentPlace(): string
     {
-        return collect([$this->current_posting, $this->currentDistrict?->name])->filter()->implode(', ');
+        return collect([$this->current_posting, $this->currentBlock?->name, $this->currentDistrict?->name])->filter()->implode(', ');
     }
 
     public function desiredPlace(): string
     {
-        return collect([$this->desired_posting, $this->desiredDistrict?->name])->filter()->implode(', ');
+        return collect([$this->desired_posting, $this->desiredBlock?->name, $this->desiredDistrict?->name])->filter()->implode(', ');
     }
 }

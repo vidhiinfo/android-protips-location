@@ -78,9 +78,13 @@ class _ReportFormScreenState extends State<ReportFormScreen> {
       body: ListenableBuilder(
         listenable: kit,
         builder: (ctx, _) => ListView(padding: const EdgeInsets.all(16), children: [
-          kit.dropdown('state_id', 'State', {for (final st in s.states) '${st['id']}': st['name']}, enabled: s.isNational, onChanged: (_) => kit.set('district_id', null)),
+          kit.dropdown('state_id', 'State', {for (final st in s.states) '${st['id']}': st['name']}, enabled: s.isNational, onChanged: (_) {
+            kit.set('district_id', null);
+            kit.set('block_id', null);
+          }),
           kit.dropdown('district_id', 'District (blank for state-level event)', {for (final d in s.districtsOf(int.tryParse(kit.str('state_id') ?? ''))) '${d['id']}': d['name']},
-              enabled: s.role != 'district_admin'),
+              enabled: s.role != 'district_admin', onChanged: (_) => kit.set('block_id', null)),
+          kit.blocks(kit.str('district_id'), label: 'Block / Mandal (blank for district-level event)'),
           kit.date(context, 'event_date', 'Event date', last: DateTime.now()),
           kit.text('venue', 'Venue'),
           kit.text('attendance', 'Attendance', keyboard: TextInputType.number),

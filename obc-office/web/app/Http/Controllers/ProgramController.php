@@ -8,6 +8,7 @@ use App\Models\Program;
 use App\Models\ProgramReport;
 use App\Models\State;
 use App\Services\PhotoService;
+use App\Support\Geo;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
@@ -103,6 +104,7 @@ class ProgramController extends Controller implements HasMiddleware
         $data = $request->validate([
             'state_id' => 'required|exists:states,id',
             'district_id' => 'nullable|exists:districts,id',
+            'block_id' => 'nullable|integer|exists:blocks,id',
             'event_date' => 'required|date',
             'venue' => 'nullable|string|max:255',
             'attendance' => 'nullable|integer|min:0|max:10000000',
@@ -116,6 +118,7 @@ class ProgramController extends Controller implements HasMiddleware
         if ($user->role === 'district_admin') {
             $data['district_id'] = $user->district_id;
         }
+        $data = Geo::check($data);
 
         $report = new ProgramReport(collect($data)->except('photos')->all());
         $report->program_id = $program->id;

@@ -8,13 +8,9 @@
         <div><label class="label">Petitioner name *</label><input name="petitioner_name" value="{{ old('petitioner_name', $petition->petitioner_name) }}" class="input" required></div>
         <div><label class="label">Mobile</label><input name="mobile" inputmode="tel" value="{{ old('mobile', $petition->mobile) }}" class="input"></div>
         <div><label class="label">Received on *</label><input type="date" name="received_on" value="{{ old('received_on', $petition->received_on?->format('Y-m-d')) }}" class="input" required></div>
-        <div>
-            <label class="label">State</label>
-            <select name="state_id" class="input" data-state-select="#p_district"><option value="">—</option>
-                @foreach ($states as $s)<option value="{{ $s->id }}" @selected((string) old('state_id', $petition->state_id) === (string) $s->id)>{{ $s->name }}</option>@endforeach
-            </select>
-        </div>
-        <div><label class="label">District</label><select name="district_id" id="p_district" class="input" data-districts='@json($districtJson)' data-value="{{ old('district_id', $petition->district_id) }}"></select></div>
+        @include('members._geo-filters', ['stateValue' => old('state_id', $petition->state_id), 'districtValue' => old('district_id', $petition->district_id),
+            'blockValue' => old('block_id', $petition->block_id), 'withBlock' => true, 'districtId' => 'p_district', 'lockToUser' => false,
+            'allLabel' => '—', 'districtPlaceholder' => '—', 'blockPlaceholder' => '—', 'states' => null, 'districtsByState' => null])
         <div class="lg:col-span-1"><label class="label">Address</label><input name="address" value="{{ old('address', $petition->address) }}" class="input"></div>
         <div class="sm:col-span-2"><label class="label">Subject *</label><input name="subject" value="{{ old('subject', $petition->subject) }}" class="input" required></div>
         <div>

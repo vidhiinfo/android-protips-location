@@ -1,6 +1,18 @@
 {{-- Generic field renderer: $name, $f (definition), $value, $options (array|null) --}}
 @php
     $type = $f['type'] ?? 'text';
+    $geoFields = collect($fields ?? [])->filter(fn ($x) => in_array($x['type'] ?? '', ['district', 'block'], true));
+@endphp
+@if (in_array($type, ['district', 'block'], true) && collect($fields ?? [])->contains(fn ($x) => ($x['type'] ?? '') === 'state'))
+    {{-- rendered together with the State field --}}
+@elseif ($type === 'state' && $geoFields->isNotEmpty())
+    @include('members._geo-filters', [
+        'stateValue' => old($name, $value), 'districtValue' => old('district_id', $record->district_id ?? null), 'blockValue' => old('block_id', $record->block_id ?? null),
+        'withBlock' => $geoFields->contains(fn ($x) => $x['type'] === 'block'), 'districtId' => 'f_district_id', 'lockToUser' => false,
+        'allLabel' => '—', 'districtPlaceholder' => '—', 'blockPlaceholder' => '—', 'states' => null, 'districtsByState' => null,
+    ])
+@else
+@php
     $required = str_contains($f['rules'] ?? '', 'required');
     $val = old($name, $value);
     if ($val instanceof \Carbon\CarbonInterface) {
@@ -26,3 +38,4 @@
     @endif
     @error($name)<p class="err">{{ $message }}</p>@enderror
 </div>
+@endif

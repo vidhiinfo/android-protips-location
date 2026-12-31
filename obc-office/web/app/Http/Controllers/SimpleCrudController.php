@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
+use App\Models\District;
 use App\Models\Lookup;
 use App\Models\State;
 use App\Models\User;
+use App\Support\Geo;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -76,7 +78,8 @@ abstract class SimpleCrudController extends Controller implements HasMiddleware
                 }
             });
         }
-        foreach ($this->filters as $f) {
+        $geo = collect($this->fields())->filter(fn ($x) => in_array($x['type'] ?? '', ['state', 'district', 'block'], true))->keys()->all();
+        foreach (array_unique(array_merge($this->filters, $geo)) as $f) {
             if ($request->filled($f)) {
                 $q->where($f, $request->query($f));
             }
@@ -155,6 +158,10 @@ abstract class SimpleCrudController extends Controller implements HasMiddleware
                 $rules .= '|in:'.implode(',', array_keys(Lookup::options(substr($type, 7), true)));
             } elseif ($type === 'state') {
                 $rules .= '|exists:states,id';
+            } elseif ($type === 'district') {
+                $rules .= '|integer|exists:districts,id';
+            } elseif ($type === 'block') {
+                $rules .= '|integer|exists:blocks,id';
             } elseif ($type === 'user') {
                 $rules .= '|exists:users,id';
             }
@@ -162,7 +169,13 @@ abstract class SimpleCrudController extends Controller implements HasMiddleware
             return [$name => $rules];
         })->all();
 
-        return $request->validate($rules);
+        $data = $request->validate($rules);
+        // State → District → Block consistency
+        if (collect($this->fields())->contains(fn ($f) => ($f['type'] ?? '') === 'district')) {
+            $data = Geo::check($data);
+        }
+
+        return $data;
     }
 
     protected function describe(Model $record): string
@@ -179,6 +192,8 @@ abstract class SimpleCrudController extends Controller implements HasMiddleware
             $opts[$name] = match (true) {
                 str_starts_with($type, 'lookup:') => Lookup::options(substr($type, 7), true),
                 $type === 'state' => State::orderBy('name')->pluck('name', 'id')->all(),
+                $type === 'district' => District::orderBy('name')->pluck('name', 'id')->all(),
+                $type === 'block' => [],
                 $type === 'user' => User::where('active', true)->orderBy('name')->get()
                     ->mapWithKeys(fn ($u) => [$u->id => $u->name.' ('.$u->jurisdictionLabel().')'])->all(),
                 $type === 'select' => $f['options'] ?? [],

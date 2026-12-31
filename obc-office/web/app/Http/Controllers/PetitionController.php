@@ -8,6 +8,7 @@ use App\Models\Lookup;
 use App\Models\Petition;
 use App\Models\PetitionUpdate;
 use App\Models\State;
+use App\Support\Geo;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
@@ -31,7 +32,7 @@ class PetitionController extends Controller implements HasMiddleware
             $q->where(fn ($w) => $w->where('tracking_no', 'like', "%$term%")->orWhere('petitioner_name', 'like', "%$term%")
                 ->orWhere('mobile', 'like', "%$term%")->orWhere('subject', 'like', "%$term%"));
         }
-        foreach (['status', 'category', 'state_id', 'priority'] as $f) {
+        foreach (['status', 'category', 'state_id', 'district_id', 'block_id', 'priority'] as $f) {
             if ($request->filled($f)) {
                 $q->where($f, $request->query($f));
             }
@@ -137,6 +138,7 @@ class PetitionController extends Controller implements HasMiddleware
             'address' => 'nullable|string|max:1000',
             'state_id' => 'nullable|exists:states,id',
             'district_id' => 'nullable|exists:districts,id',
+            'block_id' => 'nullable|integer|exists:blocks,id',
             'category' => ['nullable', Rule::in(array_keys(Lookup::options('petition_category', true)))],
             'subject' => 'required|string|max:255',
             'details' => 'nullable|string|max:10000',
@@ -147,6 +149,7 @@ class PetitionController extends Controller implements HasMiddleware
             'due_date' => 'nullable|date',
             'attachment' => 'nullable|file|max:10240|mimes:pdf,jpg,jpeg,png,doc,docx',
         ]);
+        $data = Geo::check($data);
         unset($data['attachment']);
 
         return $data;

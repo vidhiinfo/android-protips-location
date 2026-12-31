@@ -13,7 +13,7 @@ class ParliamentQuestion extends Model
     use SoftDeletes;
 
     protected $fillable = ['house', 'q_type', 'session_name', 'raised_on', 'question_no', 'ministry', 'subject', 'question_text',
-        'answer_text', 'answered_on', 'status', 'keywords', 'state_id', 'video_url', 'notes'];
+        'answer_text', 'answered_on', 'status', 'keywords', 'state_id', 'district_id', 'block_id', 'video_url', 'notes'];
 
     protected $casts = ['raised_on' => 'date', 'answered_on' => 'date'];
 

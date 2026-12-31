@@ -40,7 +40,9 @@ class _MembersScreenState extends State<MembersScreen> {
                   kit.set('block_id', null);
                 }),
             if (s.role != 'district_admin')
-              kit.dropdown('district_id', 'District', {for (final d in s.districtsOf(int.tryParse(kit.str('state_id') ?? '') ?? s.stateId)) '${d['id']}': d['name']}),
+              kit.dropdown('district_id', 'District', {for (final d in s.districtsOf(int.tryParse(kit.str('state_id') ?? '') ?? s.stateId)) '${d['id']}': d['name']},
+                  onChanged: (_) => kit.set('block_id', null)),
+            kit.blocks(kit.str('district_id') ?? (s.role == 'district_admin' ? '${s.districtId}' : null)),
             kit.dropdown('level', 'Level', s.lookups('level')),
             kit.dropdown('type', 'Type', s.lookups('member_type')),
             kit.dropdown('missing', 'Data quality', const {'photo': 'Missing photo', 'mobile': 'Missing mobile', 'dob': 'Missing DOB'}),

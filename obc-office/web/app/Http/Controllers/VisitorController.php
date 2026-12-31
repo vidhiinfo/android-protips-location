@@ -31,7 +31,10 @@ class VisitorController extends SimpleCrudController
         return [
             'name' => ['label' => 'Visitor name', 'rules' => 'required|string|max:150', 'list' => true],
             'mobile' => ['label' => 'Mobile', 'type' => 'tel', 'rules' => 'nullable|string|max:15', 'list' => true],
-            'from_place' => ['label' => 'Coming from', 'rules' => 'nullable|string|max:150', 'list' => true],
+            'state_id' => ['label' => 'State', 'type' => 'state', 'rules' => 'nullable'],
+            'district_id' => ['label' => 'District', 'type' => 'district', 'rules' => 'nullable', 'list' => true],
+            'block_id' => ['label' => 'Block / Mandal', 'type' => 'block', 'rules' => 'nullable'],
+            'from_place' => ['label' => 'Village / locality', 'rules' => 'nullable|string|max:150', 'list' => true],
             'purpose' => ['label' => 'Purpose', 'rules' => 'nullable|string|max:255', 'list' => true],
             'referred_by' => ['label' => 'Referred by', 'rules' => 'nullable|string|max:150'],
             'visited_at' => ['label' => 'Visit time', 'type' => 'datetime', 'rules' => 'required|date', 'list' => true],

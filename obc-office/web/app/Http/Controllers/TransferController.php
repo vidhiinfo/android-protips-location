@@ -3,13 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
-use App\Models\District;
 use App\Models\GovDepartment;
 use App\Models\Lookup;
 use App\Models\State;
 use App\Models\TransferCommunication;
 use App\Models\TransferDocument;
 use App\Models\TransferRequest;
+use App\Support\Geo;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
@@ -45,13 +45,13 @@ class TransferController extends Controller implements HasMiddleware
 
     private function filtered(Request $request): Builder
     {
-        $q = $this->scoped($request)->with(['department', 'currentDistrict', 'desiredDistrict']);
+        $q = $this->scoped($request)->with(['department', 'currentDistrict', 'desiredDistrict', 'currentBlock', 'desiredBlock']);
         if ($term = trim((string) $request->query('q'))) {
             $q->where(fn ($w) => $w->where('employee_name', 'like', "%$term%")->orWhere('reference_no', 'like', "%$term%")
                 ->orWhere('employee_code', 'like', "%$term%")->orWhere('requested_by', 'like', "%$term%")->orWhere('employee_post', 'like', "%$term%")
                 ->orWhere('current_posting', 'like', "%$term%")->orWhere('desired_posting', 'like', "%$term%")->orWhere('requester_mobile', 'like', "%$term%"));
         }
-        foreach (['status', 'reason', 'service_type', 'department_id', 'priority', 'current_district_id', 'desired_district_id'] as $f) {
+        foreach (['status', 'reason', 'service_type', 'department_id', 'priority', 'current_state_id', 'current_district_id', 'current_block_id', 'desired_state_id', 'desired_district_id', 'desired_block_id'] as $f) {
             if ($request->filled($f)) {
                 $q->where($f, $request->query($f));
             }
@@ -79,7 +79,7 @@ class TransferController extends Controller implements HasMiddleware
     public function create(Request $request)
     {
         return view('transfers.form', $this->formData($request) + ['tr' => new TransferRequest([
-            'received_on' => today(), 'status' => 'received', 'priority' => 'normal', 'state_id' => $request->user()->state_id,
+            'received_on' => today(), 'status' => 'received', 'priority' => 'normal', 'current_state_id' => $request->user()->state_id, 'current_district_id' => $request->user()->district_id,
         ])]);
     }
 
@@ -97,7 +97,7 @@ class TransferController extends Controller implements HasMiddleware
     public function show(Request $request, TransferRequest $transfer)
     {
         $this->authorizeRequest($request, $transfer);
-        $transfer->load(['department', 'state', 'currentDistrict', 'desiredDistrict', 'creator', 'applicationDocuments',
+        $transfer->load(['department', 'state', 'currentDistrict', 'desiredDistrict', 'currentBlock', 'desiredBlock', 'creator', 'applicationDocuments',
             'communications.department', 'communications.documents', 'communications.creator']);
 
         return view('transfers.show', $this->formData($request) + ['tr' => $transfer]);
@@ -269,11 +269,14 @@ class TransferController extends Controller implements HasMiddleware
             'employee_mobile' => 'nullable|string|max:15',
             'service_type' => ['nullable', $in('transfer_service')],
             'department_id' => 'nullable|exists:gov_departments,id',
-            'state_id' => 'nullable|exists:states,id',
+            'current_state_id' => 'nullable|integer|exists:states,id',
+            'current_district_id' => 'nullable|integer|exists:districts,id',
+            'current_block_id' => 'nullable|integer|exists:blocks,id',
             'current_posting' => 'nullable|string|max:255',
-            'current_district_id' => 'nullable|exists:districts,id',
+            'desired_state_id' => 'nullable|integer|exists:states,id',
+            'desired_district_id' => 'nullable|integer|exists:districts,id',
+            'desired_block_id' => 'nullable|integer|exists:blocks,id',
             'desired_posting' => 'nullable|string|max:255',
-            'desired_district_id' => 'nullable|exists:districts,id',
             'reason' => ['nullable', $in('transfer_reason')],
             'reason_details' => 'nullable|string|max:5000',
             'priority' => ['required', $in('priority')],
@@ -284,10 +287,12 @@ class TransferController extends Controller implements HasMiddleware
             'documents.*' => ['file', 'max:'.((int) setting('biodata_max_file_mb', 10) * 1024), 'mimes:pdf,jpg,jpeg,png,webp,doc,docx'],
         ]);
         unset($data['documents']);
+        $data = Geo::check(Geo::check($data, 'current_'), 'desired_');
         $u = $request->user();
         if (in_array($u->role, ['state_admin', 'district_admin'], true)) {
-            $data['state_id'] = $u->state_id;
+            $data['current_state_id'] = $u->state_id;
         }
+        $data['state_id'] = $data['current_state_id'] ?? null; // jurisdiction = where the employee is posted now
 
         return $data;
     }
@@ -298,7 +303,6 @@ class TransferController extends Controller implements HasMiddleware
 
         return [
             'states' => State::orderBy('name')->when(! $u->isNational(), fn ($q) => $q->where('id', $u->state_id))->get(),
-            'districts' => District::with('state')->when(! $u->isNational(), fn ($q) => $q->where('state_id', $u->state_id))->orderBy('name')->get(),
             'departments' => GovDepartment::with('district')->orderBy('name')->get(),
             'statuses' => Lookup::options('transfer_status'),
             'reasons' => Lookup::options('transfer_reason'),
