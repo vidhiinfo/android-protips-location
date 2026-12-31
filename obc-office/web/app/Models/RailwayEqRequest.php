@@ -11,9 +11,9 @@ class RailwayEqRequest extends Model
     use SoftDeletes;
 
     protected $fillable = ['received_on', 'requested_by', 'requester_mobile', 'pnr', 'train_no', 'train_name', 'journey_date', 'from_station',
-        'to_station', 'boarding_station', 'travel_class', 'current_status', 'passengers', 'reason', 'addressee', 'addressee_place', 'letter_no', 'status', 'notes'];
+        'to_station', 'boarding_station', 'travel_class', 'current_status', 'passengers', 'reason', 'addressee', 'addressee_place', 'addressee_email', 'letter_no', 'status', 'notes'];
 
-    protected $casts = ['received_on' => 'date', 'journey_date' => 'date', 'passengers' => 'array'];
+    protected $casts = ['received_on' => 'date', 'journey_date' => 'date', 'passengers' => 'array', 'emailed_at' => 'datetime', 'pnr_checked_at' => 'datetime'];
 
     protected static function booted(): void
     {

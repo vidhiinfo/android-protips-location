@@ -2,7 +2,7 @@
 
 @section('content')
 @php
-    $tabs = ['general' => 'General & branding', 'lists' => 'Dropdown lists', 'fields' => 'Custom fields', 'access' => 'Roles & permissions', 'system' => 'System'];
+    $tabs = ['general' => 'General & branding', 'lists' => 'Dropdown lists', 'fields' => 'Custom fields', 'access' => 'Roles & permissions', 'integrations' => 'Integrations', 'system' => 'System'];
     $colors = ['' => 'Default', 'gray' => 'Gray', 'blue' => 'Blue', 'green' => 'Green', 'amber' => 'Amber', 'red' => 'Red'];
 @endphp
 <nav class="mb-6 flex gap-1 overflow-x-auto border-b border-slate-200">
@@ -280,6 +280,47 @@
     </div>
     <div class="border-t border-slate-100 px-4 py-3"><button class="btn-primary">Save permissions</button></div>
 </form>
+@elseif ($tab === 'integrations')
+@php $su = auth()->user()->isSuperAdmin(); @endphp
+<form method="POST" action="{{ route('settings.integrations') }}" class="space-y-6">@csrf
+    <fieldset @disabled(! $su) class="space-y-6">
+    <div class="card">
+        <div class="card-h">✉️ Outgoing email (SMTP) {!! \App\Services\Integrations::mailConfigured() ? '<span class="badge-green">Set up</span>' : '<span class="badge-gray">Not set up</span>' !!}</div>
+        <div class="card-b grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <p class="text-sm text-slate-600 sm:col-span-2 lg:col-span-4">Used to email EQ letters to railway offices. Create a mailbox in cPanel → <b>Email Accounts</b> (e.g. <code>office@electionsoft.in</code>), then use cPanel's <b>Connect Devices</b> settings here. Gmail works too with an <i>App password</i> (smtp.gmail.com, 587, TLS).</p>
+            <div class="sm:col-span-2"><label class="label">SMTP server</label><input name="mail_host" value="{{ old('mail_host', setting('mail_host')) }}" class="input" placeholder="mail.electionsoft.in"></div>
+            <div><label class="label">Port</label><input type="number" name="mail_port" value="{{ old('mail_port', setting('mail_port')) }}" class="input" placeholder="465 or 587"></div>
+            <div><label class="label">Security</label><select name="mail_encryption" class="input">@foreach (['ssl' => 'SSL (port 465)', 'tls' => 'TLS / STARTTLS (587)', 'none' => 'None'] as $k => $l)<option value="{{ $k }}" @selected(old('mail_encryption', setting('mail_encryption', 'ssl')) === $k)>{{ $l }}</option>@endforeach</select></div>
+            <div class="sm:col-span-2"><label class="label">Username (full email)</label><input name="mail_username" value="{{ old('mail_username', setting('mail_username')) }}" class="input" autocomplete="off"></div>
+            <div class="sm:col-span-2"><label class="label">Password</label><input type="password" name="mail_password" class="input" autocomplete="new-password" placeholder="{{ setting('mail_password_enc') ? '•••••••• saved — leave blank to keep' : '' }}">
+                @if (setting('mail_password_enc'))<label class="mt-1 flex items-center gap-1.5 text-xs text-slate-500"><input type="checkbox" name="mail_password_clear" value="1"> Remove saved password</label>@endif</div>
+            <div class="sm:col-span-2"><label class="label">From address</label><input name="mail_from_address" value="{{ old('mail_from_address', setting('mail_from_address')) }}" class="input" placeholder="same as username"></div>
+            <div><label class="label">From name</label><input name="mail_from_name" value="{{ old('mail_from_name', setting('mail_from_name')) }}" class="input" placeholder="{{ setting('leader_name') }}"></div>
+            <div><label class="label">Replies go to</label><input name="mail_reply_to" value="{{ old('mail_reply_to', setting('mail_reply_to')) }}" class="input" placeholder="optional"></div>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-h">🚆 PNR status lookup {!! \App\Services\Integrations::pnrConfigured() ? '<span class="badge-green">On</span>' : '<span class="badge-gray">Off</span>' !!}</div>
+        <div class="card-b grid gap-4 lg:grid-cols-2">
+            <p class="text-sm text-slate-600 lg:col-span-2">Fills train, date, class, route and each passenger's RAC / WL status from the PNR, and re-checks it later. Indian Railways has no open API for this, so it uses a PNR-status service you subscribe to (for example one listed on <b>RapidAPI</b>: search "PNR status"). Paste that service's request URL with <code>{pnr}</code> where the number goes, and its key headers below.</p>
+            <label class="flex items-center gap-2 text-sm lg:col-span-2"><input type="checkbox" name="pnr_enabled" value="1" @checked(old('pnr_enabled', setting('pnr_enabled')))> Enable PNR lookup</label>
+            <div class="lg:col-span-2"><label class="label">Request URL</label><input name="pnr_url" value="{{ old('pnr_url', setting('pnr_url')) }}" class="input font-mono text-xs" placeholder="https://provider.example.com/pnr-status?pnr={pnr}"></div>
+            <div><label class="label">Key headers (one per line, <code>Name: value</code>)</label><textarea name="pnr_headers" rows="3" class="input font-mono text-xs" autocomplete="off" placeholder="{{ setting('pnr_headers_enc') ? '•••••••• saved — leave blank to keep' : "X-RapidAPI-Key: your-key\nX-RapidAPI-Host: provider-host" }}"></textarea>
+                @if (setting('pnr_headers_enc'))<label class="mt-1 flex items-center gap-1.5 text-xs text-slate-500"><input type="checkbox" name="pnr_headers_clear" value="1"> Remove saved key</label>@endif</div>
+            <p class="self-end text-xs text-slate-500">The password and key are stored encrypted in the database. Nothing goes in the .env file.</p>
+        </div>
+    </div>
+    </fieldset>
+    @if ($su)<button class="btn-primary">Save integrations</button>@else<p class="text-sm text-slate-500">Only the super admin can change these.</p>@endif
+</form>
+@if ($su)
+<div class="mt-6 grid gap-4 md:grid-cols-2">
+    <form method="POST" action="{{ route('settings.integrations.test-mail') }}" class="card card-b flex items-end gap-2">@csrf
+        <div class="flex-1"><label class="label">Send a test email to</label><input type="email" name="test_to" value="{{ old('test_to', auth()->user()->email) }}" class="input" required>@error('test_to')<p class="err">{{ $message }}</p>@enderror</div><button class="btn-secondary">Send test</button></form>
+    <form method="POST" action="{{ route('settings.integrations.test-pnr') }}" class="card card-b flex items-end gap-2">@csrf
+        <div class="flex-1"><label class="label">Test PNR lookup</label><input name="test_pnr" value="{{ old('test_pnr') }}" class="input font-mono" maxlength="10" inputmode="numeric" required>@error('test_pnr')<p class="err">{{ $message }}</p>@enderror</div><button class="btn-secondary">Check</button></form>
+</div>
+@endif
 @elseif ($tab === 'system')
 <div class="grid gap-6 lg:grid-cols-2">
     <div class="card">

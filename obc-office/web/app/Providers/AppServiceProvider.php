@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Services\Integrations;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +20,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Outgoing email is configured in Settings → Integrations, not in .env
+        Integrations::applyMail();
     }
 }

@@ -8,6 +8,7 @@ use App\Models\Lookup;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\BiodataService;
+use App\Services\Integrations;
 use App\Services\PhotoService;
 use Database\Seeders\MasterDataSeeder;
 use Illuminate\Http\Request;
@@ -15,6 +16,7 @@ use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -57,6 +59,69 @@ class SettingsController extends Controller implements HasMiddleware
             'roles' => collect(User::ROLES)->except('super_admin'),
             'system' => $tab === 'system' ? $this->systemInfo() : null,
         ]);
+    }
+
+    /** Settings → Integrations: outgoing email (SMTP) and PNR status lookup. Super admin only. */
+    public function saveIntegrations(Request $request)
+    {
+        abort_unless($request->user()->isSuperAdmin(), 403, 'Only the super admin can change integrations.');
+        $data = $request->validate([
+            'mail_host' => 'nullable|string|max:150',
+            'mail_port' => 'nullable|integer|min:1|max:65535',
+            'mail_encryption' => 'nullable|in:tls,ssl,none',
+            'mail_username' => 'nullable|string|max:150',
+            'mail_password' => 'nullable|string|max:300',
+            'mail_from_address' => 'nullable|email|max:150',
+            'mail_from_name' => 'nullable|string|max:150',
+            'mail_reply_to' => 'nullable|email|max:150',
+            'pnr_enabled' => 'nullable|boolean',
+            'pnr_url' => ['nullable', 'max:500', 'regex:/^https?:\/\/[^\s]+\{pnr\}/'],
+            'pnr_headers' => 'nullable|string|max:2000',
+        ], ['pnr_url.regex' => 'The PNR URL must start with https:// and contain {pnr} where the PNR number goes.']);
+        foreach (['mail_host', 'mail_port', 'mail_encryption', 'mail_username', 'mail_from_address', 'mail_from_name', 'mail_reply_to', 'pnr_url'] as $k) {
+            Setting::put($k, $data[$k] ?? null);
+        }
+        Setting::put('pnr_enabled', $request->boolean('pnr_enabled'));
+        if ($request->boolean('mail_password_clear')) {
+            Integrations::putSecret('mail_password_enc', null);
+        } elseif (filled($data['mail_password'] ?? null)) {
+            Integrations::putSecret('mail_password_enc', $data['mail_password']);
+        }
+        if ($request->boolean('pnr_headers_clear')) {
+            Integrations::putSecret('pnr_headers_enc', null);
+        } elseif (filled($data['pnr_headers'] ?? null)) {
+            Integrations::putSecret('pnr_headers_enc', $data['pnr_headers']);
+        }
+        AuditLog::record('settings', null, 'integrations');
+
+        return redirect()->route('settings.index', ['tab' => 'integrations'])->with('ok', 'Integrations saved.');
+    }
+
+    public function testMail(Request $request)
+    {
+        abort_unless($request->user()->isSuperAdmin(), 403);
+        $to = $request->validate(['test_to' => 'required|email'])['test_to'];
+        Integrations::applyMail();
+        try {
+            Mail::raw('Test email from '.setting('org_name').' office portal. Email is working.', fn ($m) => $m->to($to)->subject('Test email — '.setting('org_name')));
+        } catch (\Throwable $e) {
+            return back()->withErrors(['test_to' => 'Sending failed: '.Str::limit($e->getMessage(), 250)]);
+        }
+
+        return back()->with('ok', "Test email sent to $to. Check the inbox (and spam folder).");
+    }
+
+    public function testPnr(Request $request)
+    {
+        abort_unless($request->user()->isSuperAdmin(), 403);
+        $pnr = $request->validate(['test_pnr' => ['required', 'regex:/^\d{10}$/']])['test_pnr'];
+        try {
+            $d = Integrations::lookupPnr($pnr);
+        } catch (\Throwable $e) {
+            return back()->withErrors(['test_pnr' => Str::limit($e->getMessage(), 250)]);
+        }
+
+        return back()->with('ok', 'PNR lookup works: '.collect([$d['train_no'], $d['train_name'], $d['journey_date'], $d['current_status']])->filter()->implode(' · '));
     }
 
     /** Settings → System: pending database updates (run from the browser; no terminal needed). */

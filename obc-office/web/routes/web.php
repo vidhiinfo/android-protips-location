@@ -78,8 +78,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/greetings', GreetingController::class)->name('greetings');
 
     // Railway EQ
+    Route::get('/railway-eq/pnr/{pnr}', [RailwayEqController::class, 'pnr'])->name('railway-eq.pnr');
     Route::resource('railway-eq', RailwayEqController::class)->parameters(['railway-eq' => 'railway_eq']);
     Route::get('/railway-eq/{railway_eq}/letter', [RailwayEqController::class, 'letter'])->name('railway-eq.letter');
+    Route::post('/railway-eq/{railway_eq}/email', [RailwayEqController::class, 'email'])->name('railway-eq.email');
+    Route::post('/railway-eq/{railway_eq}/refresh-pnr', [RailwayEqController::class, 'refreshPnr'])->name('railway-eq.refresh-pnr');
     Route::patch('/railway-eq/{railway_eq}/status', [RailwayEqController::class, 'updateStatus'])->name('railway-eq.status');
 
     // Transfer requests
@@ -132,6 +135,9 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::prefix('settings')->name('settings.')->controller(SettingsController::class)->group(function () {
+        Route::post('/integrations', 'saveIntegrations')->name('integrations');
+        Route::post('/integrations/test-mail', 'testMail')->name('integrations.test-mail');
+        Route::post('/integrations/test-pnr', 'testPnr')->name('integrations.test-pnr');
         Route::get('/', 'index')->name('index');
         Route::post('/general', 'saveGeneral')->name('general');
         Route::post('/access', 'saveAccess')->name('access');

@@ -26,13 +26,32 @@
     <div class="space-y-4">
         <div class="card card-b text-sm">
             <dl class="space-y-3">
-                @foreach (['Reference' => $eq->reference_no, 'Letter no.' => $eq->letter_no, 'Addressed to' => collect([lookup_label('rail_addressee', $eq->addressee), $eq->addressee_place])->filter()->implode(', '),
+                @foreach (['Reference' => $eq->reference_no, 'Letter no.' => $eq->letter_no, 'Addressed to' => collect([lookup_label('rail_addressee', $eq->addressee), $eq->addressee_place, $eq->addressee_email])->filter()->implode(', '),
                            'Requested by' => collect([$eq->requested_by, $eq->requester_mobile])->filter()->implode(' · '), 'Received' => fmt_date($eq->received_on), 'Notes' => $eq->notes] as $k => $v)
                     <div><dt class="text-xs text-slate-500">{{ $k }}</dt><dd class="font-medium">{{ $v ?: '—' }}</dd></div>
                 @endforeach
             </dl>
         </div>
         @if (auth()->user()->canManage('railway_eq'))
+            <form method="POST" action="{{ route('railway-eq.email', $eq) }}" class="card card-b space-y-2">@csrf
+                <div class="text-sm font-semibold">✉️ Email the letter</div>
+                @if ($eq->emailed_at)<p class="text-xs text-green-700">Sent {{ $eq->emailed_at->format('d M Y, H:i') }} to {{ $eq->emailed_to }}</p>@endif
+                @if (\App\Services\Integrations::mailConfigured())
+                    <input name="to" value="{{ old('to', $eq->addressee_email) }}" class="input" placeholder="railway office email(s), comma separated" required>
+                    <input name="cc_requester" value="{{ old('cc_requester') }}" class="input" placeholder="CC (optional)">
+                    @error('to')<p class="err">{{ $message }}</p>@enderror
+                    <button class="btn-primary w-full">{{ $eq->emailed_at ? 'Send again' : 'Send email' }}</button>
+                @else
+                    <p class="text-xs text-slate-500">Email is not set up. Super admin: <a href="{{ route('settings.index', ['tab' => 'integrations']) }}" class="text-brand hover:underline">Settings → Integrations</a>.</p>
+                @endif
+            </form>
+            @if (\App\Services\Integrations::pnrConfigured())
+                <form method="POST" action="{{ route('railway-eq.refresh-pnr', $eq) }}" class="card card-b">@csrf
+                    <button class="btn-secondary w-full">⟳ Re-check PNR status</button>
+                    @if ($eq->pnr_checked_at)<p class="mt-1 text-center text-xs text-slate-500">Last checked {{ $eq->pnr_checked_at->format('d M, H:i') }}</p>@endif
+                    @error('pnr')<p class="err">{{ $message }}</p>@enderror
+                </form>
+            @endif
             <form method="POST" action="{{ route('railway-eq.status', $eq) }}" class="card card-b">@csrf @method('PATCH')
                 <label class="label">Update status</label>
                 <select name="status" class="input" data-autosubmit>@foreach ($statuses as $k => $l)<option value="{{ $k }}" @selected($eq->status === $k)>{{ $l }}</option>@endforeach</select>

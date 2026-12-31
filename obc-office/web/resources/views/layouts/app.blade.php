@@ -103,5 +103,6 @@
     </main>
     <footer class="no-print px-6 pb-6 text-center text-xs text-slate-400">{{ setting('footer_text') }}</footer>
 </div>
+@stack('scripts')
 </body>
 </html>

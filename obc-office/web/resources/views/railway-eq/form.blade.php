@@ -7,7 +7,10 @@
     <div class="card">
         <div class="card-h">Ticket</div>
         <div class="card-b grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div><label class="label">PNR (10 digits) *</label><input name="pnr" value="{{ old('pnr', $eq->pnr) }}" class="input font-mono" inputmode="numeric" maxlength="10" required></div>
+            <div><label class="label">PNR (10 digits) *</label>
+                <div class="flex gap-2"><input name="pnr" id="eq-pnr" value="{{ old('pnr', $eq->pnr) }}" class="input font-mono" inputmode="numeric" maxlength="10" required>
+                @if (\App\Services\Integrations::pnrConfigured())<button type="button" class="btn-secondary whitespace-nowrap" data-pnr-fetch="{{ url('railway-eq/pnr') }}">⟳ Fetch</button>@endif</div>
+                <p id="eq-pnr-msg" class="mt-1 text-xs text-slate-500">{{ \App\Services\Integrations::pnrConfigured() ? 'Fetch fills the train, date, route and passengers.' : '' }}</p></div>
             <div><label class="label">Journey date *</label><input type="date" name="journey_date" value="{{ old('journey_date', $eq->journey_date?->format('Y-m-d')) }}" class="input" required></div>
             <div><label class="label">Train no.</label><input name="train_no" value="{{ old('train_no', $eq->train_no) }}" class="input" inputmode="numeric"></div>
             <div><label class="label">Train name</label><input name="train_name" value="{{ old('train_name', $eq->train_name) }}" class="input"></div>
@@ -43,6 +46,8 @@
             <div><label class="label">Status *</label><select name="status" class="input">@foreach ($statuses as $k => $l)<option value="{{ $k }}" @selected(old('status', $eq->status) === $k)>{{ $l }}</option>@endforeach</select></div>
             <div><label class="label">Letter addressed to</label><select name="addressee" class="input">{!! $sel($addressees, old('addressee', $eq->addressee)) !!}</select></div>
             <div><label class="label">Station / division / zone</label><input name="addressee_place" value="{{ old('addressee_place', $eq->addressee_place) }}" class="input" placeholder="e.g. New Delhi / Lucknow Division, Northern Railway"></div>
+            <div class="sm:col-span-2"><label class="label">Office email (to email the letter)</label><input type="email" name="addressee_email" value="{{ old('addressee_email', $eq->addressee_email) }}" class="input" list="eq-emails" placeholder="e.g. crs office email">
+                <datalist id="eq-emails">@foreach (\App\Models\RailwayEqRequest::whereNotNull('addressee_email')->distinct()->orderBy('addressee_email')->limit(50)->pluck('addressee_email') as $em)<option value="{{ $em }}">@endforeach</datalist></div>
             <div><label class="label">Letter no.</label><input name="letter_no" value="{{ old('letter_no', $eq->letter_no) }}" class="input" placeholder="auto"></div>
             <div><label class="label">Notes</label><input name="notes" value="{{ old('notes', $eq->notes) }}" class="input"></div>
         </div>
@@ -56,4 +61,23 @@
 @if ($eq->exists)
     <form method="POST" action="{{ route('railway-eq.destroy', $eq) }}" data-confirm="Delete this request?" class="mt-4 text-right">@csrf @method('DELETE')<button class="btn-danger">Delete</button></form>
 @endif
+@push('scripts')
+<script>
+document.querySelector('[data-pnr-fetch]')?.addEventListener('click', async (ev) => {
+    const btn = ev.currentTarget, pnr = document.getElementById('eq-pnr').value.trim(), msg = document.getElementById('eq-pnr-msg');
+    if (!/^\d{10}$/.test(pnr)) { msg.textContent = 'Enter the 10-digit PNR first.'; msg.className = 'mt-1 text-xs text-red-600'; return; }
+    btn.disabled = true; msg.textContent = 'Checking PNR…'; msg.className = 'mt-1 text-xs text-slate-500';
+    try {
+        const r = await fetch(btn.dataset.pnrFetch + '/' + pnr, { headers: { Accept: 'application/json' } });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.message || 'Lookup failed');
+        const set = (n, v) => { const el = document.querySelector(`[name="${n}"]`); if (el && v !== null && v !== undefined && v !== '') el.value = v; };
+        ['train_no', 'train_name', 'journey_date', 'from_station', 'to_station', 'boarding_station', 'travel_class', 'current_status'].forEach(k => set(k, d[k]));
+        (d.passengers || []).slice(0, 6).forEach((p, i) => { ['name', 'age', 'gender', 'status'].forEach(k => set(`passengers[${i}][${k}]`, p[k])); });
+        msg.textContent = '✓ Filled from PNR' + (d.current_status ? ' — ' + d.current_status : '') + (d.chart_prepared ? ' (chart prepared)' : ''); msg.className = 'mt-1 text-xs text-green-700';
+    } catch (e) { msg.textContent = e.message; msg.className = 'mt-1 text-xs text-red-600'; }
+    btn.disabled = false;
+});
+</script>
+@endpush
 @endsection
