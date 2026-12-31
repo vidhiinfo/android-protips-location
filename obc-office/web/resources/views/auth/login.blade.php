@@ -20,6 +20,7 @@
         @keyframes spin { to { transform: rotate(360deg); } }
         .chakra { animation: spin 60s linear infinite; }
         .chakra-rev { animation: spin 90s linear infinite reverse; }
+        .ring-spin { animation: spin 20s linear infinite; }
 
         @keyframes halo { 0%, 100% { opacity: .55; transform: scale(1); } 50% { opacity: .9; transform: scale(1.04); } }
         .halo { animation: halo 4s ease-in-out infinite; }
@@ -42,7 +43,7 @@
         .slide[hidden] { display: block; opacity: 0; transform: translateY(8px); pointer-events: none; position: absolute; inset: 0; padding: 1rem 1.25rem; }
 
         @media (prefers-reduced-motion: reduce) {
-            .rise, .chakra, .chakra-rev, .halo, .ember, .bhagwa-text, .btn-sheen::after, .wave, .lotus { animation: none !important; }
+            .rise, .chakra, .chakra-rev, .ring-spin, .halo, .ember, .bhagwa-text, .btn-sheen::after, .wave, .lotus { animation: none !important; }
             .ember { display: none; }
         }
     </style>
@@ -108,26 +109,27 @@
             @if ($showLeader)
                 <div class="rise relative">
                     {{-- turning chakra behind the photo --}}
-                    <svg class="chakra pointer-events-none absolute top-1/2 left-1/2 -z-10 h-[150%] w-[150%] -translate-x-1/2 -translate-y-1/2 text-white/25" viewBox="0 0 200 200" aria-hidden="true">
+                    <svg class="chakra pointer-events-none absolute top-1/2 left-1/2 -z-10 h-[160%] w-[160%] -translate-x-1/2 -translate-y-1/2 text-white/25" viewBox="0 0 200 200" aria-hidden="true">
                         <circle cx="100" cy="100" r="96" fill="none" stroke="currentColor" stroke-width="1.5"/>
                         <circle cx="100" cy="100" r="80" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 5"/>
                         @for ($i = 0; $i < 24; $i++)
                             <line x1="100" y1="100" x2="{{ 100 + 96 * cos(deg2rad($i * 15)) }}" y2="{{ 100 + 96 * sin(deg2rad($i * 15)) }}" stroke="currentColor" stroke-width=".8"/>
                         @endfor
                     </svg>
-                    <svg class="chakra-rev pointer-events-none absolute top-1/2 left-1/2 -z-10 h-[125%] w-[125%] -translate-x-1/2 -translate-y-1/2 text-yellow-100/20" viewBox="0 0 200 200" aria-hidden="true">
+                    <svg class="chakra-rev pointer-events-none absolute top-1/2 left-1/2 -z-10 h-[132%] w-[132%] -translate-x-1/2 -translate-y-1/2 text-yellow-100/20" viewBox="0 0 200 200" aria-hidden="true">
                         @for ($i = 0; $i < 12; $i++)
                             <ellipse cx="100" cy="30" rx="9" ry="28" fill="currentColor" transform="rotate({{ $i * 30 }} 100 100)"/>
                         @endfor
                     </svg>
-                    <div class="halo absolute -inset-4 rounded-[2.5rem] bg-yellow-100/40 blur-xl"></div>
-                    <div class="relative aspect-[4/5] h-56 overflow-hidden rounded-[2rem] bg-white/20 shadow-2xl shadow-red-950/30 ring-4 ring-white bg-gradient-to-b from-orange-300 to-orange-500 sm:h-72 lg:h-[min(25rem,40vh)]">
+                    <div class="halo absolute -inset-5 rounded-full bg-yellow-100/45 blur-xl"></div>
+                    {{-- tricolour ring --}}
+                    <div class="ring-spin absolute -inset-2 rounded-full" style="background: conic-gradient(#ff9933 0 33%, #ffffff 33% 66%, #138808 66% 100%)"></div>
+                    <div class="relative aspect-square h-52 overflow-hidden rounded-full bg-gradient-to-b from-orange-300 to-orange-500 shadow-2xl shadow-red-950/30 ring-4 ring-white sm:h-64 lg:h-[min(22rem,38vh)]">
                         @if ($leaderPhoto)
-                            <img src="{{ $leaderPhoto }}" alt="{{ setting('leader_name') }}" class="h-full w-full object-cover object-top">
+                            <img src="{{ $leaderPhoto }}" alt="{{ setting('leader_name') }}" class="h-full w-full object-cover" style="object-position: 50% 15%">
                         @else
                             <div class="flex h-full items-center justify-center text-7xl font-bold text-white/90">{{ $initial }}</div>
                         @endif
-                        <div class="absolute inset-x-0 bottom-0 h-1.5 bg-gradient-to-r from-[#ff9933] via-white to-[#138808]"></div>
                     </div>
                 </div>
                 <h1 class="rise rise-2 mt-8 text-3xl font-extrabold leading-tight drop-shadow-[0_2px_8px_rgba(120,30,0,.45)] sm:text-4xl lg:mt-7 xl:text-5xl">{{ setting('leader_name') }}</h1>
