@@ -92,15 +92,15 @@
         </div>
 
         {{-- top bar --}}
-        <header class="rise flex items-center gap-3 px-6 pt-6 sm:px-10 sm:pt-8">
+        <header class="rise flex items-center gap-4 px-6 pt-6 sm:px-10 sm:pt-8">
             @if ($logo)
-                <img src="{{ $logo }}" alt="" class="h-12 w-12 rounded-full bg-white object-contain p-1 shadow-lg ring-2 ring-white/60">
+                <img src="{{ $logo }}" alt="" style="width: 4rem; height: 4rem" class="h-16 w-16 rounded-full bg-white object-contain p-1 shadow-lg ring-2 ring-white/60">
             @else
                 <span class="flex h-12 w-12 items-center justify-center rounded-full bg-white/20 text-lg font-bold ring-1 ring-white/40">{{ mb_substr(setting('org_short_name') ?: setting('org_name'), 0, 1) }}</span>
             @endif
             <div class="leading-tight">
-                <div class="text-sm font-semibold tracking-wide sm:text-base">{{ setting('org_name') }}</div>
-                <div class="text-xs text-white/80">सामाजिक न्याय · सम्मान · सहभागिता</div>
+                <div class="font-bold tracking-wide" style="font-size: clamp(1.15rem, 2.2vw, 1.5rem); line-height: 1.25">{{ setting('org_name') }}</div>
+                <div class="text-white/85" style="font-size: clamp(.9rem, 1.6vw, 1.125rem); line-height: 1.4">सामाजिक न्याय · सम्मान · सहभागिता</div>
             </div>
         </header>
 
