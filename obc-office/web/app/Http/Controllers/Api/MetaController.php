@@ -10,6 +10,7 @@ use App\Models\GovDepartment;
 use App\Models\Lookup;
 use App\Models\State;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 
 /** Master data for app dropdowns and offline caching. */
 class MetaController extends Controller
@@ -35,7 +36,7 @@ class MetaController extends Controller
                 'key' => $f->key, 'label' => $f->label, 'type' => $f->type, 'options' => $f->optionList(), 'required' => $f->required,
             ]),
             'biodata_required_fields' => setting('biodata_required_fields'),
-            'departments' => $u->canView('mplads') ? GovDepartment::orderBy('name')->get(['id', 'name', 'officer_designation']) : [],
+            'departments' => $u->canView('mplads') && Schema::hasTable('gov_departments') ? GovDepartment::orderBy('name')->get(['id', 'name', 'officer_designation']) : [],
             'require_consent' => (bool) setting('require_consent'),
         ];
     }

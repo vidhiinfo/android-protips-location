@@ -6,6 +6,7 @@ use App\Models\GovDepartment;
 use App\Models\MpladsWork;
 use App\Models\Setting;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
 class MpladsTest extends OfficeTestCase
@@ -112,5 +113,13 @@ class MpladsTest extends OfficeTestCase
         $t2 = $this->postJson('/api/v1/login', ['username' => $sa->username, 'password' => 'Secret123', 'device_name' => 't'])->json('token');
         $this->app['auth']->forgetGuards();
         $this->get('/api/v1/mplads', ['Authorization' => "Bearer $t2", 'Accept' => 'application/json'])->assertForbidden();
+    }
+
+    public function test_dashboard_still_works_before_the_database_update(): void
+    {
+        Schema::drop('mplads_documents');
+        Schema::drop('mplads_communications');
+        $this->actingAs($this->admin())->get('/')->assertOk()->assertDontSee('MPLADS replies overdue');
+        $this->get('/settings?tab=system')->assertOk();
     }
 }

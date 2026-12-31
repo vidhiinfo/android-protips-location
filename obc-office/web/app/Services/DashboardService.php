@@ -15,6 +15,7 @@ use App\Models\Task;
 use App\Models\User;
 use App\Models\Visitor;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /** Builds dashboard numbers; shared by the web dashboard and the mobile API. */
 class DashboardService
@@ -95,7 +96,7 @@ class DashboardService
                 ? ScheduleItem::whereDate('start_at', today())->orderBy('start_at')->get() : collect(),
             'visitors_today' => $this->user->canView('visitors') ? Visitor::whereDate('visited_at', today())->count() : null,
             'petitions_open' => $this->user->canView('petitions') ? Petition::where('status', '!=', $closed)->count() : null,
-            'mplads_overdue' => $this->user->canView('mplads')
+            'mplads_overdue' => $this->user->canView('mplads') && Schema::hasTable('mplads_communications')
                 ? MpladsCommunication::where('direction', 'outgoing')->whereNull('replied_at')->whereDate('reply_due_on', '<', today())
                     ->whereIn('work_id', $this->user->applyGeoScope(MpladsWork::query())->select('id'))->count() : null,
             'biodata_month' => $this->user->canView('biodata')
