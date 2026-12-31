@@ -124,7 +124,7 @@
                     <div class="halo absolute -inset-5 rounded-full bg-yellow-100/45 blur-xl"></div>
                     {{-- golden ring --}}
                     <div class="ring-spin absolute -inset-2 rounded-full" style="background: conic-gradient(from 0deg, #fff3c4, #ffd166, #e65100, #ffd166, #fff3c4, #ffd166, #e65100, #ffd166, #fff3c4)"></div>
-                    <div class="relative aspect-square h-52 overflow-hidden rounded-full {{ $leaderPhoto ? 'bg-white' : 'bg-gradient-to-b from-orange-300 to-orange-500' }} shadow-2xl shadow-red-950/30 ring-4 ring-white sm:h-64 lg:h-[min(22rem,38vh)]">
+                    <div class="relative overflow-hidden rounded-full {{ $leaderPhoto ? 'bg-white' : 'bg-gradient-to-b from-orange-300 to-orange-500' }} shadow-2xl shadow-red-950/30 ring-4 ring-white" style="width: clamp(8.5rem, 24vh, 13rem); height: clamp(8.5rem, 24vh, 13rem); border-radius: 9999px; overflow: hidden">
                         @if ($leaderPhoto)
                             <img src="{{ $leaderPhoto }}" alt="{{ setting('leader_name') }}" class="h-full w-full object-contain"
                                  style="object-position: 50% {{ (int) setting('leader_photo_y', 100) }}%; transform: scale({{ (int) setting('leader_photo_zoom', 100) / 100 }}); transform-origin: 50% {{ (int) setting('leader_photo_y', 100) }}%; padding-top: 7%">
