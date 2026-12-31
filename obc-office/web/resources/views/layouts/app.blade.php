@@ -43,13 +43,6 @@
             </div>
         @endforeach
     </nav>
-    <div class="border-t border-white/10 p-3 text-xs text-slate-400">
-        <div class="truncate font-medium text-slate-200">{{ $user->name }}</div>
-        <div class="truncate">{{ $user->roleLabel() }} · {{ $user->jurisdictionLabel() }}</div>
-        <form method="POST" action="{{ route('logout') }}" class="mt-2">@csrf
-            <button class="text-slate-300 hover:text-white">Sign out →</button>
-        </form>
-    </div>
 </aside>
 
 <div class="lg:pl-64">
@@ -57,6 +50,43 @@
         <button id="nav-toggle" class="rounded-md p-1.5 ring-1 ring-slate-300 lg:hidden" aria-label="Menu">☰</button>
         <h1 class="min-w-0 flex-1 truncate text-lg font-semibold text-slate-900">{{ $pageTitle ?? '' }}</h1>
         @yield('actions')
+
+        {{-- Account menu (top right) --}}
+        @php
+            $parts = preg_split('/\s+/', trim($user->name));
+            $userInitials = mb_strtoupper(mb_substr($parts[0] ?? '', 0, 1).(count($parts) > 1 ? mb_substr(end($parts), 0, 1) : ''));
+        @endphp
+        <details class="relative shrink-0" data-menu>
+            <summary class="flex cursor-pointer list-none items-center gap-2.5 rounded-full py-1 pr-2 pl-1 ring-1 ring-transparent hover:bg-slate-100 hover:ring-slate-200 [&::-webkit-details-marker]:hidden" aria-label="Account menu">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-semibold text-white">{{ $userInitials }}</span>
+                <span class="hidden min-w-0 text-left leading-tight md:block">
+                    <span class="block max-w-48 truncate text-sm font-semibold text-slate-900">{{ $user->name }}</span>
+                    <span class="block max-w-60 truncate text-xs text-slate-500">{{ $user->roleLabel() }} · {{ $user->jurisdictionLabel() }}</span>
+                </span>
+                <svg class="hidden h-4 w-4 text-slate-400 md:block" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.06l3.71-3.83a.75.75 0 111.08 1.04l-4.25 4.39a.75.75 0 01-1.08 0L5.21 8.27a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg>
+            </summary>
+            <div class="absolute right-0 z-50 mt-2 w-72 overflow-hidden rounded-xl bg-white shadow-lg ring-1 ring-slate-200">
+                <div class="flex items-center gap-3 border-b border-slate-100 px-4 py-3">
+                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-base font-semibold text-white">{{ $userInitials }}</span>
+                    <span class="min-w-0">
+                        <span class="block truncate font-semibold text-slate-900">{{ $user->name }}</span>
+                        <span class="block truncate text-xs text-slate-500">{{ $user->roleLabel() }}</span>
+                        <span class="block truncate text-xs text-slate-500">📍 {{ $user->jurisdictionLabel() }} · &#64;{{ $user->username }}</span>
+                    </span>
+                </div>
+                <div class="p-1.5">
+                    @if ($user->canManage('users'))
+                        <a href="{{ route('users.edit', $user) }}" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">🔑 Change my password</a>
+                    @endif
+                    @if ($user->canView('mobile_app'))
+                        <a href="{{ route('mobile-app.index') }}" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">📱 Mobile app</a>
+                    @endif
+                    <form method="POST" action="{{ route('logout') }}">@csrf
+                        <button class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-50">↪ Sign out</button>
+                    </form>
+                </div>
+            </div>
+        </details>
     </header>
 
     <main class="mx-auto max-w-7xl p-4 sm:p-6">

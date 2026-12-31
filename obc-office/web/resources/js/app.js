@@ -37,6 +37,11 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('form[data-confirm]').forEach((f) =>
         f.addEventListener('submit', (e) => { if (!confirm(f.dataset.confirm)) e.preventDefault(); }));
 
+    // Dropdown menus (<details data-menu>): close on outside click or Escape
+    const menus = document.querySelectorAll('details[data-menu]');
+    document.addEventListener('click', (e) => menus.forEach((m) => { if (m.open && !m.contains(e.target)) m.open = false; }));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') menus.forEach((m) => (m.open = false)); });
+
     // Mobile sidebar
     const toggle = document.getElementById('nav-toggle');
     const side = document.getElementById('sidebar');

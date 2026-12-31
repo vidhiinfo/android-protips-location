@@ -162,4 +162,14 @@ class ConfigurationTest extends OfficeTestCase
         $this->get('/login')->assertOk()->assertSee('Test slogan')->assertSee(route('branding.image', 'login-bg'), false);
         $this->get(route('branding.image', 'login-bg'))->assertOk();
     }
+
+    public function test_account_menu_in_header_shows_user_role_area_and_sign_out(): void
+    {
+        $sa = $this->makeUser('state_admin', ['state_id' => $this->up->id, 'name' => 'Ramesh Kumar']);
+        $this->actingAs($sa)->get('/')->assertOk()
+            ->assertSee('data-menu', false)->assertSee('Ramesh Kumar')->assertSee('RK')
+            ->assertSee('State Admin')->assertSee('Uttar Pradesh')->assertSee('Sign out')
+            ->assertDontSee('Change my password');   // only for users who can manage accounts
+        $this->actingAs($this->admin())->get('/')->assertSee('Change my password');
+    }
 }
