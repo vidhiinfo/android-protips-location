@@ -52,6 +52,8 @@
                     <label class="label">Designation — one per line</label>
                     <textarea name="leader_designation" rows="3" class="input" placeholder="सांसद (राज्यसभा)&#10;राष्ट्रीय अध्यक्ष, भारतीय जनता पार्टी ओबीसी मोर्चा">{{ old('leader_designation', setting('leader_designation')) }}</textarea>
                 </div>
+                <div class="sm:col-span-2"><label class="label">Login page highlights — one per line, shown one after another (leave blank for the built-in OBC milestones). Optional "Title | detail".</label>
+                    <textarea name="login_highlights" rows="4" class="input" placeholder="संवैधानिक दर्जा | राष्ट्रीय पिछड़ा वर्ग आयोग — 102वाँ संशोधन, 2018">{{ old('login_highlights', setting('login_highlights')) }}</textarea></div>
                 <div><label class="label">Slogan / tagline (optional, shown under the designation)</label><input name="login_tagline" value="{{ old('login_tagline', setting('login_tagline')) }}" class="input"></div>
                 <div class="flex flex-wrap items-center gap-3">
                     @if (setting('login_bg_path'))<img src="{{ branding_image_url('login-bg') }}" alt="" class="h-14 w-24 rounded-md object-cover ring-1 ring-slate-200">@endif
