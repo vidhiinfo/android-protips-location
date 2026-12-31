@@ -126,7 +126,8 @@
                     <div class="ring-spin absolute -inset-2 rounded-full" style="background: conic-gradient(from 0deg, #fff3c4, #ffd166, #e65100, #ffd166, #fff3c4, #ffd166, #e65100, #ffd166, #fff3c4)"></div>
                     <div class="relative aspect-square h-52 overflow-hidden rounded-full {{ $leaderPhoto ? 'bg-white' : 'bg-gradient-to-b from-orange-300 to-orange-500' }} shadow-2xl shadow-red-950/30 ring-4 ring-white sm:h-64 lg:h-[min(22rem,38vh)]">
                         @if ($leaderPhoto)
-                            <img src="{{ $leaderPhoto }}" alt="{{ setting('leader_name') }}" class="h-full w-full object-contain" style="object-position: 50% 100%; padding-top: 7%">
+                            <img src="{{ $leaderPhoto }}" alt="{{ setting('leader_name') }}" class="h-full w-full object-contain"
+                                 style="object-position: 50% {{ (int) setting('leader_photo_y', 100) }}%; transform: scale({{ (int) setting('leader_photo_zoom', 100) / 100 }}); transform-origin: 50% {{ (int) setting('leader_photo_y', 100) }}%; padding-top: 7%">
                         @else
                             <div class="flex h-full items-center justify-center text-7xl font-bold text-white/90">{{ $initial }}</div>
                         @endif

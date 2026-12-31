@@ -182,6 +182,8 @@ class SettingsController extends Controller implements HasMiddleware
             'leader_name' => 'nullable|string|max:150',
             'leader_designation' => 'nullable|string|max:600',
             'leader_photo' => 'nullable|image|max:5120',
+            'leader_photo_zoom' => 'nullable|integer|min:50|max:200',
+            'leader_photo_y' => 'nullable|integer|min:0|max:100',
             'login_tagline' => 'nullable|string|max:200',
             'login_highlights' => 'nullable|string|max:3000',
             'letterhead_address' => 'nullable|string|max:500',

@@ -34,8 +34,10 @@
         <div class="card-h">Leader profile <span class="text-xs font-normal text-slate-500">Shown on the login page</span></div>
         <div class="card-b grid gap-5 lg:grid-cols-[200px_1fr]">
             <div class="text-center">
-                <div class="mx-auto h-44 w-36 overflow-hidden rounded-xl bg-slate-100 ring-1 ring-slate-200">
-                    <img id="leader-preview" src="{{ branding_image_url('leader') }}" alt="" class="{{ setting('leader_photo_path') ? '' : 'hidden' }} h-full w-full object-cover object-top">
+                @php $zoom = (int) setting('leader_photo_zoom', 100); $posY = (int) setting('leader_photo_y', 100); @endphp
+                <div class="mx-auto h-40 w-40 overflow-hidden rounded-full bg-white ring-4 ring-orange-300">
+                    <img id="leader-preview" src="{{ branding_image_url('leader') }}" alt="" class="{{ setting('leader_photo_path') ? '' : 'hidden' }} h-full w-full object-contain"
+                         style="object-position: 50% {{ $posY }}%; transform: scale({{ $zoom / 100 }}); transform-origin: 50% {{ $posY }}%; padding-top: 7%">
                     @unless (setting('leader_photo_path'))<div class="flex h-full items-center justify-center text-xs text-slate-400">No photo</div>@endunless
                 </div>
                 <label class="btn-secondary btn-sm mt-2 cursor-pointer">📷 {{ setting('leader_photo_path') ? 'Change photo' : 'Upload photo' }}
@@ -45,6 +47,19 @@
                     <label class="mt-2 flex items-center justify-center gap-1 text-xs text-slate-500"><input type="checkbox" name="remove_leader_photo" value="1"> Remove photo</label>
                 @endif
                 <p class="mt-1 text-[11px] text-slate-400">Portrait photo, JPG/PNG up to 5 MB</p>
+                <div class="mt-3 space-y-2 text-left text-xs text-slate-600">
+                    <label class="block">Zoom <span id="zoom-val">{{ $zoom }}%</span>
+                        <input type="range" name="leader_photo_zoom" min="50" max="200" step="5" value="{{ $zoom }}" class="w-full accent-orange-600" data-photo-adjust></label>
+                    <label class="block">Position (top ↔ bottom)
+                        <input type="range" name="leader_photo_y" min="0" max="100" step="5" value="{{ $posY }}" class="w-full accent-orange-600" data-photo-adjust></label>
+                </div>
+                <script>
+                    document.querySelectorAll('[data-photo-adjust]').forEach((el) => el.addEventListener('input', () => {
+                        const z = document.querySelector('[name=leader_photo_zoom]').value, y = document.querySelector('[name=leader_photo_y]').value, img = document.getElementById('leader-preview');
+                        img.style.transform = 'scale(' + z / 100 + ')'; img.style.transformOrigin = '50% ' + y + '%'; img.style.objectPosition = '50% ' + y + '%';
+                        document.getElementById('zoom-val').textContent = z + '%';
+                    }));
+                </script>
             </div>
             <div class="space-y-4">
                 <div><label class="label">Name</label><input name="leader_name" value="{{ old('leader_name', setting('leader_name')) }}" class="input" placeholder="श्री अमरपाल मौर्य"></div>
