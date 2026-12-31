@@ -2,7 +2,7 @@
 
 @section('content')
 @php
-    $tabs = ['general' => 'General & branding', 'lists' => 'Dropdown lists', 'fields' => 'Custom fields', 'access' => 'Roles & permissions'];
+    $tabs = ['general' => 'General & branding', 'lists' => 'Dropdown lists', 'fields' => 'Custom fields', 'access' => 'Roles & permissions', 'system' => 'System'];
     $colors = ['' => 'Default', 'gray' => 'Gray', 'blue' => 'Blue', 'green' => 'Green', 'amber' => 'Amber', 'red' => 'Red'];
 @endphp
 <nav class="mb-6 flex gap-1 overflow-x-auto border-b border-slate-200">
@@ -110,6 +110,22 @@
                 <div><label class="label">Max size per file (MB)</label><input type="number" name="biodata_max_file_mb" value="{{ setting('biodata_max_file_mb') }}" class="input" min="1" max="50"></div>
             </div>
             <p class="text-xs text-slate-500">Categories, "received via" options and statuses are edited under <b>Dropdown lists</b>; extra biodata fields under <b>Custom fields</b>.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-h">Letterhead & MPLADS</div>
+        <div class="card-b grid gap-4 lg:grid-cols-2">
+            <div><label class="label">Letterhead contact line (phone / email, under the name)</label><textarea name="letterhead_contact" rows="2" class="input">{{ old('letterhead_contact', setting('letterhead_contact')) }}</textarea></div>
+            <div><label class="label">Letterhead address (footer of printed letters)</label><textarea name="letterhead_address" rows="2" class="input">{{ old('letterhead_address', setting('letterhead_address')) }}</textarea></div>
+            <div class="grid grid-cols-3 gap-3 lg:col-span-2">
+                <div><label class="label">MPLADS reference prefix</label><input name="mplads_prefix" value="{{ old('mplads_prefix', setting('mplads_prefix')) }}" class="input"></div>
+                <div><label class="label">Annual entitlement (₹)</label><input type="number" name="mplads_annual_entitlement" value="{{ old('mplads_annual_entitlement', setting('mplads_annual_entitlement')) }}" class="input"></div>
+                <div><label class="label">Reply due after (days)</label><input type="number" name="mplads_reply_due_days" value="{{ old('mplads_reply_due_days', setting('mplads_reply_due_days')) }}" class="input"></div>
+            </div>
+            <p class="text-xs text-slate-500 lg:col-span-2">Placeholders: <code>{work}</code> <code>{location}</code> <code>{amount}</code> <code>{fy}</code> and, in reminders, <code>{letter_no}</code> <code>{letter_date}</code></p>
+            <div><label class="label">Recommendation letter text</label><textarea name="mplads_letter_template" rows="8" class="input">{{ old('mplads_letter_template', setting('mplads_letter_template')) }}</textarea></div>
+            <div><label class="label">Reminder letter text</label><textarea name="mplads_reminder_template" rows="8" class="input">{{ old('mplads_reminder_template', setting('mplads_reminder_template')) }}</textarea></div>
         </div>
     </div>
 
@@ -258,5 +274,33 @@
     </div>
     <div class="border-t border-slate-100 px-4 py-3"><button class="btn-primary">Save permissions</button></div>
 </form>
+@elseif ($tab === 'system')
+<div class="grid gap-6 lg:grid-cols-2">
+    <div class="card">
+        <div class="card-h">Database update {!! $system['pending'] ? '<span class="badge-amber">'.count($system['pending']).' pending</span>' : '<span class="badge-green">Up to date</span>' !!}</div>
+        <div class="card-b space-y-3 text-sm">
+            <p class="text-slate-600">After uploading a new version of the portal files, click <b>Update database</b> to create any new tables and add new dropdown options. Your existing data is not changed.</p>
+            @if ($system['pending'])
+                <ul class="list-inside list-disc text-xs text-slate-600">@foreach ($system['pending'] as $m)<li class="font-mono">{{ $m }}</li>@endforeach</ul>
+            @endif
+            @if (auth()->user()->isSuperAdmin())
+                <form method="POST" action="{{ route('settings.system.update') }}" data-confirm="Update the database now? Take a database backup first if you have not.">@csrf
+                    <button class="btn-primary">⟳ Update database</button>
+                </form>
+            @else
+                <p class="text-xs text-slate-500">Only the super admin can run the update.</p>
+            @endif
+            @if (session('system_output'))<pre class="max-h-60 overflow-auto rounded-lg bg-slate-900 p-3 text-xs text-slate-100">{{ session('system_output') }}</pre>@endif
+        </div>
+    </div>
+    <div class="card card-b text-sm">
+        <div class="mb-2 font-semibold">About this installation</div>
+        <dl class="grid grid-cols-2 gap-2">
+            <dt class="text-slate-500">PHP</dt><dd>{{ $system['php'] }}</dd>
+            <dt class="text-slate-500">Laravel</dt><dd>{{ $system['laravel'] }}</dd>
+            <dt class="text-slate-500">Database</dt><dd>{{ $system['db'] }}</dd>
+        </dl>
+    </div>
+</div>
 @endif
 @endsection

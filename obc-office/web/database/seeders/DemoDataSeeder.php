@@ -7,8 +7,10 @@ use App\Models\Circular;
 use App\Models\Contact;
 use App\Models\Designation;
 use App\Models\District;
+use App\Models\GovDepartment;
 use App\Models\Letter;
 use App\Models\Member;
+use App\Models\MpladsWork;
 use App\Models\Petition;
 use App\Models\PetitionUpdate;
 use App\Models\Program;
@@ -135,6 +137,35 @@ class DemoDataSeeder extends Seeder
                 'background' => "Active party worker since 2012.\nFormer mandal president; organised Samajik Nyay programmes in the district."]);
             $b->created_by = $admin;
             $b->save();
+        }
+
+        // MPLADS demo works with correspondence
+        $da = GovDepartment::where('name', 'like', 'District Magistrate%')->first();
+        $red = GovDepartment::where('name', 'like', 'Rural Engineering%')->first();
+        $fy = MpladsWork::fyFor();
+        $works = [
+            ['Construction of CC road from Rampur chauraha to primary school', 'road', 'Rampur, Block Mohanlalganj', 750000, 'sanctioned', 720000, 360000],
+            ['Installation of 10 India Mark-II handpumps', 'drinking_water', 'Village Bakshi Ka Talab', 450000, 'recommended', null, null],
+            ['Solar street lights in ward 12', 'electricity', 'Ward 12, Lucknow', 600000, 'proposed', null, null],
+        ];
+        foreach ($works as $i => [$title, $cat, $loc, $est, $status, $sanc, $rel]) {
+            $w = MpladsWork::create(['financial_year' => $fy, 'title' => $title, 'category' => $cat, 'state_id' => $up->id, 'district_id' => $lko->id,
+                'location' => $loc, 'requested_by' => 'Gram Pradhan / RWA', 'department_id' => $da?->id, 'estimated_cost' => $est, 'status' => $status,
+                'sanctioned_amount' => $sanc, 'released_amount' => $rel]);
+            if ($status === 'proposed') {
+                continue;
+            }
+            $sent = $w->communications()->create(['direction' => 'outgoing', 'department_id' => $da?->id, 'comm_date' => today()->subDays(40 - $i * 10),
+                'letter_no' => "MPL/$fy/{$w->id}/1", 'mode' => 'speed_post', 'subject' => 'MPLADS के अंतर्गत कार्य की संस्तुति: '.$title,
+                'body' => 'सांसद निधि से उक्त कार्य की संस्तुति की जाती है।', 'reply_due_on' => today()->subDays(25 - $i * 10)]);
+            $w->update(['recommended_on' => $sent->comm_date]);
+            if ($status === 'sanctioned') {
+                $w->communications()->create(['direction' => 'incoming', 'department_id' => $red?->id, 'comm_date' => today()->subDays(20),
+                    'letter_no' => 'RED/'.date('Y').'/1187', 'mode' => 'letter', 'subject' => 'तकनीकी एवं वित्तीय स्वीकृति', 'in_reply_to' => $sent->id,
+                    'body' => 'प्राक्कलन ₹7.20 लाख की स्वीकृति प्रदान की गई। प्रथम किस्त ₹3.60 लाख अवमुक्त।']);
+                $sent->forceFill(['replied_at' => now()->subDays(20)])->save();
+                $w->update(['sanctioned_on' => today()->subDays(20)]);
+            }
         }
 
         $prog = Program::create(['name' => 'Samajik Nyay Pakhwada', 'description' => 'Fortnight of outreach programmes in every district.', 'start_date' => today()->subDays(5), 'end_date' => today()->addDays(10)]);

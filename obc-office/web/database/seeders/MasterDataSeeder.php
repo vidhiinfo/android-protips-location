@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Designation;
 use App\Models\District;
+use App\Models\GovDepartment;
 use App\Models\Lookup;
 use App\Models\State;
 use Illuminate\Database\Seeder;
@@ -65,6 +66,22 @@ class MasterDataSeeder extends Seeder
             Designation::firstOrCreate(['level' => 'mandal', 'title' => $title], ['seniority' => $seniority, 'max_count' => $max]);
         }
 
+        // Common departments (edit in MPLADS → Departments)
+        foreach ([
+            ['District Magistrate / District Authority (MPLADS)', 'district_authority', 'District Magistrate'],
+            ['Chief Development Officer (CDO)', 'district_authority', 'Chief Development Officer'],
+            ['Public Works Department (PWD)', 'implementing_agency', 'Executive Engineer'],
+            ['Rural Engineering Department (RED)', 'implementing_agency', 'Executive Engineer'],
+            ['Jal Nigam', 'implementing_agency', 'Executive Engineer'],
+            ['Basic Education Department', 'state_department', 'District Basic Education Officer'],
+            ['Health Department', 'state_department', 'Chief Medical Officer'],
+            ['Electricity Department', 'implementing_agency', 'Executive Engineer'],
+            ['Nagar Nigam / Municipal Corporation', 'local_body', 'Municipal Commissioner'],
+            ['Ministry of Statistics & Programme Implementation (MoSPI)', 'central_ministry', 'MPLADS Division'],
+        ] as [$name, $type, $desig]) {
+            GovDepartment::firstOrCreate(['name' => $name], ['dept_type' => $type, 'officer_designation' => $desig]);
+        }
+
         // Dropdown lists. "locked" values are referenced by code; their labels can still be renamed.
         $lists = [
             'level' => [['national', 'National', true], ['state', 'State', true], ['district', 'District', true], ['mandal', 'Mandal / Block', true], ['booth', 'Booth', true]],
@@ -81,6 +98,10 @@ class MasterDataSeeder extends Seeder
             'visitor_status' => [['waiting', 'Waiting', true, 'amber'], ['met', 'Met', false, 'green'], ['rescheduled', 'Rescheduled', false, 'blue'], ['left', 'Left without meeting', false, 'gray']],
             'task_status' => [['open', 'Open', true, 'blue'], ['in_progress', 'In progress', false, 'amber'], ['done', 'Done', true, 'green']],
             'contact_category' => [['mp', 'MP'], ['mla', 'MLA'], ['minister', 'Minister'], ['party_leader', 'Party leader'], ['official', 'Government official'], ['journalist', 'Journalist'], ['community', 'Community leader'], ['business', 'Business'], ['other', 'Other']],
+            'mplads_category' => [['road', 'Road / pathway'], ['drinking_water', 'Drinking water / handpump'], ['education', 'School / education building'], ['health', 'Health facility'], ['community_hall', 'Community hall / Baraat ghar'], ['sanitation', 'Sanitation / drainage'], ['electricity', 'Street light / solar'], ['sports', 'Sports / gym'], ['other', 'Other']],
+            'mplads_status' => [['proposed', 'Proposed', true, 'gray'], ['recommended', 'Recommended (letter sent)', true, 'blue'], ['under_process', 'Under process', false, 'amber'], ['sanctioned', 'Sanctioned', true, 'green'], ['work_started', 'Work started', false, 'blue'], ['completed', 'Completed', true, 'green'], ['on_hold', 'On hold', false, 'gray'], ['rejected', 'Rejected', true, 'red']],
+            'comm_mode' => [['letter', 'Letter (by post)'], ['speed_post', 'Speed post / registered'], ['by_hand', 'By hand'], ['email', 'Email'], ['esakshi', 'e-SAKSHI portal'], ['fax', 'Fax'], ['phone', 'Phone call (note)']],
+            'gov_dept_type' => [['district_authority', 'District Authority (DM / CDO)'], ['implementing_agency', 'Implementing agency'], ['state_department', 'State government department'], ['central_ministry', 'Central ministry'], ['local_body', 'Nagar Nigam / Panchayat'], ['other', 'Other']],
             'biodata_category' => [['for_post', 'For organisational post'], ['general', 'General / for record'], ['recommendation', 'Recommendation'], ['assistance', 'Request for assistance'], ['other', 'Other']],
             'biodata_source' => [['by_hand', 'By hand'], ['state_office', 'From state office'], ['district_office', 'From district office'], ['post', 'Post / courier'], ['email', 'Email'], ['whatsapp', 'WhatsApp']],
             'biodata_status' => [['received', 'Received', false, 'blue'], ['filed', 'Filed', false, 'gray'], ['forwarded', 'Forwarded', false, 'amber'], ['under_consideration', 'Under consideration', false, 'green']],

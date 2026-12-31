@@ -71,6 +71,30 @@ if (! function_exists('branding_image_url')) {
     }
 }
 
+if (! function_exists('inr')) {
+    /** Indian rupee format: ₹5,00,00,000 — or short form ₹5.00 Cr / ₹12.50 L. */
+    function inr(mixed $amount, bool $short = false): string
+    {
+        if ($amount === null || $amount === '') {
+            return '—';
+        }
+        $n = (float) $amount;
+        if ($short && abs($n) >= 10000000) {
+            return '₹'.number_format($n / 10000000, 2).' Cr';
+        }
+        if ($short && abs($n) >= 100000) {
+            return '₹'.number_format($n / 100000, 2).' L';
+        }
+        $neg = $n < 0;
+        $whole = (string) (int) round(abs($n));
+        $last3 = substr($whole, -3);
+        $rest = substr($whole, 0, -3);
+        $grouped = $rest !== '' ? preg_replace('/\B(?=(\d{2})+(?!\d))/', ',', $rest).','.$last3 : $last3;
+
+        return ($neg ? '-' : '').'₹'.$grouped;
+    }
+}
+
 if (! function_exists('wa_link')) {
     /** wa.me click-to-chat link; assumes Indian numbers when no country code is given. */
     function wa_link(?string $mobile, string $text = ''): ?string

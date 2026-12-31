@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BiodataController;
 use App\Http\Controllers\Api\MemberController;
 use App\Http\Controllers\Api\MetaController;
+use App\Http\Controllers\Api\MpladsController;
 use App\Http\Controllers\Api\OfficeController;
 use Illuminate\Support\Facades\Route;
 
@@ -36,6 +37,11 @@ Route::prefix('v1')->name('api.')->group(function () {
         Route::post('/biodata/{biodatum}/documents', [BiodataController::class, 'addDocuments'])->name('biodata.documents.store');
         Route::get('/biodata/{biodatum}/photo', [BiodataController::class, 'photo'])->name('biodata.photo');
         Route::get('/biodata-documents/{document}', [BiodataController::class, 'document'])->name('biodata.documents.show');
+
+        Route::get('/mplads', [MpladsController::class, 'index'])->name('mplads.index');
+        Route::get('/mplads/{mplad}', [MpladsController::class, 'show'])->name('mplads.show');
+        Route::post('/mplads/{mplad}/communications', [MpladsController::class, 'storeCommunication'])->name('mplads.communications.store');
+        Route::get('/mplads-documents/{document}', [MpladsController::class, 'document'])->name('mplads.documents.show');
 
         Route::get('/schedule', [OfficeController::class, 'schedule'])->name('schedule');
         Route::get('/greetings', [OfficeController::class, 'greetings'])->name('greetings');

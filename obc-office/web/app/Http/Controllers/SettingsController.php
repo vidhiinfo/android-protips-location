@@ -9,9 +9,12 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Services\BiodataService;
 use App\Services\PhotoService;
+use Database\Seeders\MasterDataSeeder;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -52,7 +55,41 @@ class SettingsController extends Controller implements HasMiddleware
             'biodataFields' => BiodataService::OPTIONAL_FIELDS,
             'modules' => config('office.modules'),
             'roles' => collect(User::ROLES)->except('super_admin'),
+            'system' => $tab === 'system' ? $this->systemInfo() : null,
         ]);
+    }
+
+    /** Settings → System: pending database updates (run from the browser; no terminal needed). */
+    private function systemInfo(): array
+    {
+        $migrator = app('migrator');
+        $files = $migrator->getMigrationFiles(database_path('migrations'));
+        $ran = $migrator->repositoryExists() ? $migrator->getRepository()->getRan() : [];
+
+        return [
+            'pending' => array_values(array_diff(array_keys($files), $ran)),
+            'php' => PHP_VERSION,
+            'laravel' => app()->version(),
+            'db' => config('database.default'),
+        ];
+    }
+
+    public function runSystemUpdate(Request $request)
+    {
+        abort_unless($request->user()->isSuperAdmin(), 403, 'Only the super admin can update the database.');
+        $out = [];
+        Artisan::call('migrate', ['--force' => true]);
+        $out[] = trim(Artisan::output());
+        // Adds new dropdown options / departments; never overwrites existing ones.
+        Artisan::call('db:seed', ['--class' => MasterDataSeeder::class, '--force' => true]);
+        foreach (['config:clear', 'route:clear', 'view:clear'] as $cmd) {
+            Artisan::call($cmd);
+        }
+        Setting::flush();
+        Cache::forget('office.lookups');
+        AuditLog::record('system_update', null, mb_substr(implode(' ', $out), 0, 240));
+
+        return redirect()->route('settings.index', ['tab' => 'system'])->with('ok', 'Database is up to date.')->with('system_output', implode("\n", $out));
     }
 
     public function saveGeneral(Request $request)
@@ -81,6 +118,13 @@ class SettingsController extends Controller implements HasMiddleware
             'leader_designation' => 'nullable|string|max:600',
             'leader_photo' => 'nullable|image|max:5120',
             'login_tagline' => 'nullable|string|max:200',
+            'letterhead_address' => 'nullable|string|max:500',
+            'letterhead_contact' => 'nullable|string|max:300',
+            'mplads_prefix' => 'nullable|alpha_dash|max:10',
+            'mplads_annual_entitlement' => 'nullable|numeric|min:0|max:100000000000',
+            'mplads_reply_due_days' => 'nullable|integer|min:1|max:365',
+            'mplads_letter_template' => 'nullable|string|max:5000',
+            'mplads_reminder_template' => 'nullable|string|max:5000',
             'login_bg' => 'nullable|image|max:8192',
             'biodata_prefix' => 'required|alpha_dash|max:10',
             'biodata_max_file_mb' => 'required|integer|min:1|max:50',

@@ -6,6 +6,8 @@ use App\Models\Biodata;
 use App\Models\Designation;
 use App\Models\District;
 use App\Models\Member;
+use App\Models\MpladsCommunication;
+use App\Models\MpladsWork;
 use App\Models\Petition;
 use App\Models\ScheduleItem;
 use App\Models\State;
@@ -83,7 +85,7 @@ class DashboardService
 
     public function officeToday(): array
     {
-        if (! $this->user->canView('schedule') && ! $this->user->canView('petitions') && ! $this->user->canView('biodata')) {
+        if (! $this->user->canView('schedule') && ! $this->user->canView('petitions') && ! $this->user->canView('biodata') && ! $this->user->canView('mplads')) {
             return [];
         }
         $closed = setting('petition_closed_status', 'closed');
@@ -93,6 +95,9 @@ class DashboardService
                 ? ScheduleItem::whereDate('start_at', today())->orderBy('start_at')->get() : collect(),
             'visitors_today' => $this->user->canView('visitors') ? Visitor::whereDate('visited_at', today())->count() : null,
             'petitions_open' => $this->user->canView('petitions') ? Petition::where('status', '!=', $closed)->count() : null,
+            'mplads_overdue' => $this->user->canView('mplads')
+                ? MpladsCommunication::where('direction', 'outgoing')->whereNull('replied_at')->whereDate('reply_due_on', '<', today())
+                    ->whereIn('work_id', $this->user->applyGeoScope(MpladsWork::query())->select('id'))->count() : null,
             'biodata_month' => $this->user->canView('biodata')
                 ? $this->user->applyGeoScope(Biodata::query())->where('received_on', '>=', now()->startOfMonth())->count() : null,
             'petitions_overdue' => $this->user->canView('petitions')

@@ -10,6 +10,7 @@ import 'circulars.dart';
 import 'dashboard.dart';
 import 'greetings.dart';
 import 'members.dart';
+import 'mplads.dart';
 import 'petitions.dart';
 import 'programs.dart';
 import 'schedule.dart';
@@ -42,6 +43,7 @@ class _HomeShellState extends State<HomeShell> {
   ];
 
   static final secondary = [
+    AppModule('mplads', 'MPLADS Works', Icons.construction_outlined, () => const MpladsScreen()),
     AppModule('schedule', 'Schedule & Tours', Icons.event_outlined, () => const ScheduleScreen()),
     AppModule('greetings', 'Greetings', Icons.cake_outlined, () => const GreetingsScreen()),
     AppModule('circulars', 'Circulars', Icons.campaign_outlined, () => const CircularsScreen()),

@@ -78,6 +78,7 @@
                     @if (! is_null($office['visitors_today']))<a href="{{ route('visitors.index') }}" class="py-2.5"><b class="block text-lg text-slate-900">{{ $office['visitors_today'] }}</b>Visitors today</a>@endif
                     @if (! is_null($office['petitions_open']))<a href="{{ route('petitions.index') }}" class="py-2.5"><b class="block text-lg text-slate-900">{{ $office['petitions_open'] }}</b>Open petitions</a>@endif
                     @if (! is_null($office['petitions_overdue']))<a href="{{ route('petitions.index', ['overdue' => 1]) }}" class="py-2.5"><b class="block text-lg {{ $office['petitions_overdue'] ? 'text-red-600' : 'text-slate-900' }}">{{ $office['petitions_overdue'] }}</b>Overdue petitions</a>@endif
+                    @if (! is_null($office['mplads_overdue'] ?? null))<a href="{{ route('mplads.index', ['overdue' => 1, 'financial_year' => '']) }}" class="py-2.5"><b class="block text-lg {{ $office['mplads_overdue'] ? 'text-red-600' : 'text-slate-900' }}">{{ $office['mplads_overdue'] }}</b>MPLADS replies overdue</a>@endif
                     @if (! is_null($office['biodata_month'] ?? null))<a href="{{ route('biodata.index', ['from' => now()->startOfMonth()->toDateString()]) }}" class="py-2.5"><b class="block text-lg text-slate-900">{{ $office['biodata_month'] }}</b>Biodata this month</a>@endif
                 </div>
             </div>

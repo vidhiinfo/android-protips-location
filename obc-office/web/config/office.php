@@ -5,7 +5,7 @@
 | app (stored in the `settings` table), so normally you never need to edit this file.
 */
 
-$allModules = ['dashboard', 'members', 'biodata', 'directory', 'import', 'schedule', 'visitors', 'petitions', 'tasks',
+$allModules = ['dashboard', 'members', 'biodata', 'mplads', 'directory', 'import', 'schedule', 'visitors', 'petitions', 'tasks',
     'contacts', 'letters', 'greetings', 'circulars', 'programs', 'users', 'masters', 'settings', 'audit', 'mobile_app'];
 
 $grant = fn (array $map) => array_replace(array_fill_keys($allModules, 'none'), $map);
@@ -19,6 +19,7 @@ return [
     'modules' => [
         'dashboard' => ['label' => 'Dashboard', 'group' => 'Overview', 'icon' => '📊', 'route' => 'dashboard', 'levels' => ['none', 'view']],
         'members' => ['label' => 'Bearers & Workers', 'group' => 'Organisation', 'icon' => '👥', 'route' => 'members.index', 'levels' => ['none', 'view', 'manage']],
+        'mplads' => ['label' => 'MPLADS Works', 'group' => "President's Office", 'icon' => '🏗️', 'route' => 'mplads.index', 'levels' => ['none', 'view', 'manage']],
         'biodata' => ['label' => 'Biodata Register', 'group' => "President's Office", 'icon' => '📄', 'route' => 'biodata.index', 'levels' => ['none', 'view', 'manage']],
         'directory' => ['label' => 'Photo Directory', 'group' => 'Organisation', 'icon' => '🪪', 'route' => 'directory', 'levels' => ['none', 'view']],
         'import' => ['label' => 'Import / Export', 'group' => 'Organisation', 'icon' => '📥', 'route' => 'import.form', 'levels' => ['none', 'manage']],
@@ -52,7 +53,9 @@ return [
         'leader_designation' => "सांसद (राज्यसभा)\nराष्ट्रीय अध्यक्ष, भारतीय जनता पार्टी ओबीसी मोर्चा",
         'leader_photo_path' => null,
         'leader_on_login' => true,
-        'login_tagline' => '',          // optional line under the designations, e.g. a slogan
+        'login_tagline' => '',
+        'letterhead_address' => '',     // printed at the bottom of letters (office address)
+        'letterhead_contact' => '',     // printed under the letterhead (phone / email)          // optional line under the designations, e.g. a slogan
         'login_bg_path' => null,        // optional background photo for the login page's left side
 
         // Messages ({name}, {designation}, {signature}, {org} are replaced)
@@ -83,6 +86,13 @@ return [
         'app_uploaded_at' => null,
         'app_downloads' => 0,
 
+        // MPLADS (works recommended under the MP Local Area Development Scheme)
+        'mplads_prefix' => 'MPL',
+        'mplads_annual_entitlement' => 50000000,   // ₹5 crore per financial year
+        'mplads_reply_due_days' => 15,             // default reply deadline for outgoing letters
+        'mplads_letter_template' => "महोदय,\n\nसांसद स्थानीय क्षेत्र विकास योजना (MPLADS) के अंतर्गत वित्तीय वर्ष {fy} हेतु निम्नलिखित कार्य की संस्तुति की जाती है:\n\nकार्य का नाम: {work}\nस्थान: {location}\nअनुमानित लागत: {amount}\n\nकृपया उक्त कार्य का प्राक्कलन तैयार कर तकनीकी एवं वित्तीय स्वीकृति की कार्यवाही शीघ्र करने तथा कृत कार्यवाही से इस कार्यालय को अवगत कराने का कष्ट करें।\n\nसादर,",
+        'mplads_reminder_template' => "महोदय,\n\nकृपया इस कार्यालय के पत्र संख्या {letter_no} दिनांक {letter_date} का संदर्भ ग्रहण करें, जिसके द्वारा MPLADS के अंतर्गत \"{work}\" ({location}) की संस्तुति की गई थी।\n\nउक्त पत्र के संबंध में कृत कार्यवाही की सूचना अभी तक अप्राप्त है। कृपया कार्य की अद्यतन स्थिति से शीघ्र अवगत कराने का कष्ट करें।\n\nसादर,",
+
         // Biodata
         'biodata_prefix' => 'BIO',
         'biodata_required_fields' => ['received_from'],
@@ -102,7 +112,7 @@ return [
                 'dashboard' => 'view', 'members' => 'manage', 'biodata' => 'manage',
                 'directory' => 'view', 'import' => 'manage', 'programs' => 'manage', 'circulars' => 'manage', 'schedule' => 'manage', 'visitors' => 'manage',
                 'petitions' => 'manage', 'tasks' => 'manage', 'contacts' => 'manage', 'letters' => 'manage',
-                'greetings' => 'view', 'masters' => 'manage', 'mobile_app' => 'view',
+                'greetings' => 'view', 'masters' => 'manage', 'mobile_app' => 'view', 'mplads' => 'manage',
             ]),
             'state_admin' => $grant([
                 'dashboard' => 'view', 'members' => 'manage', 'directory' => 'view', 'import' => 'manage',

@@ -7,12 +7,14 @@ use App\Http\Controllers\BrandingController;
 use App\Http\Controllers\CircularController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\GovDepartmentController;
 use App\Http\Controllers\GreetingController;
 use App\Http\Controllers\ImportController;
 use App\Http\Controllers\LetterController;
 use App\Http\Controllers\MasterController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\MobileAppController;
+use App\Http\Controllers\MpladsController;
 use App\Http\Controllers\PetitionController;
 use App\Http\Controllers\ProgramController;
 use App\Http\Controllers\ScheduleController;
@@ -72,6 +74,16 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/greetings', GreetingController::class)->name('greetings');
 
+    // MPLADS
+    Route::get('/mplads/export', [MpladsController::class, 'export'])->name('mplads.export');
+    Route::resource('mplads', MpladsController::class);
+    Route::post('/mplads/{mplad}/communications', [MpladsController::class, 'storeCommunication'])->name('mplads.communications.store');
+    Route::delete('/mplads-communications/{communication}', [MpladsController::class, 'destroyCommunication'])->name('mplads.communications.destroy');
+    Route::patch('/mplads-communications/{communication}/replied', [MpladsController::class, 'markReplied'])->name('mplads.communications.replied');
+    Route::get('/mplads-communications/{communication}/letter', [MpladsController::class, 'letter'])->name('mplads.communications.letter');
+    Route::get('/mplads-documents/{document}', [MpladsController::class, 'document'])->name('mplads.documents.show');
+    Route::resource('departments', GovDepartmentController::class)->parameters(['departments' => 'id']);
+
     Route::get('/biodata/export', [BiodataController::class, 'export'])->name('biodata.export');
     Route::resource('biodata', BiodataController::class);
     Route::patch('/biodata/{biodatum}/status', [BiodataController::class, 'updateStatus'])->name('biodata.status');
@@ -100,6 +112,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/', 'index')->name('index');
         Route::post('/general', 'saveGeneral')->name('general');
         Route::post('/access', 'saveAccess')->name('access');
+        Route::post('/system/update', 'runSystemUpdate')->name('system.update');
         Route::post('/lookups', 'storeLookup')->name('lookups.store');
         Route::put('/lookups/{lookup}', 'updateLookup')->name('lookups.update');
         Route::delete('/lookups/{lookup}', 'destroyLookup')->name('lookups.destroy');

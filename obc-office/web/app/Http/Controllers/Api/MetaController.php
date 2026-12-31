@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\CustomField;
 use App\Models\Designation;
 use App\Models\District;
+use App\Models\GovDepartment;
 use App\Models\Lookup;
 use App\Models\State;
 use Illuminate\Http\Request;
@@ -34,6 +35,7 @@ class MetaController extends Controller
                 'key' => $f->key, 'label' => $f->label, 'type' => $f->type, 'options' => $f->optionList(), 'required' => $f->required,
             ]),
             'biodata_required_fields' => setting('biodata_required_fields'),
+            'departments' => $u->canView('mplads') ? GovDepartment::orderBy('name')->get(['id', 'name', 'officer_designation']) : [],
             'require_consent' => (bool) setting('require_consent'),
         ];
     }
