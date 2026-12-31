@@ -19,3 +19,12 @@
         <option value="">{{ $districtPlaceholder ?? 'All districts' }}</option>
     </select>
 </div>
+@if (! empty($withBlock))
+<div>
+    <label class="label">Block / Mandal</label>
+    <select name="block_id" class="input" data-block-select="#{{ $districtId ?? 'filter_district' }}" data-url="{{ url('districts/__ID__/blocks') }}"
+            data-value="{{ $blockValue ?? request('block_id') }}" data-placeholder="{{ $blockPlaceholder ?? '— Block —' }}">
+        <option value="">{{ $blockPlaceholder ?? '— Block —' }}</option>
+    </select>
+</div>
+@endif

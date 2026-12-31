@@ -15,7 +15,7 @@ class Biodata extends Model
 
     protected $fillable = [
         'received_on', 'received_from', 'received_via', 'category', 'status', 'name', 'father_name', 'gender', 'dob',
-        'mobile', 'whatsapp', 'email', 'address', 'state_id', 'district_id', 'mandal', 'education', 'profession',
+        'mobile', 'whatsapp', 'email', 'address', 'state_id', 'district_id', 'block_id', 'mandal', 'education', 'profession',
         'background', 'remarks',
     ];
 
@@ -84,5 +84,10 @@ class Biodata extends Model
                 }
             })
             ->orderByDesc('received_on')->get();
+    }
+
+    public function block(): BelongsTo
+    {
+        return $this->belongsTo(Block::class);
     }
 }

@@ -33,10 +33,11 @@
                 <div class="card-h">Districts of {{ $selectedState->name }} ({{ $selectedState->districts->count() }})</div>
                 <ul class="max-h-80 divide-y divide-slate-100 overflow-auto">
                     @foreach ($selectedState->districts as $d)
-                        <li class="flex items-center gap-2 px-4 py-1.5">
+                        <li class="flex items-center gap-2 px-4 py-1.5 {{ $selectedDistrict?->id === $d->id ? 'bg-brand/5' : '' }}">
                             <form method="POST" action="{{ route('masters.districts.update', $d) }}" class="flex flex-1 gap-2">@csrf @method('PUT')
                                 <input name="name" value="{{ $d->name }}" class="input py-1 text-sm"><button class="btn-secondary btn-sm">Rename</button>
                             </form>
+                            <a href="{{ route('masters.index', ['state_id' => $selectedState->id, 'district_id' => $d->id]) }}#blocks" class="btn-secondary btn-sm whitespace-nowrap" title="LGD code {{ $d->lgd_code ?? '—' }}">Blocks {{ $d->blocks_count }}</a>
                             <form method="POST" action="{{ route('masters.districts.destroy', $d) }}" data-confirm="Delete {{ $d->name }}?">@csrf @method('DELETE')<button class="btn-danger btn-sm">✕</button></form>
                         </li>
                     @endforeach
@@ -47,8 +48,32 @@
                     <button class="btn-primary mt-2">Add districts</button>
                 </form>
             </div>
+            @if ($selectedDistrict)
+                <div class="card" id="blocks">
+                    <div class="card-h">Blocks / Mandals of {{ $selectedDistrict->name }} ({{ $selectedDistrict->blocks->count() }})</div>
+                    @error('block')<p class="err px-4 pt-2">{{ $message }}</p>@enderror
+                    <ul class="max-h-96 divide-y divide-slate-100 overflow-auto">
+                        @forelse ($selectedDistrict->blocks as $b)
+                            <li class="flex items-center gap-2 px-4 py-1.5">
+                                <form method="POST" action="{{ route('masters.blocks.update', $b) }}" class="flex flex-1 gap-2">@csrf @method('PUT')
+                                    <input name="name" value="{{ $b->name }}" class="input py-1 text-sm"><button class="btn-secondary btn-sm">Rename</button>
+                                </form>
+                                <span class="w-14 text-right text-[11px] text-slate-400" title="LGD block code">{{ $b->lgd_code }}</span>
+                                <form method="POST" action="{{ route('masters.blocks.destroy', $b) }}" data-confirm="Delete {{ $b->name }}?">@csrf @method('DELETE')<button class="btn-danger btn-sm">✕</button></form>
+                            </li>
+                        @empty
+                            <li class="px-4 py-4 text-sm text-slate-400">No blocks yet (urban districts such as Delhi have none in the government list — add wards / assembly areas here if you use them).</li>
+                        @endforelse
+                    </ul>
+                    <form method="POST" action="{{ route('masters.blocks.store', $selectedDistrict) }}" class="border-t border-slate-100 p-3">@csrf
+                        <label class="label">Add blocks / mandals — one per line</label>
+                        <textarea name="names" rows="3" class="input"></textarea>
+                        <button class="btn-primary mt-2">Add blocks</button>
+                    </form>
+                </div>
+            @endif
         @else
-            <div class="card card-b text-sm text-slate-500">Select a state to manage its districts.</div>
+            <div class="card card-b text-sm text-slate-500">Select a state to manage its districts and blocks. The full government list (LGD) of states, districts and blocks is already loaded.</div>
         @endif
     </div>
 

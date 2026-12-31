@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\AuditLog;
+use App\Models\Block;
 use App\Models\CustomField;
 use App\Models\District;
 use App\Models\Lookup;
@@ -27,7 +28,7 @@ class MemberService
             $q->where(fn ($w) => $w->where('name', 'like', "%$term%")->orWhere('mobile', 'like', "%$term%")
                 ->orWhere('father_name', 'like', "%$term%")->orWhere('mandal', 'like', "%$term%"));
         }
-        foreach (['type', 'level', 'state_id', 'district_id', 'designation_id', 'status', 'gender'] as $f) {
+        foreach (['type', 'level', 'state_id', 'district_id', 'block_id', 'designation_id', 'status', 'gender'] as $f) {
             if ($request->filled($f)) {
                 $q->where($f, $request->query($f));
             }
@@ -68,7 +69,7 @@ class MemberService
             'level' => ['required', $lookupIn('level')],
             'state_id' => 'nullable|exists:states,id',
             'district_id' => 'nullable|exists:districts,id',
-            'mandal' => 'nullable|string|max:120',
+            'block_id' => 'nullable|integer|exists:blocks,id',
             'designation_id' => $req('designation_id', 'exists:designations,id'),
             'appointed_on' => $req('appointed_on', 'date'),
             'tenure_end' => 'nullable|date|after_or_equal:appointed_on',
@@ -114,6 +115,7 @@ class MemberService
         if (! empty($data['district_id']) && District::find($data['district_id'])?->state_id != ($data['state_id'] ?? null)) {
             throw ValidationException::withMessages(['district_id' => 'District does not belong to the selected state.']);
         }
+        $data = Block::applyTo($data);
         if (in_array($data['level'], ['district', 'mandal', 'booth'], true) && empty($data['district_id'])) {
             throw ValidationException::withMessages(['district_id' => 'Select a district for this level.']);
         }

@@ -32,6 +32,7 @@ class BiodataController extends Controller
             'address' => $b->address,
             'state' => $b->state ? ['id' => $b->state->id, 'name' => $b->state->name] : null,
             'district' => $b->district ? ['id' => $b->district->id, 'name' => $b->district->name] : null,
+            'block' => $b->block_id ? ['id' => $b->block_id, 'name' => $b->mandal] : null,
             'mandal' => $b->mandal,
             'education' => $b->education,
             'profession' => $b->profession,

@@ -11,7 +11,7 @@
         <label class="label">Search</label>
         <input name="q" value="{{ request('q') }}" class="input" placeholder="Name, mobile, ref. no., received from…">
     </div>
-    @include('members._geo-filters')
+    @include('members._geo-filters', ['withBlock' => true, 'blockPlaceholder' => 'All blocks'])
     @foreach (['category' => ['Category', $categories], 'received_via' => ['Received via', $sources], 'status' => ['Status', $statuses]] as $f => [$label, $opts])
         <div>
             <label class="label">{{ $label }}</label>

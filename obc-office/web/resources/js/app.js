@@ -17,7 +17,34 @@ function bindStateDistrict(stateSel) {
         });
         target.dataset.value = '';
     };
-    stateSel.addEventListener('change', refill);
+    stateSel.addEventListener('change', () => { refill(); target.dispatchEvent(new Event('change')); });
+    refill();
+}
+
+// Dependent block dropdown: <select data-block-select="#district" data-url=".../districts/__ID__/blocks" data-value="">
+const blockCache = {};
+function bindDistrictBlock(blockSel) {
+    const district = document.querySelector(blockSel.dataset.blockSelect);
+    if (!district) return;
+    const placeholder = blockSel.dataset.placeholder || '— Block —';
+    const refill = async () => {
+        const current = blockSel.dataset.value || blockSel.value;
+        blockSel.innerHTML = '';
+        blockSel.append(new Option(placeholder, ''));
+        const id = district.value;
+        if (!id) { blockSel.disabled = true; return; }
+        blockSel.disabled = false;
+        try {
+            blockCache[id] ??= fetch(blockSel.dataset.url.replace('__ID__', id), { headers: { Accept: 'application/json' } }).then((r) => r.json());
+            (await blockCache[id]).forEach(([bid, name]) => {
+                const o = new Option(name, bid);
+                if (String(bid) === String(current)) o.selected = true;
+                blockSel.append(o);
+            });
+        } catch { /* offline: leave empty */ }
+        blockSel.dataset.value = '';
+    };
+    district.addEventListener('change', refill);
     refill();
 }
 
@@ -32,6 +59,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.querySelectorAll('[data-state-select]').forEach(bindStateDistrict);
+    document.querySelectorAll('[data-block-select]').forEach(bindDistrictBlock);
 
     // Confirm destructive actions
     document.querySelectorAll('form[data-confirm]').forEach((f) =>

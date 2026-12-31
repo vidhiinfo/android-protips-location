@@ -166,7 +166,7 @@ class DemoDataSeeder extends Seeder
             ['special_mention', 'railways', 'Need for a new railway halt between Gorakhpur and Deoria', 'Sir, lakhs of daily commuters travel between Gorakhpur and Deoria. A halt station at the midpoint would serve 40 villages. I urge the Ministry of Railways to sanction it.', 'answered', 'railway, Gorakhpur, halt station', 45],
             ['starred', 'social_justice_empowerment', 'OBC पोस्ट-मैट्रिक छात्रवृत्ति की राशि में वृद्धि', 'क्या सामाजिक न्याय एवं अधिकारिता मंत्री यह बताने की कृपा करेंगे कि OBC पोस्ट-मैट्रिक छात्रवृत्ति की राशि बढ़ाने का कोई प्रस्ताव विचाराधीन है?', 'answered', 'OBC, छात्रवृत्ति, scholarship', 70],
         ] as [$type, $ministry, $subject, $text, $status, $kw, $ago]) {
-            ParliamentQuestion::create(['house' => 'rajya_sabha', 'q_type' => $type, 'session_name' => 'Winter Session 2026', 'raised_on' => today()->subDays($ago),
+            ParliamentQuestion::create(['house' => 'rajya_sabha', 'q_type' => $type, 'session_name' => 'winter_2026', 'raised_on' => today()->subDays($ago),
                 'ministry' => $ministry, 'subject' => $subject, 'question_text' => $text, 'status' => $status, 'keywords' => $kw,
                 'answer_text' => $status === 'answered' ? 'The matter is under examination by the Ministry and appropriate action will be taken.' : null,
                 'answered_on' => $status === 'answered' ? today()->subDays($ago - 10) : null, 'question_no' => $type === 'starred' ? '*142' : null]);

@@ -21,7 +21,7 @@ class MemberController extends Controller implements HasMiddleware
     public static function middleware(): array
     {
         return [
-            new Middleware('module:members', except: ['photo', 'directory']),
+            new Middleware('module:members', except: ['photo', 'directory', 'districts', 'blocks']),
             new Middleware('module:members,manage', only: ['create', 'store', 'edit', 'update', 'destroy']),
             new Middleware('module:directory', only: ['directory']),
         ];
@@ -150,6 +150,13 @@ class MemberController extends Controller implements HasMiddleware
     public function districts(State $state)
     {
         return $state->districts()->get(['id', 'name']);
+    }
+
+    /** Blocks of a district as [[id, name], …] for the dependent dropdown. */
+    public function blocks(District $district)
+    {
+        return response()->json($district->blocks()->get(['id', 'name'])->map(fn ($b) => [$b->id, $b->name]))
+            ->header('Cache-Control', 'private, max-age=600');
     }
 
     private function formData(Request $request): array

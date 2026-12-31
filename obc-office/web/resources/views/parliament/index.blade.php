@@ -36,7 +36,7 @@
         <div class="col-span-2"><label class="label">Ministry</label>
             <select name="ministry" class="input" data-autosubmit><option value="">All ministries</option>@foreach ($ministries as $k => $l)<option value="{{ $k }}" @selected(request('ministry') === $k)>{{ $l }}</option>@endforeach</select></div>
         <div><label class="label">Session</label>
-            <select name="session_name" class="input" data-autosubmit><option value="">All</option>@foreach ($sessions as $s)<option @selected(request('session_name') === $s)>{{ $s }}</option>@endforeach</select></div>
+            <select name="session_name" class="input" data-autosubmit><option value="">All</option>@foreach ($sessions as $k => $l)<option value="{{ $k }}" @selected(request('session_name') === $k)>{{ $l }}</option>@endforeach</select></div>
         <div><label class="label">Year</label>
             <select name="year" class="input" data-autosubmit><option value="">All</option>@foreach ($years as $y)<option @selected(request('year') == $y)>{{ $y }}</option>@endforeach</select></div>
         <div><label class="label">Status</label>
@@ -57,7 +57,7 @@
             <div class="flex flex-wrap items-center gap-2 text-xs">
                 @include('partials.badge', ['group' => 'parl_q_type', 'value' => $q->q_type])
                 <span class="font-mono font-semibold text-brand">{{ $q->reference_no }}</span>
-                <span class="text-slate-500">{{ lookup_label('parl_house', $q->house) }}{{ $q->session_name ? ' · '.$q->session_name : '' }}{{ $q->raised_on ? ' · '.fmt_date($q->raised_on) : '' }}{{ $q->question_no ? ' · No. '.$q->question_no : '' }}</span>
+                <span class="text-slate-500">{{ lookup_label('parl_house', $q->house) }}{{ $q->session_name ? ' · '.lookup_label('parl_session', $q->session_name) : '' }}{{ $q->raised_on ? ' · '.fmt_date($q->raised_on) : '' }}{{ $q->question_no ? ' · No. '.$q->question_no : '' }}</span>
                 <span class="ml-auto">@include('partials.badge', ['group' => 'parl_status', 'value' => $q->status])</span>
             </div>
             <div class="mt-2 text-base font-semibold text-slate-900">{!! highlight_terms($q->subject, $words) !!}</div>

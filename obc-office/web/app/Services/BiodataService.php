@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\AuditLog;
 use App\Models\Biodata;
 use App\Models\BiodataDocument;
+use App\Models\Block;
 use App\Models\CustomField;
 use App\Models\District;
 use App\Models\Lookup;
@@ -38,7 +39,7 @@ class BiodataService
                 ->orWhere('received_from', 'like', "%$term%")->orWhere('background', 'like', "%$term%")
                 ->orWhere('remarks', 'like', "%$term%"));
         }
-        foreach (['category', 'status', 'received_via', 'state_id', 'district_id', 'gender', 'education', 'profession'] as $f) {
+        foreach (['category', 'status', 'received_via', 'state_id', 'district_id', 'block_id', 'gender', 'education', 'profession'] as $f) {
             if ($request->filled($f)) {
                 $q->where($f, $request->query($f));
             }
@@ -77,7 +78,7 @@ class BiodataService
             'address' => [$req('address'), 'string', 'max:1000'],
             'state_id' => [$req('state_id'), 'exists:states,id'],
             'district_id' => [$req('district_id'), 'exists:districts,id'],
-            'mandal' => 'nullable|string|max:120',
+            'block_id' => 'nullable|integer|exists:blocks,id',
             'education' => [$req('education'), $in('education')],
             'profession' => [$req('profession'), $in('profession')],
             'background' => 'nullable|string|max:10000',
@@ -109,6 +110,7 @@ class BiodataService
         if (! empty($data['district_id']) && District::find($data['district_id'])?->state_id != ($data['state_id'] ?? null)) {
             throw ValidationException::withMessages(['district_id' => 'District does not belong to the selected state.']);
         }
+        $data = Block::applyTo($data);
 
         $extra = $data['extra'] ?? [];
         unset($data['photo'], $data['documents'], $data['extra']);

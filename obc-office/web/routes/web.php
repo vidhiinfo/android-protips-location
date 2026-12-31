@@ -54,6 +54,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/members/{member}/approve', [MemberController::class, 'approve'])->name('members.approve');
     Route::resource('members', MemberController::class);
     Route::get('/states/{state}/districts', [MemberController::class, 'districts'])->name('states.districts');
+    Route::get('/districts/{district}/blocks', [MemberController::class, 'blocks'])->name('districts.blocks');
 
     Route::resource('circulars', CircularController::class)->only(['index', 'create', 'store', 'show', 'destroy']);
     Route::get('/circulars/{circular}/attachment', [CircularController::class, 'attachment'])->name('circulars.attachment');
@@ -129,6 +130,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/states/{state}/districts', 'storeDistricts')->name('districts.store');
         Route::put('/districts/{district}', 'updateDistrict')->name('districts.update');
         Route::delete('/districts/{district}', 'destroyDistrict')->name('districts.destroy');
+        Route::post('/districts/{district}/blocks', 'storeBlocks')->name('blocks.store');
+        Route::put('/blocks/{block}', 'updateBlock')->name('blocks.update');
+        Route::delete('/blocks/{block}', 'destroyBlock')->name('blocks.destroy');
         Route::post('/designations', 'storeDesignation')->name('designations.store');
         Route::put('/designations/{designation}', 'updateDesignation')->name('designations.update');
         Route::delete('/designations/{designation}', 'destroyDesignation')->name('designations.destroy');

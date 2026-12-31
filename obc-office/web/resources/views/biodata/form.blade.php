@@ -46,8 +46,8 @@
                 @include('members._geo-filters', [
                     'stateValue' => old('state_id', $bio->state_id), 'districtValue' => old('district_id', $bio->district_id),
                     'districtId' => 'bio_district', 'allLabel' => '— State —', 'districtPlaceholder' => '— District —',
+                    'withBlock' => true, 'blockValue' => old('block_id', $bio->block_id),
                 ])
-                <div><label class="label">Mandal / Block</label><input name="mandal" value="{{ old('mandal', $bio->mandal) }}" class="input"></div>
                 <div class="sm:col-span-2 lg:col-span-4"><label class="label">Address {!! $req('address') !!}</label><textarea name="address" rows="2" class="input">{{ old('address', $bio->address) }}</textarea></div>
             </div>
         </div>

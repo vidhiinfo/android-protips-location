@@ -29,6 +29,7 @@
             @include('members._geo-filters', [
                 'stateValue' => old('state_id', $member->state_id), 'districtValue' => old('district_id', $member->district_id),
                 'districtId' => 'form_district', 'allLabel' => '— Select state —', 'districtPlaceholder' => '— Select district —',
+                'withBlock' => true, 'blockValue' => old('block_id', $member->block_id),
             ])
             <div>
                 <label class="label">Designation {!! $req('designation_id') !!}</label>
@@ -41,7 +42,6 @@
                     @endforeach
                 </select>
             </div>
-            <div><label class="label">Mandal / Block</label><input name="mandal" value="{{ old('mandal', $member->mandal) }}" class="input"></div>
             <div><label class="label">Appointed on {!! $req('appointed_on') !!}</label><input type="date" name="appointed_on" value="{{ old('appointed_on', $member->appointed_on?->format('Y-m-d')) }}" class="input"></div>
             <div><label class="label">Tenure ends</label><input type="date" name="tenure_end" value="{{ old('tenure_end', $member->tenure_end?->format('Y-m-d')) }}" class="input"></div>
             @if ($u->isNational())

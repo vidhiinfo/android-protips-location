@@ -49,14 +49,19 @@ class ParliamentQuestion extends Model
         }
         // Ministry is stored as a code; match the label as well.
         $ministries = Lookup::options('parl_ministry', true);
+        $sessions = Lookup::options('parl_session', true);
         foreach ($words as $w) {
             $codes = array_keys(array_filter($ministries, fn ($label) => mb_stripos($label, $w) !== false));
-            $q->where(function ($x) use ($w, $codes) {
+            $sessionCodes = array_keys(array_filter($sessions, fn ($label) => mb_stripos($label, $w) !== false));
+            $q->where(function ($x) use ($w, $codes, $sessionCodes) {
                 foreach (['subject', 'question_text', 'answer_text', 'keywords', 'question_no', 'reference_no', 'session_name', 'notes'] as $col) {
                     $x->orWhere($col, 'like', '%'.$w.'%');
                 }
                 if ($codes) {
                     $x->orWhereIn('ministry', $codes);
+                }
+                if ($sessionCodes) {
+                    $x->orWhereIn('session_name', $sessionCodes);
                 }
             });
         }

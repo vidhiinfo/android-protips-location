@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
+use App\Models\Biodata;
+use App\Models\Block;
 use App\Models\Designation;
 use App\Models\District;
 use App\Models\Lookup;
@@ -27,7 +29,8 @@ class MasterController extends Controller implements HasMiddleware
 
         return view('masters.index', [
             'states' => State::withCount(['districts', 'members'])->orderBy('name')->get(),
-            'selectedState' => $stateId ? State::with('districts')->find($stateId) : null,
+            'selectedState' => $stateId ? State::with(['districts' => fn ($q) => $q->withCount('blocks')->orderBy('name')])->find($stateId) : null,
+            'selectedDistrict' => $request->query('district_id') ? District::with('blocks')->find($request->query('district_id')) : null,
             'designations' => Designation::orderBy('level')->orderBy('seniority')->get()->groupBy('level'),
             'levels' => Lookup::options('level', true),
         ]);
@@ -72,6 +75,40 @@ class MasterController extends Controller implements HasMiddleware
         $district->delete();
 
         return back()->with('ok', 'District deleted.');
+    }
+
+    /** Add many blocks / mandals at once: one name per line. */
+    public function storeBlocks(Request $request, District $district)
+    {
+        $data = $request->validate(['names' => 'required|string|max:20000']);
+        $added = 0;
+        foreach (collect(preg_split('/\r?\n|,/', $data['names']))->map(fn ($n) => trim($n))->filter()->unique() as $n) {
+            $added += Block::firstOrCreate(['district_id' => $district->id, 'name' => $n])->wasRecentlyCreated ? 1 : 0;
+        }
+        AuditLog::record('create', $district, "$added blocks added");
+
+        return redirect()->route('masters.index', ['state_id' => $district->state_id, 'district_id' => $district->id])->with('ok', "$added block(s) added.");
+    }
+
+    public function updateBlock(Request $request, Block $block)
+    {
+        $data = $request->validate(['name' => ['required', 'string', 'max:120', Rule::unique('blocks')->where('district_id', $block->district_id)->ignore($block)]]);
+        $block->update($data);
+        // keep the text copy on records in step
+        Member::where('block_id', $block->id)->update(['mandal' => $block->name]);
+        Biodata::where('block_id', $block->id)->update(['mandal' => $block->name]);
+
+        return back()->with('ok', 'Block renamed.');
+    }
+
+    public function destroyBlock(Block $block)
+    {
+        if (Member::where('block_id', $block->id)->exists() || Biodata::where('block_id', $block->id)->exists()) {
+            return back()->withErrors(['block' => 'Records use this block; change them before deleting.']);
+        }
+        $block->delete();
+
+        return back()->with('ok', 'Block deleted.');
     }
 
     public function storeDesignation(Request $request)

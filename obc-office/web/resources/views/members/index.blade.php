@@ -15,7 +15,7 @@
         <label class="label">Search</label>
         <input name="q" value="{{ request('q') }}" class="input" placeholder="Name, mobile, mandal…">
     </div>
-    @include('members._geo-filters')
+    @include('members._geo-filters', ['withBlock' => true, 'blockPlaceholder' => 'All blocks'])
     <div>
         <label class="label">Level</label>
         <select name="level" class="input"><option value="">All</option>

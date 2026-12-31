@@ -16,7 +16,7 @@ class Member extends Model
 
     protected $fillable = [
         'type', 'name', 'father_name', 'gender', 'dob', 'mobile', 'whatsapp', 'email', 'address', 'profession',
-        'education', 'skills', 'level', 'state_id', 'district_id', 'mandal', 'designation_id', 'appointed_on',
+        'education', 'skills', 'level', 'state_id', 'district_id', 'block_id', 'mandal', 'designation_id', 'appointed_on',
         'tenure_end', 'status', 'facebook', 'twitter', 'instagram', 'consent', 'notes',
     ];
 
@@ -77,5 +77,10 @@ class Member extends Model
         $filled = collect($fields)->filter(fn ($f) => filled($this->{$f}))->count();
 
         return (int) round($filled / count($fields) * 100);
+    }
+
+    public function block(): BelongsTo
+    {
+        return $this->belongsTo(Block::class);
     }
 }

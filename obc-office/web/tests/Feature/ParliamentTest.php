@@ -10,7 +10,7 @@ class ParliamentTest extends OfficeTestCase
 {
     private function payload(array $over = []): array
     {
-        return $over + ['house' => 'rajya_sabha', 'q_type' => 'zero_hour', 'status' => 'raised', 'session_name' => 'Winter Session 2026',
+        return $over + ['house' => 'rajya_sabha', 'q_type' => 'zero_hour', 'status' => 'raised', 'session_name' => 'winter_2026',
             'raised_on' => today()->toDateString(), 'ministry' => 'agriculture_farmers_welfare',
             'subject' => 'फसल बीमा दावों का निपटान', 'question_text' => 'किसानों के फसल बीमा दावे लंबित हैं। MSP पर खरीद भी सुनिश्चित हो।', 'keywords' => 'किसान, PMFBY'];
     }

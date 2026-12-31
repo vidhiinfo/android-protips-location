@@ -104,6 +104,8 @@ class MasterDataSeeder extends Seeder
             'transfer_status' => [['received', 'Received', true, 'gray'], ['recommended', 'Recommended (letter sent)', true, 'blue'], ['under_consideration', 'Under consideration', false, 'amber'], ['transferred', 'Transferred', true, 'green'], ['not_possible', 'Not possible', true, 'red'], ['withdrawn', 'Withdrawn', false, 'gray']],
             'transfer_reason' => [['medical', 'Medical grounds (self / family)'], ['spouse', 'Spouse posting (husband–wife)'], ['parents', 'Care of elderly parents'], ['disability', 'Disability'], ['hardship', 'Hardship / remote area completed'], ['mutual', 'Mutual transfer'], ['children', "Children's education"], ['administrative', 'Administrative / other']],
             'transfer_service' => [['state_govt', 'State government'], ['central_govt', 'Central government'], ['teacher', 'Teacher (basic / secondary)'], ['police', 'Police'], ['health', 'Health / medical staff'], ['railway', 'Railways'], ['bank_psu', 'Bank / PSU'], ['other', 'Other']],
+            'parl_session' => [['budget_2027', 'Budget Session 2027'], ['winter_2026', 'Winter Session 2026'], ['monsoon_2026', 'Monsoon Session 2026'], ['budget_2026', 'Budget Session 2026'],
+                ['winter_2025', 'Winter Session 2025'], ['monsoon_2025', 'Monsoon Session 2025'], ['budget_2025', 'Budget Session 2025']],
             'parl_house' => [['rajya_sabha', 'Rajya Sabha', true], ['lok_sabha', 'Lok Sabha', true]],
             'parl_q_type' => [['zero_hour', 'Zero Hour', true, 'amber'], ['special_mention', 'Special Mention', false, 'blue'], ['starred', 'Starred question', false, 'green'], ['unstarred', 'Unstarred question', false, 'gray'], ['calling_attention', 'Calling Attention', false, 'red'], ['short_duration', 'Short Duration Discussion', false, 'blue'], ['debate', 'Debate / speech', false, 'gray'], ['private_bill', 'Private Member Bill / Resolution', false, 'gray']],
             'parl_status' => [['draft', 'Draft', true, 'gray'], ['submitted', 'Notice submitted', false, 'blue'], ['admitted', 'Admitted / listed', false, 'blue'], ['raised', 'Raised in House', true, 'amber'], ['answered', 'Answered / replied', true, 'green'], ['not_admitted', 'Not admitted', false, 'red'], ['lapsed', 'Lapsed', false, 'gray']],
@@ -125,6 +127,11 @@ class MasterDataSeeder extends Seeder
                     'label' => $label, 'locked' => $item[2] ?? false, 'color' => $item[3] ?? null, 'sort' => ($i + 1) * 10, 'active' => true,
                 ]);
             }
+        }
+
+        // Full state → district → block master from the Local Government Directory (skipped in automated tests for speed).
+        if (! app()->runningUnitTests()) {
+            $this->call(LgdSeeder::class);
         }
     }
 }

@@ -357,9 +357,13 @@ class _BiodataFormScreenState extends State<BiodataFormScreen> {
             kit.text('mobile', 'Mobile', keyboard: TextInputType.phone),
             kit.text('whatsapp', 'WhatsApp (if different)', keyboard: TextInputType.phone),
             kit.text('email', 'Email', keyboard: TextInputType.emailAddress),
-            kit.dropdown('state_id', 'State', {for (final st in s.states) '${st['id']}': st['name']}, enabled: s.isNational, onChanged: (_) => kit.set('district_id', null)),
-            kit.dropdown('district_id', 'District', {for (final d in s.districtsOf(stateId)) '${d['id']}': d['name']}, enabled: s.role != 'district_admin'),
-            kit.text('mandal', 'Mandal / Block'),
+            kit.dropdown('state_id', 'State', {for (final st in s.states) '${st['id']}': st['name']}, enabled: s.isNational, onChanged: (_) {
+                  kit.set('district_id', null);
+                  kit.set('block_id', null);
+                }),
+            kit.dropdown('district_id', 'District', {for (final d in s.districtsOf(stateId)) '${d['id']}': d['name']},
+                enabled: s.role != 'district_admin', onChanged: (_) => kit.set('block_id', null)),
+            kit.blocks(kit.str('district_id')),
             kit.dropdown('education', 'Education', s.lookups('education')),
             kit.dropdown('profession', 'Profession', s.lookups('profession')),
             kit.text('address', 'Address', maxLines: 2),

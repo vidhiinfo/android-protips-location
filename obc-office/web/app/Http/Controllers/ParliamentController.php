@@ -61,7 +61,7 @@ class ParliamentController extends Controller implements HasMiddleware
     {
         return view('parliament.form', $this->formData() + ['question' => new ParliamentQuestion([
             'house' => 'rajya_sabha', 'q_type' => 'zero_hour', 'status' => 'draft', 'raised_on' => today(),
-            'session_name' => ParliamentQuestion::whereNotNull('session_name')->latest('id')->value('session_name'),
+            'session_name' => ParliamentQuestion::whereNotNull('session_name')->latest('id')->value('session_name') ?? array_key_first(Lookup::options('parl_session')),
         ])]);
     }
 
@@ -131,7 +131,7 @@ class ParliamentController extends Controller implements HasMiddleware
             fputcsv($out, ['Reference', 'House', 'Type', 'Session', 'Date', 'Question no.', 'Ministry', 'Subject', 'Question / mention text', 'Answer', 'Answered on', 'Status', 'Keywords', 'Video']);
             $query->chunk(500, function ($rows) use ($out) {
                 foreach ($rows as $q) {
-                    fputcsv($out, [$q->reference_no, lookup_label('parl_house', $q->house), lookup_label('parl_q_type', $q->q_type), $q->session_name,
+                    fputcsv($out, [$q->reference_no, lookup_label('parl_house', $q->house), lookup_label('parl_q_type', $q->q_type), lookup_label('parl_session', $q->session_name),
                         $q->raised_on?->toDateString(), $q->question_no, lookup_label('parl_ministry', $q->ministry), $q->subject, $q->question_text,
                         $q->answer_text, $q->answered_on?->toDateString(), lookup_label('parl_status', $q->status), $q->keywords, $q->video_url]);
                 }
@@ -155,7 +155,7 @@ class ParliamentController extends Controller implements HasMiddleware
         $data = $request->validate([
             'house' => ['required', $in('parl_house')],
             'q_type' => ['required', $in('parl_q_type')],
-            'session_name' => 'nullable|string|max:120',
+            'session_name' => ['nullable', Rule::in(array_keys(Lookup::options('parl_session', true)))],
             'raised_on' => 'nullable|date',
             'question_no' => 'nullable|string|max:50',
             'ministry' => ['nullable', $in('parl_ministry')],
@@ -184,7 +184,7 @@ class ParliamentController extends Controller implements HasMiddleware
             'statuses' => Lookup::options('parl_status'),
             'ministries' => Lookup::options('parl_ministry'),
             'states' => State::orderBy('name')->pluck('name', 'id'),
-            'sessions' => ParliamentQuestion::whereNotNull('session_name')->distinct()->orderByDesc('session_name')->pluck('session_name'),
+            'sessions' => Lookup::options('parl_session'),
         ];
     }
 }

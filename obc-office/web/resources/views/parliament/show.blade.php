@@ -12,7 +12,7 @@
             <div class="flex flex-wrap items-center gap-2 text-xs">
                 @include('partials.badge', ['group' => 'parl_q_type', 'value' => $q->q_type])
                 @include('partials.badge', ['group' => 'parl_status', 'value' => $q->status])
-                <span class="text-slate-500">{{ lookup_label('parl_house', $q->house) }}{{ $q->session_name ? ' · '.$q->session_name : '' }}</span>
+                <span class="text-slate-500">{{ lookup_label('parl_house', $q->house) }}{{ $q->session_name ? ' · '.lookup_label('parl_session', $q->session_name) : '' }}</span>
             </div>
             <h2 class="mt-3 text-xl font-semibold text-slate-900">{{ $q->subject }}</h2>
             @if ($q->question_text)<div class="mt-4 text-[15px] leading-7 whitespace-pre-line">{{ $q->question_text }}</div>@else<p class="mt-4 text-sm text-slate-400">No text recorded yet.</p>@endif

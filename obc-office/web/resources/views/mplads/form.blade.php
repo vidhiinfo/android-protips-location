@@ -22,8 +22,8 @@
     <div class="card">
         <div class="card-h">Location & requester</div>
         <div class="card-b grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            @include('members._geo-filters', ['stateValue' => old('state_id', $work->state_id), 'districtValue' => old('district_id', $work->district_id), 'districtId' => 'w_district', 'allLabel' => '— State —', 'districtPlaceholder' => '— District —'])
-            <div class="sm:col-span-2"><label class="label">Block / village / ward</label><input name="location" value="{{ old('location', $work->location) }}" class="input"></div>
+            @include('members._geo-filters', ['stateValue' => old('state_id', $work->state_id), 'districtValue' => old('district_id', $work->district_id), 'districtId' => 'w_district', 'allLabel' => '— State —', 'districtPlaceholder' => '— District —', 'withBlock' => true, 'blockValue' => old('block_id', $work->block_id)])
+            <div><label class="label">Village / ward / site</label><input name="location" value="{{ old('location', $work->location) }}" class="input"></div>
             <div class="sm:col-span-2"><label class="label">Requested by (person / organisation)</label><input name="requested_by" value="{{ old('requested_by', $work->requested_by) }}" class="input"></div>
             <div><label class="label">Requester mobile</label><input name="requester_mobile" value="{{ old('requester_mobile', $work->requester_mobile) }}" class="input" inputmode="tel"></div>
         </div>

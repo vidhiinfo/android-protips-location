@@ -90,6 +90,24 @@ class FormKit extends ChangeNotifier {
     );
   }
 
+  static final Map<String, Future<Map<String, String>>> _blockCache = {};
+
+  /// Block / mandal dropdown for the chosen district (list comes from the server's government master).
+  Widget blocks(String? districtId, {String key = 'block_id', String label = 'Block / Mandal'}) {
+    if (districtId == null || districtId.isEmpty) return dropdown(key, label, const {}, enabled: false);
+    final future = _blockCache.putIfAbsent(districtId, () async {
+      final list = (await Api.instance.get('/districts/$districtId/blocks')) as List;
+      return {for (final b in list) '${b['id']}': b['name'] as String};
+    });
+    return FutureBuilder<Map<String, String>>(
+      future: future,
+      builder: (ctx, snap) {
+        if (snap.hasError) _blockCache.remove(districtId);
+        return dropdown(key, snap.hasData ? label : '$label (loading…)', snap.data ?? const {});
+      },
+    );
+  }
+
   Widget date(BuildContext context, String key, String label, {bool mustFill = false, DateTime? first, DateTime? last}) {
     final v = str(key);
     final shown = v == null || v.isEmpty ? '' : DateFormat('d MMM y').format(DateTime.parse(v));

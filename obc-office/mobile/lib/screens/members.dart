@@ -35,7 +35,10 @@ class _MembersScreenState extends State<MembersScreen> {
             Text('Filters', style: Theme.of(ctx).textTheme.titleMedium),
             const SizedBox(height: 12),
             if (s.isNational)
-              kit.dropdown('state_id', 'State', {for (final st in s.states) '${st['id']}': st['name']}, onChanged: (_) => kit.set('district_id', null)),
+              kit.dropdown('state_id', 'State', {for (final st in s.states) '${st['id']}': st['name']}, onChanged: (_) {
+                  kit.set('district_id', null);
+                  kit.set('block_id', null);
+                }),
             if (s.role != 'district_admin')
               kit.dropdown('district_id', 'District', {for (final d in s.districtsOf(int.tryParse(kit.str('state_id') ?? '') ?? s.stateId)) '${d['id']}': d['name']}),
             kit.dropdown('level', 'Level', s.lookups('level')),
@@ -218,8 +221,9 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
       'level': m?['level'] ?? (s.role == 'district_admin' ? 'district' : s.role == 'state_admin' ? 'state' : 'national'),
       'state_id': m?['state']?['id'] ?? s.stateId,
       'district_id': m?['district']?['id'] ?? s.districtId,
+      'block_id': m?['block']?['id'],
       'designation_id': m?['designation']?['id'],
-      for (final k in ['name', 'father_name', 'gender', 'dob', 'mobile', 'whatsapp', 'email', 'address', 'profession', 'education', 'mandal', 'appointed_on'])
+      for (final k in ['name', 'father_name', 'gender', 'dob', 'mobile', 'whatsapp', 'email', 'address', 'profession', 'education', 'appointed_on'])
         k: m?[k],
       'consent': m?['consent'] ?? false,
       for (final e in extra.entries) 'extra.${e.key}': e.value,
@@ -280,10 +284,14 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
             kit.dropdown('type', 'Type', s.lookups('member_type')),
             kit.dropdown('level', 'Level', levels, onChanged: (_) => kit.set('designation_id', null)),
             kit.dropdown('state_id', 'State', {for (final st in s.states) '${st['id']}': st['name']},
-                enabled: s.isNational, onChanged: (_) => kit.set('district_id', null)),
-            kit.dropdown('district_id', 'District', {for (final d in s.districtsOf(stateId)) '${d['id']}': d['name']}, enabled: s.role != 'district_admin'),
+                enabled: s.isNational, onChanged: (_) {
+                  kit.set('district_id', null);
+                  kit.set('block_id', null);
+                }),
+            kit.dropdown('district_id', 'District', {for (final d in s.districtsOf(stateId)) '${d['id']}': d['name']},
+                enabled: s.role != 'district_admin', onChanged: (_) => kit.set('block_id', null)),
             kit.dropdown('designation_id', 'Designation', {for (final d in s.designationsFor(kit.str('level'))) '${d['id']}': d['title']}),
-            kit.text('mandal', 'Mandal / Block'),
+            kit.blocks(kit.str('district_id')),
             kit.date(context, 'appointed_on', 'Appointed on'),
             const Divider(height: 24),
             kit.text('name', 'Full name'),

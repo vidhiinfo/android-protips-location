@@ -11,8 +11,8 @@
         <div class="card-b grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div><label class="label">Type *</label><select name="q_type" class="input">@foreach ($types as $k => $l)<option value="{{ $k }}" @selected(old('q_type', $question->q_type) === $k)>{{ $l }}</option>@endforeach</select></div>
             <div><label class="label">House *</label><select name="house" class="input">@foreach ($houses as $k => $l)<option value="{{ $k }}" @selected(old('house', $question->house) === $k)>{{ $l }}</option>@endforeach</select></div>
-            <div><label class="label">Session</label><input name="session_name" list="sessions" value="{{ old('session_name', $question->session_name) }}" class="input" placeholder="e.g. Winter Session 2026">
-                <datalist id="sessions">@foreach ($sessions as $s)<option value="{{ $s }}">@endforeach</datalist></div>
+            <div><label class="label">Session</label><select name="session_name" class="input">{!! $sel($sessions, old('session_name', $question->session_name)) !!}</select>
+                @if (auth()->user()->canManage('settings'))<p class="mt-1 text-[11px] text-slate-500">Not listed? <a href="{{ route('settings.index', ['tab' => 'lists', 'group' => 'parl_session']) }}" target="_blank" class="text-brand hover:underline">Add a session</a></p>@endif</div>
             <div><label class="label">Date raised</label><input type="date" name="raised_on" value="{{ old('raised_on', $question->raised_on?->format('Y-m-d')) }}" class="input"></div>
             <div><label class="label">Question / notice no.</label><input name="question_no" value="{{ old('question_no', $question->question_no) }}" class="input"></div>
             <div class="sm:col-span-2"><label class="label">Ministry concerned</label><select name="ministry" class="input">{!! $sel($ministries, old('ministry', $question->ministry)) !!}</select></div>

@@ -27,6 +27,7 @@ class MemberResource extends JsonResource
             'level_label' => lookup_label('level', $this->level),
             'state' => $this->state ? ['id' => $this->state->id, 'name' => $this->state->name] : null,
             'district' => $this->district ? ['id' => $this->district->id, 'name' => $this->district->name] : null,
+            'block' => $this->block_id ? ['id' => $this->block_id, 'name' => $this->mandal] : null,
             'mandal' => $this->mandal,
             'designation' => $this->designation ? ['id' => $this->designation->id, 'title' => $this->designation->title] : null,
             'appointed_on' => $this->appointed_on?->toDateString(),

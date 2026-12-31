@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
+use App\Models\Block;
 use App\Models\CustomField;
 use App\Models\Designation;
 use App\Models\District;
@@ -10,6 +11,7 @@ use App\Models\Lookup;
 use App\Models\Member;
 use App\Models\State;
 use App\Services\MemberService;
+use Database\Seeders\LgdSeeder;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
@@ -121,7 +123,7 @@ class ImportController extends Controller implements HasMiddleware
                     'email' => $r['email'] ?? null,
                     'type' => isset($types[Str::lower($r['type'] ?? '')]) ? Str::lower($r['type']) : 'bearer',
                     'level' => $level, 'state_id' => $state?->id, 'district_id' => $district?->id,
-                    'mandal' => $r['mandal'] ?? null, 'designation_id' => $designation?->id,
+                    'mandal' => $r['mandal'] ?? null, 'block_id' => $this->blockId($district?->id, $r['mandal'] ?? null), 'designation_id' => $designation?->id,
                     'appointed_on' => $this->date($r['appointed_on'] ?? null),
                     'profession' => $r['profession'] ?? null, 'education' => $r['education'] ?? null,
                     'address' => $r['address'] ?? null,
@@ -193,5 +195,18 @@ class ImportController extends Controller implements HasMiddleware
         }
 
         return $v; // let validation report it
+    }
+
+    /** Match an imported mandal / block name to the district's block master (government list). */
+    private function blockId(?int $districtId, ?string $name): ?int
+    {
+        if (! $districtId || ! filled($name)) {
+            return null;
+        }
+        static $cache = [];
+        $cache[$districtId] ??= Block::where('district_id', $districtId)->get(['id', 'name'])
+            ->mapWithKeys(fn ($b) => [LgdSeeder::norm($b->name) => $b->id])->all();
+
+        return $cache[$districtId][LgdSeeder::norm($name)] ?? null;
     }
 }

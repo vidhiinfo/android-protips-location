@@ -13,7 +13,7 @@ class MpladsWork extends Model
     use SoftDeletes;
 
     protected $fillable = [
-        'financial_year', 'title', 'description', 'category', 'state_id', 'district_id', 'location', 'requested_by',
+        'financial_year', 'title', 'description', 'category', 'state_id', 'district_id', 'block_id', 'location', 'requested_by',
         'requester_mobile', 'department_id', 'estimated_cost', 'sanctioned_amount', 'released_amount', 'status',
         'recommended_on', 'sanctioned_on', 'completed_on', 'remarks',
     ];
@@ -87,5 +87,10 @@ class MpladsWork extends Model
         }
 
         return $years;
+    }
+
+    public function block(): BelongsTo
+    {
+        return $this->belongsTo(Block::class);
     }
 }

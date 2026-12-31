@@ -15,7 +15,7 @@ class ParliamentController extends Controller
     {
         $base = [
             'id' => $q->id, 'reference_no' => $q->reference_no, 'type' => $q->q_type, 'type_label' => lookup_label('parl_q_type', $q->q_type),
-            'house' => lookup_label('parl_house', $q->house), 'session' => $q->session_name, 'raised_on' => $q->raised_on?->toDateString(),
+            'house' => lookup_label('parl_house', $q->house), 'session' => lookup_label('parl_session', $q->session_name), 'raised_on' => $q->raised_on?->toDateString(),
             'question_no' => $q->question_no, 'ministry' => lookup_label('parl_ministry', $q->ministry), 'subject' => $q->subject,
             'status' => $q->status, 'status_label' => lookup_label('parl_status', $q->status), 'has_answer' => filled($q->answer_text),
             'snippet' => mb_substr((string) $q->question_text, 0, 220),

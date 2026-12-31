@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
+use App\Models\Block;
 use App\Models\District;
 use App\Models\GovDepartment;
 use App\Models\Lookup;
@@ -46,7 +47,7 @@ class MpladsController extends Controller implements HasMiddleware
             $q->where(fn ($w) => $w->where('title', 'like', "%$term%")->orWhere('reference_no', 'like', "%$term%")
                 ->orWhere('location', 'like', "%$term%")->orWhere('requested_by', 'like', "%$term%"));
         }
-        foreach (['financial_year', 'status', 'category', 'department_id', 'state_id', 'district_id'] as $f) {
+        foreach (['financial_year', 'status', 'category', 'department_id', 'state_id', 'district_id', 'block_id'] as $f) {
             if ($request->filled($f)) {
                 $q->where($f, $request->query($f));
             }
@@ -282,6 +283,7 @@ class MpladsController extends Controller implements HasMiddleware
             'category' => ['nullable', Rule::in(array_keys(Lookup::options('mplads_category', true)))],
             'state_id' => 'nullable|exists:states,id',
             'district_id' => 'nullable|exists:districts,id',
+            'block_id' => 'nullable|integer|exists:blocks,id',
             'location' => 'nullable|string|max:255',
             'requested_by' => 'nullable|string|max:200',
             'requester_mobile' => 'nullable|string|max:15',
@@ -302,6 +304,8 @@ class MpladsController extends Controller implements HasMiddleware
             $data['state_id'] = $u->state_id;
             $data['district_id'] = $u->district_id;
         }
+
+        $data = Block::applyTo($data, 'location');
 
         return $data;
     }

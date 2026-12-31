@@ -36,6 +36,7 @@ class Lookup extends Model
         'transfer_status' => 'Transfer request statuses',
         'transfer_reason' => 'Transfer reasons',
         'transfer_service' => 'Transfer: service / cadre',
+        'parl_session' => 'Parliament: sessions',
         'parl_house' => 'Parliament: houses',
         'parl_q_type' => 'Parliament: question / intervention types',
         'parl_status' => 'Parliament: question statuses',
@@ -55,8 +56,26 @@ class Lookup extends Model
         static::deleted(fn () => Cache::forget('office.lookups'));
     }
 
+    private static bool $reloaded = false;
+
+    /**
+     * All lists, cached. If a list that is asked for is not in the cache (e.g. rows were added straight
+     * into the database through phpMyAdmin), the cache is rebuilt once per request.
+     */
+    private static function cached(?string $group = null): array
+    {
+        $all = static::loadAll();
+        if ($group !== null && ! isset($all[$group]) && ! static::$reloaded) {
+            static::$reloaded = true;
+            Cache::forget('office.lookups');
+            $all = static::loadAll();
+        }
+
+        return $all;
+    }
+
     /** All lookups grouped, as plain arrays (cache-safe). */
-    private static function cached(): array
+    private static function loadAll(): array
     {
         return Cache::rememberForever('office.lookups', fn () => static::query()
             ->orderBy('sort')->orderBy('label')->get(['group', 'value', 'label', 'color', 'active'])
@@ -67,7 +86,7 @@ class Lookup extends Model
     /** @return array<string,string> value => label, active only, in configured order */
     public static function options(string $group, bool $includeInactive = false): array
     {
-        $all = static::cached();
+        $all = static::cached($group);
 
         return collect($all[$group] ?? [])
             ->filter(fn ($l) => $includeInactive || $l['active'])
@@ -76,7 +95,7 @@ class Lookup extends Model
 
     public static function color(string $group, ?string $value): string
     {
-        $all = static::cached();
+        $all = static::cached($group);
         $c = collect($all[$group] ?? [])->firstWhere('value', $value)['color'] ?? null;
 
         return in_array($c, ['gray', 'blue', 'green', 'amber', 'red'], true) ? $c : 'gray';

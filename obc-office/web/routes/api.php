@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\MetaController;
 use App\Http\Controllers\Api\MpladsController;
 use App\Http\Controllers\Api\OfficeController;
 use App\Http\Controllers\Api\ParliamentController;
+use App\Models\District;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -23,6 +24,7 @@ Route::prefix('v1')->name('api.')->group(function () {
         Route::get('/me', [AuthController::class, 'me'])->name('me');
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
         Route::get('/meta', MetaController::class)->name('meta');
+        Route::get('/districts/{district}/blocks', fn (District $district) => $district->blocks()->get(['id', 'name']))->name('districts.blocks');
 
         Route::get('/dashboard', [OfficeController::class, 'dashboard'])->name('dashboard');
 
