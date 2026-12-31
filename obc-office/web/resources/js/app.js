@@ -37,6 +37,58 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('form[data-confirm]').forEach((f) =>
         f.addEventListener('submit', (e) => { if (!confirm(f.dataset.confirm)) e.preventDefault(); }));
 
+    // ---- Voice to text (browser speech recognition; Chrome/Edge, Android Chrome) ----------------
+    // <button data-voice="#field" [data-voice-submit]>  ·  <span data-voice-lang> language toggle
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const langKey = 'obc.voiceLang';
+    const getLang = () => { try { return localStorage.getItem(langKey) || document.body.dataset.voiceLang || 'hi-IN'; } catch (e) { return document.body.dataset.voiceLang || 'hi-IN'; } };
+    const setLang = (l) => { try { localStorage.setItem(langKey, l); } catch (e) {} paintLang(); };
+    const paintLang = () => document.querySelectorAll('[data-voice-lang] button').forEach((b) => b.classList.toggle('active', b.dataset.lang === getLang()));
+    document.querySelectorAll('[data-voice-lang]').forEach((el) => {
+        if (!SR) { el.hidden = true; return; }
+        el.hidden = false;
+        el.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
+    });
+    paintLang();
+    document.querySelectorAll('[data-voice]').forEach((btn) => {
+        if (!SR) { btn.hidden = true; return; }
+        btn.hidden = false;
+        btn.addEventListener('click', () => {
+            if (btn._rec) { btn._rec.stop(); return; }
+            const target = document.querySelector(btn.dataset.voice);
+            if (!target) return;
+            const rec = new SR();
+            rec.lang = getLang();
+            rec.interimResults = true;
+            rec.continuous = target.tagName === 'TEXTAREA';
+            const base = target.value ? target.value.replace(/\s*$/, target.tagName === 'TEXTAREA' ? ' ' : '') : '';
+            let finalText = '';
+            rec.onresult = (e) => {
+                let interim = '';
+                for (let i = e.resultIndex; i < e.results.length; i++) {
+                    const t = e.results[i][0].transcript;
+                    if (e.results[i].isFinal) finalText += t + ' '; else interim += t;
+                }
+                target.value = target.tagName === 'TEXTAREA' ? base + finalText + interim : (finalText + interim).trim();
+                target.dispatchEvent(new Event('input', { bubbles: true }));
+            };
+            rec.onerror = (e) => {
+                if (e.error === 'not-allowed' || e.error === 'service-not-allowed') alert('Please allow microphone access for this site to use voice input.');
+            };
+            rec.onend = () => {
+                btn._rec = null;
+                btn.classList.remove('listening');
+                btn.setAttribute('aria-pressed', 'false');
+                if (btn.hasAttribute('data-voice-submit') && finalText.trim() && target.form) target.form.submit();
+            };
+            btn._rec = rec;
+            btn.classList.add('listening');
+            btn.setAttribute('aria-pressed', 'true');
+            target.focus();
+            rec.start();
+        });
+    });
+
     // Dropdown menus (<details data-menu>): close on outside click or Escape
     const menus = document.querySelectorAll('details[data-menu]');
     document.addEventListener('click', (e) => menus.forEach((m) => { if (m.open && !m.contains(e.target)) m.open = false; }));

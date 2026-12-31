@@ -9,7 +9,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>:root { --color-brand: {{ setting('theme_color', '#ea580c') }}; }</style>
 </head>
-<body class="min-h-screen bg-slate-100 text-slate-800 antialiased">
+<body class="min-h-screen bg-slate-100 text-slate-800 antialiased" data-voice-lang="{{ setting('voice_language', 'hi-IN') }}">
 @php
     $user = auth()->user();
     $navGroups = collect(config('office.modules'))

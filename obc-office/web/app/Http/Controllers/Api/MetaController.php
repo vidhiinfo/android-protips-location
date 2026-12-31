@@ -36,6 +36,7 @@ class MetaController extends Controller
                 'key' => $f->key, 'label' => $f->label, 'type' => $f->type, 'options' => $f->optionList(), 'required' => $f->required,
             ]),
             'biodata_required_fields' => setting('biodata_required_fields'),
+            'voice_language' => setting('voice_language', 'hi-IN'),
             'departments' => $u->canView('mplads') && Schema::hasTable('gov_departments') ? GovDepartment::orderBy('name')->get(['id', 'name', 'officer_designation']) : [],
             'require_consent' => (bool) setting('require_consent'),
         ];

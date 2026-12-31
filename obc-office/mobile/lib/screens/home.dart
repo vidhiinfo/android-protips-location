@@ -11,6 +11,7 @@ import 'dashboard.dart';
 import 'greetings.dart';
 import 'members.dart';
 import 'mplads.dart';
+import 'parliament.dart';
 import 'petitions.dart';
 import 'programs.dart';
 import 'schedule.dart';
@@ -43,6 +44,7 @@ class _HomeShellState extends State<HomeShell> {
   ];
 
   static final secondary = [
+    AppModule('parliament', 'Parliament Questions', Icons.record_voice_over_outlined, () => const ParliamentScreen()),
     AppModule('mplads', 'MPLADS Works', Icons.construction_outlined, () => const MpladsScreen()),
     AppModule('schedule', 'Schedule & Tours', Icons.event_outlined, () => const ScheduleScreen()),
     AppModule('greetings', 'Greetings', Icons.cake_outlined, () => const GreetingsScreen()),

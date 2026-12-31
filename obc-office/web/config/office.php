@@ -5,7 +5,7 @@
 | app (stored in the `settings` table), so normally you never need to edit this file.
 */
 
-$allModules = ['dashboard', 'members', 'biodata', 'mplads', 'directory', 'import', 'schedule', 'visitors', 'petitions', 'tasks',
+$allModules = ['dashboard', 'members', 'biodata', 'mplads', 'parliament', 'directory', 'import', 'schedule', 'visitors', 'petitions', 'tasks',
     'contacts', 'letters', 'greetings', 'circulars', 'programs', 'users', 'masters', 'settings', 'audit', 'mobile_app'];
 
 $grant = fn (array $map) => array_replace(array_fill_keys($allModules, 'none'), $map);
@@ -19,6 +19,7 @@ return [
     'modules' => [
         'dashboard' => ['label' => 'Dashboard', 'group' => 'Overview', 'icon' => '📊', 'route' => 'dashboard', 'levels' => ['none', 'view']],
         'members' => ['label' => 'Bearers & Workers', 'group' => 'Organisation', 'icon' => '👥', 'route' => 'members.index', 'levels' => ['none', 'view', 'manage']],
+        'parliament' => ['label' => 'Parliament Questions', 'group' => "President's Office", 'icon' => '🎙️', 'route' => 'parliament.index', 'levels' => ['none', 'view', 'manage']],
         'mplads' => ['label' => 'MPLADS Works', 'group' => "President's Office", 'icon' => '🏗️', 'route' => 'mplads.index', 'levels' => ['none', 'view', 'manage']],
         'biodata' => ['label' => 'Biodata Register', 'group' => "President's Office", 'icon' => '📄', 'route' => 'biodata.index', 'levels' => ['none', 'view', 'manage']],
         'directory' => ['label' => 'Photo Directory', 'group' => 'Organisation', 'icon' => '🪪', 'route' => 'directory', 'levels' => ['none', 'view']],
@@ -86,6 +87,10 @@ return [
         'app_uploaded_at' => null,
         'app_downloads' => 0,
 
+        // Parliament questions
+        'parliament_prefix' => 'PQ',
+        'voice_language' => 'hi-IN',   // default language for voice input: hi-IN (Hindi) or en-IN (English)
+
         // MPLADS (works recommended under the MP Local Area Development Scheme)
         'mplads_prefix' => 'MPL',
         'mplads_annual_entitlement' => 50000000,   // ₹5 crore per financial year
@@ -112,7 +117,7 @@ return [
                 'dashboard' => 'view', 'members' => 'manage', 'biodata' => 'manage',
                 'directory' => 'view', 'import' => 'manage', 'programs' => 'manage', 'circulars' => 'manage', 'schedule' => 'manage', 'visitors' => 'manage',
                 'petitions' => 'manage', 'tasks' => 'manage', 'contacts' => 'manage', 'letters' => 'manage',
-                'greetings' => 'view', 'masters' => 'manage', 'mobile_app' => 'view', 'mplads' => 'manage',
+                'greetings' => 'view', 'masters' => 'manage', 'mobile_app' => 'view', 'mplads' => 'manage', 'parliament' => 'manage',
             ]),
             'state_admin' => $grant([
                 'dashboard' => 'view', 'members' => 'manage', 'directory' => 'view', 'import' => 'manage',

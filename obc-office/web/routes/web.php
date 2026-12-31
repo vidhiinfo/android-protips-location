@@ -15,6 +15,7 @@ use App\Http\Controllers\MasterController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\MobileAppController;
 use App\Http\Controllers\MpladsController;
+use App\Http\Controllers\ParliamentController;
 use App\Http\Controllers\PetitionController;
 use App\Http\Controllers\ProgramController;
 use App\Http\Controllers\ScheduleController;
@@ -73,6 +74,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/petitions/{petition}/attachment', [PetitionController::class, 'attachment'])->name('petitions.attachment');
 
     Route::get('/greetings', GreetingController::class)->name('greetings');
+
+    // Parliament questions / Zero Hour
+    Route::get('/parliament/export', [ParliamentController::class, 'export'])->name('parliament.export');
+    Route::resource('parliament', ParliamentController::class);
+    Route::get('/parliament-documents/{document}', [ParliamentController::class, 'document'])->name('parliament.documents.show');
+    Route::delete('/parliament-documents/{document}', [ParliamentController::class, 'destroyDocument'])->name('parliament.documents.destroy');
 
     // MPLADS
     Route::get('/mplads/export', [MpladsController::class, 'export'])->name('mplads.export');

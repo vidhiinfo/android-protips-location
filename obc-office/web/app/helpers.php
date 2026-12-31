@@ -95,6 +95,32 @@ if (! function_exists('inr')) {
     }
 }
 
+if (! function_exists('highlight_terms')) {
+    /** Escape text and wrap search words in <mark>; with $around, return a short snippet around the first match. */
+    function highlight_terms(?string $text, array $words, ?int $around = null): string
+    {
+        $text = (string) $text;
+        if ($around !== null && $text !== '') {
+            $pos = null;
+            foreach ($words as $w) {
+                $p = mb_stripos($text, $w);
+                if ($p !== false && ($pos === null || $p < $pos)) {
+                    $pos = $p;
+                }
+            }
+            $start = max(0, ($pos ?? 0) - (int) ($around / 3));
+            $snippet = mb_substr($text, $start, $around);
+            $text = ($start > 0 ? '… ' : '').$snippet.($start + $around < mb_strlen($text) ? ' …' : '');
+        }
+        $html = e($text);
+        foreach ($words as $w) {
+            $html = preg_replace('/('.preg_quote(e($w), '/').')/iu', '<mark>$1</mark>', $html);
+        }
+
+        return $html;
+    }
+}
+
 if (! function_exists('wa_link')) {
     /** wa.me click-to-chat link; assumes Indian numbers when no country code is given. */
     function wa_link(?string $mobile, string $text = ''): ?string

@@ -11,6 +11,7 @@ use App\Models\GovDepartment;
 use App\Models\Letter;
 use App\Models\Member;
 use App\Models\MpladsWork;
+use App\Models\ParliamentQuestion;
 use App\Models\Petition;
 use App\Models\PetitionUpdate;
 use App\Models\Program;
@@ -137,6 +138,18 @@ class DemoDataSeeder extends Seeder
                 'background' => "Active party worker since 2012.\nFormer mandal president; organised Samajik Nyay programmes in the district."]);
             $b->created_by = $admin;
             $b->save();
+        }
+
+        // Parliament: demo Zero Hour mentions and questions
+        foreach ([
+            ['zero_hour', 'agriculture_farmers_welfare', 'छोटे किसानों के लिए फसल बीमा दावों के शीघ्र निपटान की मांग', 'माननीय सभापति महोदय, उत्तर प्रदेश के कई जनपदों में छोटे और सीमांत किसानों के फसल बीमा दावे महीनों से लंबित हैं। मैं सरकार से आग्रह करता हूँ कि दावों का निपटान 30 दिनों में सुनिश्चित किया जाए।', 'raised', 'किसान, फसल बीमा, PMFBY', 20],
+            ['special_mention', 'railways', 'Need for a new railway halt between Gorakhpur and Deoria', 'Sir, lakhs of daily commuters travel between Gorakhpur and Deoria. A halt station at the midpoint would serve 40 villages. I urge the Ministry of Railways to sanction it.', 'answered', 'railway, Gorakhpur, halt station', 45],
+            ['starred', 'social_justice_empowerment', 'OBC पोस्ट-मैट्रिक छात्रवृत्ति की राशि में वृद्धि', 'क्या सामाजिक न्याय एवं अधिकारिता मंत्री यह बताने की कृपा करेंगे कि OBC पोस्ट-मैट्रिक छात्रवृत्ति की राशि बढ़ाने का कोई प्रस्ताव विचाराधीन है?', 'answered', 'OBC, छात्रवृत्ति, scholarship', 70],
+        ] as [$type, $ministry, $subject, $text, $status, $kw, $ago]) {
+            ParliamentQuestion::create(['house' => 'rajya_sabha', 'q_type' => $type, 'session_name' => 'Winter Session 2026', 'raised_on' => today()->subDays($ago),
+                'ministry' => $ministry, 'subject' => $subject, 'question_text' => $text, 'status' => $status, 'keywords' => $kw,
+                'answer_text' => $status === 'answered' ? 'The matter is under examination by the Ministry and appropriate action will be taken.' : null,
+                'answered_on' => $status === 'answered' ? today()->subDays($ago - 10) : null, 'question_no' => $type === 'starred' ? '*142' : null]);
         }
 
         // MPLADS demo works with correspondence

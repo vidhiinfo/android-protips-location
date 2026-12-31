@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>The microphone is used for voice search and voice typing.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Speech recognition turns your voice into text for searching and typing.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>The camera is used to photograph members and biodata pages.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
