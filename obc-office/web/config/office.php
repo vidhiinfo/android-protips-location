@@ -5,7 +5,7 @@
 | app (stored in the `settings` table), so normally you never need to edit this file.
 */
 
-$allModules = ['dashboard', 'members', 'biodata', 'mplads', 'parliament', 'directory', 'import', 'schedule', 'visitors', 'petitions', 'tasks',
+$allModules = ['dashboard', 'members', 'biodata', 'mplads', 'parliament', 'transfers', 'railway_eq', 'directory', 'import', 'schedule', 'visitors', 'petitions', 'tasks',
     'contacts', 'letters', 'greetings', 'circulars', 'programs', 'users', 'masters', 'settings', 'audit', 'mobile_app'];
 
 $grant = fn (array $map) => array_replace(array_fill_keys($allModules, 'none'), $map);
@@ -20,6 +20,8 @@ return [
         'dashboard' => ['label' => 'Dashboard', 'group' => 'Overview', 'icon' => '📊', 'route' => 'dashboard', 'levels' => ['none', 'view']],
         'members' => ['label' => 'Bearers & Workers', 'group' => 'Organisation', 'icon' => '👥', 'route' => 'members.index', 'levels' => ['none', 'view', 'manage']],
         'parliament' => ['label' => 'Parliament Questions', 'group' => "President's Office", 'icon' => '🎙️', 'route' => 'parliament.index', 'levels' => ['none', 'view', 'manage']],
+        'railway_eq' => ['label' => 'Railway EQ Requests', 'group' => "President's Office", 'icon' => '🚆', 'route' => 'railway-eq.index', 'levels' => ['none', 'view', 'manage']],
+        'transfers' => ['label' => 'Transfer Requests', 'group' => "President's Office", 'icon' => '🔁', 'route' => 'transfers.index', 'levels' => ['none', 'view', 'manage']],
         'mplads' => ['label' => 'MPLADS Works', 'group' => "President's Office", 'icon' => '🏗️', 'route' => 'mplads.index', 'levels' => ['none', 'view', 'manage']],
         'biodata' => ['label' => 'Biodata Register', 'group' => "President's Office", 'icon' => '📄', 'route' => 'biodata.index', 'levels' => ['none', 'view', 'manage']],
         'directory' => ['label' => 'Photo Directory', 'group' => 'Organisation', 'icon' => '🪪', 'route' => 'directory', 'levels' => ['none', 'view']],
@@ -87,6 +89,16 @@ return [
         'app_uploaded_at' => null,
         'app_downloads' => 0,
 
+        // Railway emergency quota (EQ) letters
+        'eq_prefix' => 'EQ',
+        'railway_eq_template' => "महोदय,\n\nनिम्नलिखित यात्री(यों) की यात्रा अत्यंत आवश्यक है। कृपया आपातकालीन कोटा (EQ) के अंतर्गत नीचे दिए गए विवरण के अनुसार बर्थ/सीट की पुष्टि करने का कष्ट करें।\n\nयात्रा का कारण: {reason}",
+
+        // Transfer requests
+        'transfer_prefix' => 'TR',
+        'transfer_reply_due_days' => 21,
+        'transfer_letter_template' => "महोदय,\n\n{employee}, {post}, {department}, वर्तमान में {current} में कार्यरत हैं। उनके द्वारा {reason} के आधार पर {desired} स्थानांतरण हेतु अनुरोध किया गया है।\n\nअतः अनुरोध है कि उक्त प्रकरण पर नियमानुसार सहानुभूतिपूर्वक विचार कर आवश्यक कार्यवाही करने तथा कृत कार्यवाही से इस कार्यालय को अवगत कराने का कष्ट करें।\n\nसादर,",
+        'transfer_reminder_template' => "महोदय,\n\nकृपया इस कार्यालय के पत्र संख्या {letter_no} दिनांक {letter_date} का संदर्भ ग्रहण करें, जिसके द्वारा {employee}, {post} के {desired} स्थानांतरण के संबंध में अनुरोध किया गया था।\n\nउक्त पत्र पर कृत कार्यवाही की सूचना अभी तक अप्राप्त है। कृपया शीघ्र अवगत कराने का कष्ट करें।\n\nसादर,",
+
         // Parliament questions
         'parliament_prefix' => 'PQ',
         'voice_language' => 'hi-IN',   // default language for voice input: hi-IN (Hindi) or en-IN (English)
@@ -117,7 +129,7 @@ return [
                 'dashboard' => 'view', 'members' => 'manage', 'biodata' => 'manage',
                 'directory' => 'view', 'import' => 'manage', 'programs' => 'manage', 'circulars' => 'manage', 'schedule' => 'manage', 'visitors' => 'manage',
                 'petitions' => 'manage', 'tasks' => 'manage', 'contacts' => 'manage', 'letters' => 'manage',
-                'greetings' => 'view', 'masters' => 'manage', 'mobile_app' => 'view', 'mplads' => 'manage', 'parliament' => 'manage',
+                'greetings' => 'view', 'masters' => 'manage', 'mobile_app' => 'view', 'mplads' => 'manage', 'parliament' => 'manage', 'transfers' => 'manage', 'railway_eq' => 'manage',
             ]),
             'state_admin' => $grant([
                 'dashboard' => 'view', 'members' => 'manage', 'directory' => 'view', 'import' => 'manage',

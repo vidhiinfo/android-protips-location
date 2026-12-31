@@ -19,6 +19,7 @@ use App\Models\ProgramReport;
 use App\Models\ScheduleItem;
 use App\Models\State;
 use App\Models\Task;
+use App\Models\TransferRequest;
 use App\Models\User;
 use App\Models\Visitor;
 use Illuminate\Database\Seeder;
@@ -138,6 +139,25 @@ class DemoDataSeeder extends Seeder
                 'background' => "Active party worker since 2012.\nFormer mandal president; organised Samajik Nyay programmes in the district."]);
             $b->created_by = $admin;
             $b->save();
+        }
+
+        // Transfer requests (demo)
+        $edu = GovDepartment::where('name', 'Basic Education Department')->first();
+        $hlt = GovDepartment::where('name', 'Health Department')->first();
+        $agra = District::where('name', 'Agra')->first();
+        foreach ([
+            ['Sunita Devi', 'Assistant Teacher', 'teacher', $edu, 'Primary School, Barauli', $agra, 'Lucknow city', $lko, 'spouse', 'Husband posted in Lucknow Secretariat.', 'recommended', 30],
+            ['Rakesh Kumar Pal', 'Staff Nurse', 'health', $hlt, 'CHC Etmadpur', $agra, 'District Hospital', $lko, 'parents', 'Mother (78) needs regular care.', 'received', 3],
+        ] as [$name, $post, $svc, $dept, $cur, $curD, $des, $desD, $reason, $details, $status, $ago]) {
+            $t = TransferRequest::create(['received_on' => today()->subDays($ago), 'received_via' => 'by_hand', 'requested_by' => $name,
+                'requester_mobile' => '98100'.rand(10000, 99999), 'employee_name' => $name, 'employee_post' => $post, 'service_type' => $svc,
+                'department_id' => $dept?->id, 'state_id' => $up->id, 'current_posting' => $cur, 'current_district_id' => $curD?->id,
+                'desired_posting' => $des, 'desired_district_id' => $desD?->id, 'reason' => $reason, 'reason_details' => $details, 'status' => $status, 'priority' => 'normal']);
+            if ($status === 'recommended') {
+                $t->communications()->create(['direction' => 'outgoing', 'department_id' => $dept?->id, 'comm_date' => today()->subDays(28),
+                    'letter_no' => 'TR/'.date('Y').'/'.$t->id.'/1', 'subject' => $name.', '.$post.' के स्थानांतरण के संबंध में',
+                    'body' => 'नियमानुसार सहानुभूतिपूर्वक विचार करने का अनुरोध।', 'reply_due_on' => today()->subDays(7)]);
+            }
         }
 
         // Parliament: demo Zero Hour mentions and questions

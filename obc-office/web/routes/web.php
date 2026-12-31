@@ -18,9 +18,11 @@ use App\Http\Controllers\MpladsController;
 use App\Http\Controllers\ParliamentController;
 use App\Http\Controllers\PetitionController;
 use App\Http\Controllers\ProgramController;
+use App\Http\Controllers\RailwayEqController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\TaskController;
+use App\Http\Controllers\TransferController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VisitorController;
 use Illuminate\Support\Facades\Route;
@@ -74,6 +76,20 @@ Route::middleware('auth')->group(function () {
     Route::get('/petitions/{petition}/attachment', [PetitionController::class, 'attachment'])->name('petitions.attachment');
 
     Route::get('/greetings', GreetingController::class)->name('greetings');
+
+    // Railway EQ
+    Route::resource('railway-eq', RailwayEqController::class)->parameters(['railway-eq' => 'railway_eq']);
+    Route::get('/railway-eq/{railway_eq}/letter', [RailwayEqController::class, 'letter'])->name('railway-eq.letter');
+    Route::patch('/railway-eq/{railway_eq}/status', [RailwayEqController::class, 'updateStatus'])->name('railway-eq.status');
+
+    // Transfer requests
+    Route::get('/transfers/export', [TransferController::class, 'export'])->name('transfers.export');
+    Route::resource('transfers', TransferController::class);
+    Route::post('/transfers/{transfer}/communications', [TransferController::class, 'storeCommunication'])->name('transfers.communications.store');
+    Route::delete('/transfer-communications/{communication}', [TransferController::class, 'destroyCommunication'])->name('transfers.communications.destroy');
+    Route::patch('/transfer-communications/{communication}/replied', [TransferController::class, 'markReplied'])->name('transfers.communications.replied');
+    Route::get('/transfer-communications/{communication}/letter', [TransferController::class, 'letter'])->name('transfers.communications.letter');
+    Route::get('/transfer-documents/{document}', [TransferController::class, 'document'])->name('transfers.documents.show');
 
     // Parliament questions / Zero Hour
     Route::get('/parliament/export', [ParliamentController::class, 'export'])->name('parliament.export');

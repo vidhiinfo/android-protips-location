@@ -126,6 +126,12 @@
             <p class="text-xs text-slate-500 lg:col-span-2">Placeholders: <code>{work}</code> <code>{location}</code> <code>{amount}</code> <code>{fy}</code> and, in reminders, <code>{letter_no}</code> <code>{letter_date}</code></p>
             <div><label class="label">Recommendation letter text</label><textarea name="mplads_letter_template" rows="8" class="input">{{ old('mplads_letter_template', setting('mplads_letter_template')) }}</textarea></div>
             <div><label class="label">Reminder letter text</label><textarea name="mplads_reminder_template" rows="8" class="input">{{ old('mplads_reminder_template', setting('mplads_reminder_template')) }}</textarea></div>
+            <div class="border-t border-slate-100 pt-4 lg:col-span-2"><div class="font-semibold">Transfer requests</div>
+                <p class="text-xs text-slate-500">Placeholders: <code>{employee}</code> <code>{post}</code> <code>{department}</code> <code>{current}</code> <code>{desired}</code> <code>{reason}</code> · reminders also <code>{letter_no}</code> <code>{letter_date}</code></p></div>
+            <div><label class="label">Transfer recommendation letter</label><textarea name="transfer_letter_template" rows="8" class="input">{{ old('transfer_letter_template', setting('transfer_letter_template')) }}</textarea></div>
+            <div><label class="label">Transfer reminder letter</label><textarea name="transfer_reminder_template" rows="8" class="input">{{ old('transfer_reminder_template', setting('transfer_reminder_template')) }}</textarea></div>
+            <div class="lg:col-span-2"><label class="label">Railway EQ letter text (passenger & ticket table is added automatically) · <code>{reason}</code> <code>{pnr}</code> <code>{train}</code></label><textarea name="railway_eq_template" rows="5" class="input">{{ old('railway_eq_template', setting('railway_eq_template')) }}</textarea></div>
+            <div class="w-48"><label class="label">Transfer reply due after (days)</label><input type="number" name="transfer_reply_due_days" value="{{ old('transfer_reply_due_days', setting('transfer_reply_due_days')) }}" class="input"></div>
         </div>
     </div>
 
