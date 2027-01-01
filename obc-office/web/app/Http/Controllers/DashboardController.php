@@ -13,9 +13,14 @@ class DashboardController extends Controller
         $user = $request->user();
         $svc = new DashboardService($user);
 
+        $breakdown = $svc->breakdown();
+
         return view('dashboard', [
             'totals' => $svc->totals(),
-            'breakdown' => $svc->breakdown(),
+            'breakdown' => $breakdown,
+            'attention' => $svc->attention(),
+            'officeCards' => $svc->presidentOffice(),
+            'health' => $svc->health($breakdown),
             'office' => $svc->officeToday(),
             'myTasks' => $svc->myTasks(),
             'birthdays' => $user->canView('greetings') ? (new GreetingService($user))->upcoming(0) : collect(),
