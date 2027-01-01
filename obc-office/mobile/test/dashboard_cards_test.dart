@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:obc_office/widgets/dashboard_cards.dart';
+import 'package:obc_office/widgets/facebook_links.dart';
 
 void main() {
   final d = jsonDecode(File('test/fixtures/dashboard.json').readAsStringSync()) as Map<String, dynamic>;
@@ -50,5 +51,34 @@ void main() {
       ),
     );
     expect(find.text('✓ All clear'), findsOneWidget);
+  });
+
+  testWidgets('Facebook pages list shows every page, and nothing when none are set', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: FacebookLinks(
+              branding: {
+                'facebook_title': 'हमसे जुड़ें · Follow us on Facebook',
+                'facebook_links': [
+                  {'name': 'BJP OBC Morcha', 'url': 'https://www.facebook.com/a', 'handle': 'facebook.com/a'},
+                  {'name': 'OBC Morcha Uttar Pradesh', 'url': 'https://www.facebook.com/b', 'handle': 'facebook.com/b'},
+                ],
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('BJP OBC Morcha'), findsOneWidget);
+    expect(find.text('OBC Morcha Uttar Pradesh'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: FacebookLinks(branding: {})),
+      ),
+    );
+    expect(find.byIcon(Icons.facebook), findsNothing);
   });
 }

@@ -53,6 +53,8 @@ class AuthController extends Controller
             'leader_photo_y' => (int) setting('leader_photo_y', 100),
             'login_tagline' => setting('login_tagline'),
             'login_highlights' => array_map(fn ($h) => ['title' => $h[0], 'detail' => $h[1]], login_highlights()),
+            'facebook_title' => setting('facebook_section_title') ?: 'हमसे जुड़ें · Follow us on Facebook',
+            'facebook_links' => setting('facebook_on_login', true) ? facebook_links() : [],
             'app_version' => setting('app_version'),
             'app_download_url' => setting('app_apk_path') ? route('app.download') : null,
             'app_page_url' => setting('app_public') ? route('app.public') : null,

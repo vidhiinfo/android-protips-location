@@ -238,6 +238,30 @@
                 </button>
             </form>
 
+            @php $fbLinks = setting('facebook_on_login', true) ? facebook_links() : []; @endphp
+            @if ($fbLinks)
+                <section class="rise rise-3 mt-8" aria-labelledby="fb-title">
+                    <h2 id="fb-title" class="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700">
+                        <span class="h-px flex-1 bg-gradient-to-r from-transparent to-orange-200"></span>
+                        {{ setting('facebook_section_title') ?: 'हमसे जुड़ें · Follow us on Facebook' }}
+                        <span class="h-px flex-1 bg-gradient-to-l from-transparent to-orange-200"></span>
+                    </h2>
+                    <div class="grid gap-2 {{ count($fbLinks) > 1 ? 'sm:grid-cols-2' : '' }}">
+                        @foreach ($fbLinks as $l)
+                            <a href="{{ $l['url'] }}" target="_blank" rel="noopener"
+                               class="group flex items-center gap-3 rounded-xl border border-slate-200 bg-white/90 px-3 py-2.5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#1877f2] hover:shadow-md">
+                                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white" style="background:#1877f2"><span class="block h-5 w-5"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12.07C24 5.41 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.04V9.41c0-3.02 1.8-4.7 4.54-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.5c-1.5 0-1.96.93-1.96 1.89v2.26h3.32l-.53 3.5h-2.8V24C19.62 23.1 24 18.1 24 12.07"/></svg></span></span>
+                                <span class="min-w-0 flex-1">
+                                    <span class="block text-sm leading-snug font-semibold text-slate-900">{{ $l['name'] }}</span>
+                                    <span class="block truncate text-xs text-slate-500">{{ $l['handle'] }}</span>
+                                </span>
+                                <span class="text-xs font-medium transition group-hover:translate-x-0.5" style="color:#1877f2">↗</span>
+                            </a>
+                        @endforeach
+                    </div>
+                </section>
+            @endif
+
             @if ($appLink)
                 <a href="{{ $appLink }}" class="rise rise-3 group mt-8 flex items-center gap-4 rounded-2xl border border-orange-100 bg-white/90 p-4 shadow-sm backdrop-blur transition hover:-translate-y-0.5 hover:border-[#f57c00] hover:shadow-md">
                     <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#ff9933] to-[#e65100] text-white shadow">

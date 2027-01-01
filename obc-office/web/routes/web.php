@@ -155,6 +155,7 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::get('/audit', [AuditController::class, 'index'])->name('audit.index');
+    Route::view('/facebook', 'facebook.index')->name('facebook.index');
     Route::post('/audit/clear', [AuditController::class, 'clear'])->name('audit.clear');
 
     Route::get('/mobile-app', [MobileAppController::class, 'index'])->name('mobile-app.index');

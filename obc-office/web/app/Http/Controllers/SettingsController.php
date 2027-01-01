@@ -186,6 +186,12 @@ class SettingsController extends Controller implements HasMiddleware
             'leader_photo_y' => 'nullable|integer|min:0|max:100',
             'login_tagline' => 'nullable|string|max:200',
             'login_highlights' => 'nullable|string|max:3000',
+            'facebook_links' => ['nullable', 'string', 'max:3000', function ($attr, $value, $fail) {
+                if ($bad = facebook_invalid_lines($value)) {
+                    $fail('These lines are not Facebook page addresses: '.implode(' · ', array_slice($bad, 0, 3)));
+                }
+            }],
+            'facebook_section_title' => 'nullable|string|max:100',
             'letterhead_address' => 'nullable|string|max:500',
             'letterhead_contact' => 'nullable|string|max:300',
             'mplads_prefix' => 'nullable|alpha_dash|max:10',
@@ -231,7 +237,7 @@ class SettingsController extends Controller implements HasMiddleware
         unset($data['login_bg']);
         $data['leader_designation'] = trim(preg_replace("/\r\n?/", "\n", (string) ($data['leader_designation'] ?? '')));
 
-        foreach (['require_consent', 'state_entries_need_approval', 'duplicate_check_mobile'] as $flag) {
+        foreach (['require_consent', 'state_entries_need_approval', 'duplicate_check_mobile', 'facebook_on_login', 'facebook_feed_on_dashboard'] as $flag) {
             Setting::put($flag, $request->boolean($flag));
         }
         // name, level and type are always required by the system.

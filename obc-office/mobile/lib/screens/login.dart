@@ -7,6 +7,7 @@ import '../session.dart';
 import '../version.dart';
 import '../widgets/bhagwa_header.dart';
 import '../widgets/common.dart';
+import '../widgets/facebook_links.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -172,6 +173,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
+                  FacebookLinks(branding: s.branding),
                   TextButton.icon(onPressed: _serverDialog, icon: const Icon(Icons.dns_outlined, size: 18), label: const Text('Server settings')),
                 ],
               ),

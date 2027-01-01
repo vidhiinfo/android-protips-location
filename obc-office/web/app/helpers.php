@@ -157,3 +157,51 @@ if (! function_exists('login_highlights')) {
         ];
     }
 }
+
+if (! function_exists('facebook_links')) {
+    /**
+     * Facebook pages from Settings → General → Social media: one per line, "Name | https://facebook.com/page"
+     * or just the address. Returns [['name' => ..., 'url' => ..., 'handle' => ...], ...]; invalid lines are skipped.
+     */
+    function facebook_links(?string $raw = null): array
+    {
+        $out = [];
+        foreach (preg_split('/\r\n|\r|\n/', (string) ($raw ?? setting('facebook_links'))) as $line) {
+            $line = trim($line);
+            if ($line === '') {
+                continue;
+            }
+            [$name, $url] = str_contains($line, '|') ? array_map('trim', explode('|', $line, 2)) : ['', $line];
+            if (! preg_match('#^https?://#i', $url)) {
+                $url = 'https://'.$url;
+            }
+            $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+            if (! in_array($host, ['facebook.com', 'www.facebook.com', 'm.facebook.com', 'web.facebook.com', 'fb.com', 'www.fb.com', 'fb.me'], true)) {
+                continue;
+            }
+            $path = trim((string) parse_url($url, PHP_URL_PATH), '/');
+            $query = (string) parse_url($url, PHP_URL_QUERY);
+            if ($path === '' && $query === '') {
+                continue;
+            }
+            $target = ltrim($path.($query !== '' ? '?'.$query : ''), '/');
+            $php = str_contains($path, '.php');
+            $out[] = [
+                'name' => $name !== '' ? $name : ($php ? 'Facebook' : ucwords(str_replace(['-', '_', '.'], ' ', basename($path)))),
+                'url' => 'https://www.facebook.com/'.$target,
+                'handle' => 'facebook.com/'.$target,
+            ];
+        }
+
+        return $out;
+    }
+}
+
+if (! function_exists('facebook_invalid_lines')) {
+    /** Lines of the Facebook setting that are not a facebook.com page address (to show a validation error). */
+    function facebook_invalid_lines(?string $raw): array
+    {
+        return collect(preg_split('/\r\n|\r|\n/', (string) $raw))->map('trim')->filter()
+            ->reject(fn ($l) => facebook_links($l) !== [])->values()->all();
+    }
+}

@@ -1,0 +1,44 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Setting;
+
+class FacebookLinksTest extends OfficeTestCase
+{
+    private function save(array $extra)
+    {
+        $this->actingAs($this->admin());
+        $form = $this->get('/settings?tab=general');
+        $form->assertOk();
+
+        return $this->post('/settings/general', array_merge([
+            'org_name' => setting('org_name'), 'president_name' => setting('president_name') ?: 'President', 'theme_color' => '#ea580c',
+            'greeting_days_ahead' => 7, 'petition_prefix' => 'PET', 'petition_default_due_days' => 15, 'petition_closed_status' => 'closed',
+            'photo_max_px' => 800, 'date_format' => 'd M Y', 'datetime_format' => 'd M Y, h:i A', 'per_page' => 25,
+            'biodata_prefix' => 'BIO', 'biodata_max_file_mb' => 10,
+        ], $extra));
+    }
+
+    public function test_pages_are_saved_and_shown_on_login_page_and_app(): void
+    {
+        $this->save(['facebook_links' => "BJP OBC Morcha | https://www.facebook.com/obc-demo\nfacebook.com/leader.demo", 'facebook_on_login' => 1, 'facebook_feed_on_dashboard' => 1])
+            ->assertSessionHasNoErrors();
+        $this->get('/')->assertSee('Latest on Facebook')->assertSee('plugins/page.php', false)->assertSee('timeline%2Cevents', false)->assertSee('Facebook updates');
+        $this->get('/facebook')->assertOk()->assertSee('BJP OBC Morcha')->assertSee('Leader Demo');
+        $this->actingAs($this->stateAdmin())->get('/facebook')->assertOk()->assertSee('BJP OBC Morcha');
+        $this->actingAs($this->admin());
+        auth()->logout();
+        $this->get('/login')->assertOk()->assertSee('Follow us on Facebook')->assertSee('BJP OBC Morcha')
+            ->assertSee('https://www.facebook.com/leader.demo', false);
+        $this->getJson('/api/v1/branding')->assertJsonPath('facebook_links.0.name', 'BJP OBC Morcha')->assertJsonCount(2, 'facebook_links');
+    }
+
+    public function test_non_facebook_address_is_rejected_and_section_can_be_hidden(): void
+    {
+        $this->save(['facebook_links' => 'https://evil.example.com/page'])->assertSessionHasErrors('facebook_links');
+        Setting::put('facebook_links', 'https://www.facebook.com/obc-demo');
+        Setting::put('facebook_on_login', false);
+        $this->get('/login')->assertDontSee('Follow us on Facebook');
+    }
+}

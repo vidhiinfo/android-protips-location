@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../session.dart';
 import '../version.dart';
+import '../widgets/facebook_links.dart';
 import 'biodata.dart';
 import 'circulars.dart';
 import 'dashboard.dart';
@@ -116,6 +117,13 @@ class MoreScreen extends StatelessWidget {
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => m.builder())),
             ),
           ),
+          if ((s.branding['facebook_links'] as List?)?.isNotEmpty ?? false) ...[
+            const Divider(),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: FacebookLinks(branding: s.branding),
+            ),
+          ],
           const Divider(),
           ListTile(
             leading: const Icon(Icons.sync),
