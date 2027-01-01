@@ -190,6 +190,8 @@ if (! function_exists('facebook_links')) {
                 'name' => $name !== '' ? $name : ($php ? 'Facebook page' : ucwords(str_replace(['-', '_', '.'], ' ', basename($path)))),
                 'url' => 'https://www.facebook.com/'.$target,
                 'handle' => 'facebook.com/'.$target,
+                // Facebook's posts box needs the page's own address; share links and profile.php don't work in it.
+                'embeddable' => ! $php,
             ];
         }
 

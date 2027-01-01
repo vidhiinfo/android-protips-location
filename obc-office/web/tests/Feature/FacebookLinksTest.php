@@ -46,5 +46,8 @@ class FacebookLinksTest extends OfficeTestCase
     {
         $this->assertSame('Facebook page', facebook_links('https://www.facebook.com/share/1G9XnyPTxB/')[0]['name']);
         $this->assertSame('BJP OBC Morcha', facebook_links('BJP OBC Morcha | https://www.facebook.com/share/1G9XnyPTxB/')[0]['name']);
+        Setting::put('facebook_links', "BJP OBC Morcha | https://www.facebook.com/share/1G9XnyPTxB/\nLeader | https://www.facebook.com/leader.demo");
+        $this->actingAs($this->admin())->get('/facebook')->assertOk()->assertSee("Posts can't be shown for this link", false)
+            ->assertSee('href=https%3A%2F%2Fwww.facebook.com%2Fleader.demo', false);
     }
 }
