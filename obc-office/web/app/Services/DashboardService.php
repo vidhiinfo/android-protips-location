@@ -139,7 +139,7 @@ class DashboardService
         $items = [];
         $add = function (string $module, string $label, int $count, string $href, string $hint, string $tone = 'red') use ($u, &$items) {
             if ($u->canView($module)) {
-                $items[] = compact('label', 'count', 'href', 'hint', 'tone');
+                $items[] = compact('module', 'label', 'count', 'href', 'hint', 'tone');
             }
         };
 

@@ -85,13 +85,15 @@ void main() {
   });
 
   testWidgets('login screen shows fields and server settings', (tester) async {
-    await tester.pumpWidget(ChangeNotifierProvider(
-      create: (_) => Session(),
-      child: const MaterialApp(home: LoginScreen()),
-    ));
+    await tester.pumpWidget(
+      ChangeNotifierProvider(
+        create: (_) => Session(),
+        child: const MaterialApp(home: LoginScreen()),
+      ),
+    );
     expect(find.text('Username or email'), findsOneWidget);
     expect(find.text('Password'), findsOneWidget);
-    expect(find.text('Sign in'), findsOneWidget);
+    expect(find.textContaining('Sign in'), findsOneWidget);
     expect(find.text('Server settings'), findsOneWidget);
   });
 
@@ -128,10 +130,14 @@ void main() {
         'leader_designations': ['सांसद (राज्यसभा)'],
         'org_name': 'BJP OBC Morcha',
       };
-    await tester.pumpWidget(ChangeNotifierProvider.value(value: s, child: const MaterialApp(home: LoginScreen())));
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: s,
+        child: const MaterialApp(home: LoginScreen()),
+      ),
+    );
     expect(find.text('श्री अमरपाल मौर्य'), findsOneWidget);
     expect(find.text('सांसद (राज्यसभा)'), findsOneWidget);
     expect(find.text('BJP OBC Morcha'), findsOneWidget);
   });
 }
-

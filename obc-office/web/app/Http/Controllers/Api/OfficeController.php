@@ -26,11 +26,21 @@ class OfficeController extends Controller
         abort_unless($request->user()->canView('dashboard'), 403);
         $svc = new DashboardService($request->user());
 
+        $breakdown = $svc->breakdown();
+        $health = $svc->health($breakdown);
+        $stale = $health['stale_before'];
+        unset($health['by_id'], $health['stale_before']);
+
         return [
             'totals' => $svc->totals(),
-            'breakdown' => $svc->breakdown(),
+            'breakdown' => $breakdown,
             'office' => $svc->officeToday(),
             'my_tasks' => $svc->myTasks(),
+            'attention' => $svc->attention(),
+            'office_cards' => collect($svc->presidentOffice())->map(fn ($c, $k) => ['key' => $k] + $c)->values(),
+            'health' => $health + [
+                'stale_ids' => collect($breakdown['rows'])->filter(fn ($r) => ! $r['last_update'] || $r['last_update'] < $stale)->pluck('id')->values(),
+            ],
         ];
     }
 

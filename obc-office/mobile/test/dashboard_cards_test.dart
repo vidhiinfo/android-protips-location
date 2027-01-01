@@ -1,0 +1,54 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:obc_office/widgets/dashboard_cards.dart';
+
+void main() {
+  final d = jsonDecode(File('test/fixtures/dashboard.json').readAsStringSync()) as Map<String, dynamic>;
+  List<Map<String, dynamic>> list(String k) => ((d[k] as List?) ?? []).map((e) => (e as Map).cast<String, dynamic>()).toList();
+
+  for (final width in [360.0, 414.0]) {
+    testWidgets('dashboard cards render on a ${width.toInt()} px phone without overflow', (tester) async {
+      tester.view.physicalSize = Size(width * 3, 2400 * 3);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      final rows = ((d['breakdown']['rows'] as List)).map((e) => (e as Map).cast<String, dynamic>()).toList();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ListView(
+              children: [
+                AttentionStrip(items: list('attention')),
+                OfficeCards(cards: list('office_cards')),
+                HealthSection(health: (d['health'] as Map).cast<String, dynamic>(), rows: rows, by: d['breakdown']['by'] as String),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('NEEDS ATTENTION TODAY'), findsOneWidget);
+      expect(find.text("PRESIDENT'S OFFICE"), findsOneWidget);
+      expect(find.text('🗺️ Strength by state'), findsOneWidget);
+      expect(find.text('UP'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('all clear when nothing is overdue', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: AttentionStrip(
+            items: [
+              {'label': 'x', 'count': 0, 'tone': 'red'},
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(find.text('✓ All clear'), findsOneWidget);
+  });
+}

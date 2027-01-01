@@ -8,6 +8,7 @@ use App\Models\RailwayEqRequest;
 use App\Models\State;
 use App\Models\TransferCommunication;
 use App\Models\TransferRequest;
+use Laravel\Sanctum\Sanctum;
 
 class DashboardOverviewTest extends OfficeTestCase
 {
@@ -35,5 +36,13 @@ class DashboardOverviewTest extends OfficeTestCase
 
         $this->actingAs($this->stateAdmin())->get('/')->assertOk()->assertDontSee('Transfer replies overdue')->assertDontSee('Strength by state');
         $this->actingAs($this->makeUser('district_admin', ['state_id' => $this->up->id, 'district_id' => $this->lucknow->id]))->get('/')->assertOk();
+    }
+
+    public function test_app_dashboard_api_includes_new_sections(): void
+    {
+        Sanctum::actingAs($this->admin());
+        $this->getJson('/api/v1/dashboard')->assertOk()
+            ->assertJsonStructure(['attention' => [['module', 'label', 'count', 'href', 'tone']], 'office_cards' => [['key', 'title', 'stats']], 'health' => ['top', 'weak', 'quality', 'stale_ids', 'max']])
+            ->assertJsonMissingPath('health.by_id');
     }
 }
