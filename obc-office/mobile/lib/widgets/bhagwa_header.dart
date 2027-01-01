@@ -220,7 +220,7 @@ class _BhagwaHeaderState extends State<BhagwaHeader> with SingleTickerProviderSt
                           child: Text(
                             line,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w600),
+                            style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600),
                           ),
                         ),
                     ],
