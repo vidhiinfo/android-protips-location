@@ -9,6 +9,7 @@ import '../widgets/facebook_links.dart';
 import 'biodata.dart';
 import 'circulars.dart';
 import 'dashboard.dart';
+import 'facebook_feed.dart';
 import 'greetings.dart';
 import 'members.dart';
 import 'mplads.dart';
@@ -119,6 +120,13 @@ class MoreScreen extends StatelessWidget {
           ),
           if ((s.branding['facebook_links'] as List?)?.isNotEmpty ?? false) ...[
             const Divider(),
+            ListTile(
+              leading: const Icon(Icons.facebook, color: kFacebookBlue),
+              title: const Text('Facebook updates'),
+              subtitle: const Text('Latest posts and events'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const FacebookFeedScreen())),
+            ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: FacebookLinks(branding: s.branding),

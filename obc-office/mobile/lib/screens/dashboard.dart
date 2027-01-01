@@ -5,6 +5,8 @@ import '../api.dart';
 import '../session.dart';
 import '../widgets/common.dart';
 import '../widgets/dashboard_cards.dart';
+import '../widgets/facebook_links.dart';
+import 'facebook_feed.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -73,6 +75,38 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ],
                 ),
                 OfficeCards(cards: cards),
+                if (FacebookFeedScreen.pages(s.branding).isNotEmpty)
+                  Card(
+                    margin: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const ListTile(
+                            leading: Icon(Icons.facebook, color: kFacebookBlue, size: 30),
+                            title: Text('Latest on Facebook', style: TextStyle(fontWeight: FontWeight.w700)),
+                            subtitle: Text('Posts and events'),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            child: Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                for (final (i, p) in FacebookFeedScreen.pages(s.branding).indexed)
+                                  ActionChip(
+                                    avatar: const Icon(Icons.facebook, color: kFacebookBlue, size: 18),
+                                    label: Text('${p['name']}'),
+                                    onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => FacebookFeedScreen(initial: i))),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 if (office['schedule'] is List)
                   SectionCard(
                     title: "Today's schedule",

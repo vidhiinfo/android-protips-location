@@ -5,6 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:obc_office/widgets/dashboard_cards.dart';
 import 'package:obc_office/widgets/facebook_links.dart';
+import 'package:obc_office/screens/facebook_feed.dart';
+import 'package:obc_office/session.dart';
+import 'package:provider/provider.dart';
 
 void main() {
   final d = jsonDecode(File('test/fixtures/dashboard.json').readAsStringSync()) as Map<String, dynamic>;
@@ -80,5 +83,27 @@ void main() {
       ),
     );
     expect(find.byIcon(Icons.facebook), findsNothing);
+  });
+
+  testWidgets('Facebook updates screen explains when no pages are set', (tester) async {
+    await tester.pumpWidget(
+      ChangeNotifierProvider(
+        create: (_) => Session(),
+        child: const MaterialApp(home: FacebookFeedScreen()),
+      ),
+    );
+    expect(find.textContaining('No Facebook pages added yet'), findsOneWidget);
+  });
+
+  test('page list comes from branding', () {
+    expect(
+      FacebookFeedScreen.pages({
+        'facebook_links': [
+          {'name': 'A', 'url': 'https://www.facebook.com/a'},
+        ],
+      }).single['name'],
+      'A',
+    );
+    expect(FacebookFeedScreen.pages({}), isEmpty);
   });
 }
