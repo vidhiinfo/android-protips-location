@@ -85,7 +85,7 @@
         <div class="card-b grid gap-4 sm:grid-cols-2">
             <div class="sm:col-span-2"><label class="label">Facebook pages — one per line: Name | address. The first page is the main one.</label>
                 <textarea name="facebook_links" rows="5" class="input font-mono text-sm" placeholder="BJP OBC Morcha | https://www.facebook.com/your-page&#10;श्री अमरपाल मौर्य | https://www.facebook.com/leader-page&#10;OBC Morcha Uttar Pradesh | https://www.facebook.com/state-page">{{ old('facebook_links', setting('facebook_links')) }}</textarea>
-                <p class="mt-1 text-xs text-slate-500">Open the page on Facebook and copy the address from the browser. Only facebook.com addresses are accepted.</p></div>
+                <p class="mt-1 text-xs text-slate-500">Put the name first, then | and the address. Open the page on Facebook and copy the address from the browser bar (e.g. facebook.com/PageName) — a “facebook.com/share/…” link works as a link, but its posts can't be shown on the dashboard.</p></div>
             <div><label class="label">Section heading on the login page</label><input name="facebook_section_title" value="{{ old('facebook_section_title', setting('facebook_section_title')) }}" class="input" placeholder="हमसे जुड़ें · Follow us on Facebook"></div>
             <div class="space-y-2 pt-6 text-sm">
                 <label class="flex items-center gap-2"><input type="hidden" name="facebook_on_login" value="0"><input type="checkbox" name="facebook_on_login" value="1" @checked(setting('facebook_on_login', true))> Show the Facebook pages on the login page and in the app</label>

@@ -41,4 +41,10 @@ class FacebookLinksTest extends OfficeTestCase
         Setting::put('facebook_on_login', false);
         $this->get('/login')->assertDontSee('Follow us on Facebook');
     }
+
+    public function test_share_link_without_name_gets_a_readable_name(): void
+    {
+        $this->assertSame('Facebook page', facebook_links('https://www.facebook.com/share/1G9XnyPTxB/')[0]['name']);
+        $this->assertSame('BJP OBC Morcha', facebook_links('BJP OBC Morcha | https://www.facebook.com/share/1G9XnyPTxB/')[0]['name']);
+    }
 }

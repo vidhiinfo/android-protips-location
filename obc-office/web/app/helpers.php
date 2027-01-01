@@ -185,9 +185,9 @@ if (! function_exists('facebook_links')) {
                 continue;
             }
             $target = ltrim($path.($query !== '' ? '?'.$query : ''), '/');
-            $php = str_contains($path, '.php');
+            $php = str_contains($path, '.php') || $path === 'share' || str_starts_with($path, 'share/');
             $out[] = [
-                'name' => $name !== '' ? $name : ($php ? 'Facebook' : ucwords(str_replace(['-', '_', '.'], ' ', basename($path)))),
+                'name' => $name !== '' ? $name : ($php ? 'Facebook page' : ucwords(str_replace(['-', '_', '.'], ' ', basename($path)))),
                 'url' => 'https://www.facebook.com/'.$target,
                 'handle' => 'facebook.com/'.$target,
             ];
