@@ -50,4 +50,13 @@ class FacebookLinksTest extends OfficeTestCase
         $this->actingAs($this->admin())->get('/facebook')->assertOk()->assertSee("Posts can't be shown for this link", false)
             ->assertSee('href=https%3A%2F%2Fwww.facebook.com%2Fleader.demo', false);
     }
+
+    public function test_tracking_and_post_parts_are_removed(): void
+    {
+        $l = facebook_links("BJP OBC Morcha | https://www.facebook.com/BJP4OBCMorcha?rdid=z9Io337kTXq8xyVv&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1G9XnyPTxB%2F#\nAmarpal | https://www.facebook.com/100050271468352/posts/1775947717424260/?rdid=C2i3J8ldhUFZtAdn#\nhttps://m.facebook.com/profile.php?id=1000123&mibextid=abc");
+        $this->assertSame('https://www.facebook.com/BJP4OBCMorcha', $l[0]['url']);
+        $this->assertTrue($l[0]['embeddable']);
+        $this->assertSame('https://www.facebook.com/100050271468352', $l[1]['url']);
+        $this->assertSame('https://www.facebook.com/profile.php?id=1000123', $l[2]['url']);
+    }
 }

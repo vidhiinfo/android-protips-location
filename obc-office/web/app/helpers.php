@@ -180,7 +180,13 @@ if (! function_exists('facebook_links')) {
                 continue;
             }
             $path = trim((string) parse_url($url, PHP_URL_PATH), '/');
-            $query = (string) parse_url($url, PHP_URL_QUERY);
+            parse_str((string) parse_url($url, PHP_URL_QUERY), $params);
+            // Keep only profile.php?id=…; drop Facebook's tracking (rdid, share_url, mibextid, …).
+            $query = str_contains($path, 'profile.php') && isset($params['id']) ? 'id='.preg_replace('/\D/', '', (string) $params['id']) : '';
+            // A link to one post/photo/video of a page → the page itself (facebook.com/<page>/posts/… → facebook.com/<page>).
+            if (preg_match('#^([^/]+)/(posts|videos|photos|reels?|events|about|community|mentions|groups)(/|$)#i', $path, $m) && $m[1] !== 'share') {
+                $path = $m[1];
+            }
             if ($path === '' && $query === '') {
                 continue;
             }
