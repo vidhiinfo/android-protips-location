@@ -128,7 +128,7 @@
                 <h1 class="rise rise-2 mt-8 text-3xl font-extrabold leading-tight drop-shadow-[0_2px_8px_rgba(120,30,0,.45)] sm:text-4xl lg:mt-7 xl:text-5xl">{{ setting('leader_name') }}</h1>
                 <div class="rise rise-2 mt-3 flex flex-col items-center gap-2">
                     @foreach (leader_designations() as $line)
-                        <span class="rounded-full bg-white/15 px-4 py-1.5 text-sm font-medium ring-1 ring-white/30 backdrop-blur-sm sm:text-base">{{ $line }}</span>
+                        <span class="rounded-full bg-white/15 font-semibold ring-1 ring-white/30 backdrop-blur-sm" style="font-size: clamp(1.15rem, 2.3vw, 2rem); line-height: 1.35; padding: .35em 1em">{{ $line }}</span>
                     @endforeach
                 </div>
                 @if (filled(setting('login_tagline')))

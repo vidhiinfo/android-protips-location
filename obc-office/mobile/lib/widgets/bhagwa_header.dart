@@ -211,7 +211,7 @@ class _BhagwaHeaderState extends State<BhagwaHeader> with SingleTickerProviderSt
                     children: [
                       for (final line in s.leaderDesignations)
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
                           decoration: BoxDecoration(
                             color: Colors.white.withValues(alpha: .16),
                             borderRadius: BorderRadius.circular(99),
@@ -220,7 +220,7 @@ class _BhagwaHeaderState extends State<BhagwaHeader> with SingleTickerProviderSt
                           child: Text(
                             line,
                             textAlign: TextAlign.center,
-                            style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500),
+                            style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w600),
                           ),
                         ),
                     ],
