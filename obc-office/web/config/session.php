@@ -127,10 +127,8 @@ return [
     |
     */
 
-    'cookie' => env(
-        'SESSION_COOKIE',
-        Str::slug((string) env('APP_NAME', 'laravel')).'-session'
-    ),
+    // A name of its own, so other apps on the same domain (electionsoft.in) cannot overwrite it.
+    'cookie' => env('SESSION_COOKIE', 'obc_office_session'),
 
     /*
     |--------------------------------------------------------------------------
@@ -143,7 +141,8 @@ return [
     |
     */
 
-    'path' => env('SESSION_PATH', '/'),
+    // Defaults to the folder the app lives in (e.g. /obc-office from APP_URL), keeping the cookie to this app.
+    'path' => env('SESSION_PATH', rtrim((string) parse_url((string) env('APP_URL', ''), PHP_URL_PATH), '/') ?: '/'),
 
     /*
     |--------------------------------------------------------------------------

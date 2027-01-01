@@ -202,6 +202,9 @@
                 <p class="mt-1 text-slate-500">Welcome — please sign in with your office account.</p>
             </div>
 
+            @if (session('error'))
+                <div class="mt-6 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200">{{ session('error') }}</div>
+            @endif
             <form method="POST" action="{{ url('/login') }}" class="rise rise-2 mt-8 space-y-5">
                 @csrf
                 <div>
@@ -253,6 +256,14 @@
     </section>
 </div>
 <script>
+    // Page left open longer than the session lasts: reload it before sign-in so the form is fresh.
+    (() => {
+        const opened = Date.now(), maxAge = {{ max(5, (int) config('session.lifetime') - 5) }} * 60000;
+        document.querySelector('form[action$="/login"]')?.addEventListener('submit', (e) => {
+            if (Date.now() - opened > maxAge) { e.preventDefault(); sessionStorage.setItem('obc-user', document.getElementById('username').value); location.reload(); }
+        });
+        const u = sessionStorage.getItem('obc-user'); if (u) { document.getElementById('username').value = u; sessionStorage.removeItem('obc-user'); document.getElementById('password').focus(); }
+    })();
     document.getElementById('toggle-pw')?.addEventListener('click', () => {
         const pw = document.getElementById('password');
         pw.type = pw.type === 'password' ? 'text' : 'password';
