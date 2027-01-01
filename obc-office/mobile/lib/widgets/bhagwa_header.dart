@@ -258,9 +258,9 @@ class _BhagwaHeaderState extends State<BhagwaHeader> with SingleTickerProviderSt
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const CircleAvatar(
-                              radius: 15,
+                              radius: 19,
                               backgroundColor: Colors.white,
-                              child: Icon(Icons.star, size: 17, color: Color(0xFFE65100)),
+                              child: Icon(Icons.star, size: 22, color: Color(0xFFE65100)),
                             ),
                             const SizedBox(width: 10),
                             Expanded(
@@ -269,10 +269,10 @@ class _BhagwaHeaderState extends State<BhagwaHeader> with SingleTickerProviderSt
                                 children: [
                                   Text(
                                     slide['title']!,
-                                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15),
+                                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 20),
                                   ),
                                   if (slide['detail']!.isNotEmpty)
-                                    Text(slide['detail']!, style: TextStyle(color: Colors.white.withValues(alpha: .92), fontSize: 13.5)),
+                                    Text(slide['detail']!, style: TextStyle(color: Colors.white.withValues(alpha: .92), fontSize: 18)),
                                 ],
                               ),
                             ),

@@ -142,17 +142,17 @@
             @endif
 
             {{-- OBC highlights carousel --}}
-            <div class="rise rise-4 mt-7 w-full max-w-lg">
+            <div class="rise rise-4 mt-7 w-full max-w-2xl">
                 <div class="relative min-h-[5.5rem] rounded-2xl bg-black/15 px-5 py-4 text-left ring-1 ring-white/25 backdrop-blur-md" id="highlights" aria-live="polite">
                     @foreach ($highlights as $i => [$title, $detail])
                         <div class="slide" @if ($i) hidden @endif>
                             <div class="flex items-start gap-3">
-                                <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[#e65100] shadow">
-                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.6 6.3 6.8.6-5.2 4.5 1.6 6.6L12 16.6 6.2 20l1.6-6.6L2.6 8.9l6.8-.6z"/></svg>
+                                <span class="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[#e65100] shadow">
+                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.6 6.3 6.8.6-5.2 4.5 1.6 6.6L12 16.6 6.2 20l1.6-6.6L2.6 8.9l6.8-.6z"/></svg>
                                 </span>
                                 <div>
-                                    <div class="font-bold">{{ $title }}</div>
-                                    @if ($detail)<div class="text-sm text-white/90">{{ $detail }}</div>@endif
+                                    <div class="font-bold" style="font-size: 1.35rem; line-height: 1.35">{{ $title }}</div>
+                                    @if ($detail)<div class="text-white/90" style="font-size: 1.2rem; line-height: 1.45">{{ $detail }}</div>@endif
                                 </div>
                             </div>
                         </div>
